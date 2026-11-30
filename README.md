@@ -32,7 +32,7 @@ winget install --id Git.Git -e
    .\gradlew.bat installDebug
    ```
 
-   The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync.
+   The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync. It also needs `JAVA_HOME` pointing at a Java 21 JDK, not the Java 25 bundled with Android Studio, which Gradle 8.14 can't run on. The Java 21 that Android Studio downloads works: `setx JAVA_HOME "%USERPROFILE%\.jdks\jbr-21.0.11"` (adjust the folder name), then open a new terminal.
 
 5. Open the app, tap **Open print settings**, and turn on **Print to Share**. Allow notifications.
 6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
