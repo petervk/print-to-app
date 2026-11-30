@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Printer with an outgoing arrow; white silhouette as required for notification icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,3h8v4H7z M5,8h12a2,2 0,0 1,2 2v6h-3v4H6v-4H3v-6a2,2 0,0 1,2 -2z M8,15v3h6v-3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17,1l4,3.5 -4,3.5V5.5h-1.5V3H17z" />
+</vector>
