@@ -1,0 +1,192 @@
+# Print to Share — Android App Specification
+
+Nov 30, 2026 · Peter Vander Klippe
+
+> This file is the source of truth for the project. Update it in the same commit as any change to a decision it records.
+
+## Overview
+
+Print to Share is an Android print service that turns any app's Print button into a Share button. It registers virtual printers; each print job arrives as a PDF and is handed to another app instead of paper.
+
+**Problem.** Many apps have Print but no useful Share: banking apps, portals, some PDF viewers. Web pages behind a login share only a link, which the receiver can't open. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
+
+**Goal.** Cut that to Print → pick printer → Print → tap notification, with the PDF landing in the chosen app.
+
+**Principles**
+
+- Generic: works with any app that accepts `application/pdf`, not tied to one AI client.
+- Two modes: a default **Share…** printer that asks where to send, plus user-added **pinned printers** that send straight to one app.
+- Private by construction: no network permission, short-lived local files only.
+- Minimal: one job, done well; no PDF editing or viewing beyond a hand-off.
+
+## User flows
+
+All three flows share one hand-off: the print job becomes a PDF, then a notification sends it on.
+
+**First-run setup**
+
+1. Install the app from Google Play or F-Droid (free).
+2. App opens a one-screen intro with a button to Android's Print services settings.
+3. User enables **Print to Share**. The **Share…** printer is available immediately.
+4. Optional: add pinned printers (below).
+
+**Default: Share… printer**
+
+1. In any app, tap Print and pick **Share…** (Android remembers the last printer, so usually pre-selected).
+2. Tap Print. The job completes in under a second; a notification appears: *"<job title>.pdf ready"*.
+3. Tap **Share** on the notification. The Android share sheet opens with the PDF.
+4. Pick the target app (and, if that app asks, the conversation or folder).
+
+**Pinned printer (direct send)**
+
+1. In any app, tap Print and pick a pinned printer such as **Claude**.
+2. Tap Print, then tap the notification. The PDF opens directly in Claude; no share sheet.
+
+**Adding a pinned printer**
+
+1. Open the app → **Add printer**.
+2. Pick from a list of installed apps that accept `application/pdf` via `ACTION_SEND` (icon + label). Where an app exposes several share activities, list each one.
+3. Optionally rename the printer (defaults to the app label). Save. It appears in the print dialog's printer list straight away.
+
+## Functional requirements
+
+**Printers**
+
+- FR-1: Always expose one **Share…** printer; it cannot be deleted.
+- FR-2: Users can add, rename, reorder and delete pinned printers, each mapped to one target component (package + activity).
+- FR-3: If a pinned target app is uninstalled, mark the printer unavailable in the print dialog and flag it in the app.
+
+**Capabilities (all printers)**
+
+- FR-4: Media sizes Letter (default) and A4; default chosen by device locale.
+- FR-5: Colour and monochrome, colour default; one resolution (300 dpi).
+- FR-6: Minimum margins = zero, so apps that honour it print edge to edge.
+
+**Job handling**
+
+- FR-7: On job queued, copy the PDF to app cache, mark the job complete, and post a notification. Never hold the job open waiting on the user.
+- FR-8: File name = sanitised print job title + `.pdf` (fallback `print-<timestamp>.pdf`); de-duplicate with a suffix.
+- FR-9: Multiple jobs in a row each get their own notification.
+
+**Hand-off**
+
+- FR-10: Notification actions: **Share** (or **Send to <App>** for pinned), **Open** (view in the default PDF viewer), and swipe to dismiss.
+- FR-11: Share… uses `Intent.createChooser`; pinned printers use an explicit intent to the stored component.
+- FR-12: Dismissing the notification deletes its file.
+
+**Settings**
+
+- FR-13: Retention period for cached PDFs (default 24 h; options 1 h, 24 h, 7 days).
+- FR-14: Toggle: auto-open the hand-off where Android allows it, otherwise notification (see Constraints).
+- FR-15: **Clear all** button showing current cache size.
+
+## Distribution and licensing
+
+The app is free, with no paid tier, ads or in-app purchases, and is open source under GPL-3.0. Every feature in this spec is available to everyone.
+
+- **Licence:** GPL-3.0, so redistributed or modified versions must publish their source too. This discourages closed, ad-laden repackaging.
+- **Source:** public GitHub repository. Issues and pull requests welcome.
+- **Channels:** Google Play (personal developer account) and F-Droid (built from the public source). GitHub Releases carries signed APKs as well.
+- **Play listing:** shows the developer's legal name, country and a dedicated developer email. No physical address is shown because the app does not monetize.
+- **Donations:** links on the GitHub repo, the website and the F-Droid build only. The Play build contains no donation links or prompts, since Play's payments policy bars them for non-charities.
+- **Website and privacy policy:** GitHub Pages from the public repo; a custom domain is optional.
+
+## Technical design
+
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release). No third-party dependencies beyond AndroidX.
+
+| Component | Responsibility |
+| --- | --- |
+| `ShareSpoolerService` (`PrintService`) | Creates the discovery session; receives jobs in `onPrintJobQueued`; copies the job's PDF to cache, completes the job, posts the notification |
+| `SharePrinterSession` (`PrinterDiscoverySession`, inner class of the service) | Publishes the Share… printer (M2: plus one printer per pinned target), with capabilities |
+| `PrintFiles` | Cache folder, file naming and de-duplication, `FileProvider` URIs, expiry cleanup |
+| `Notifications` | Notification channel; "ready" notification with Share/Open actions and a delete intent |
+| `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
+| `DismissReceiver` | Deletes the file when its notification is dismissed |
+| `MainActivity` | First-run screen: links to Print services settings and notification permission (M3: settings) |
+| `PrinterStore` (M2) | Pinned printer list and preferences in DataStore |
+
+> Implementation note: the original design named a separate `VirtualPrinterSession` and `JobHandler`. The MVP folds these into `SharePrinterSession` (inside `ShareSpoolerService`) and `PrintFiles` + `Notifications`.
+
+**Manifest**
+
+- Service with `android.permission.BIND_PRINT_SERVICE`, intent filter `android.printservice.PrintService`, and `android.printservice` meta-data XML (settings activity; M2: add-printers activity).
+- `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`.
+- Permissions: `POST_NOTIFICATIONS` only. No `INTERNET`.
+- M2: `<queries>` element for `ACTION_SEND` with `application/pdf`, needed to list targets on Android 11+.
+
+**Printer IDs.** Share… = `generatePrinterId("share")`; pinned = `generatePrinterId("pin:<uuid>")`. Stable UUIDs keep Android's "last used printer" working after renames.
+
+**Capabilities**
+
+```kotlin
+PrinterCapabilitiesInfo.Builder(id)
+    .addMediaSize(MediaSize.NA_LETTER, isNA)
+    .addMediaSize(MediaSize.ISO_A4, !isNA)
+    .addResolution(Resolution("r300", "300 dpi", 300, 300), true)
+    .setColorModes(COLOR_MODE_COLOR or COLOR_MODE_MONOCHROME, COLOR_MODE_COLOR)
+    .setMinMargins(Margins.NO_MARGINS)
+    .build()
+```
+
+**Job flow.** `job.start()` → stream `job.document.data` to `cache/prints/<name>.pdf` on a background thread → `job.complete()` (or `job.fail(reason)` on I/O error) → notification with a `PendingIntent` to `HandoffActivity` carrying the file name (M2: and printer ID).
+
+**Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M2) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
+
+**Cleanup.** MVP: files older than 24 h are deleted when the next job arrives; dismiss deletes immediately. M3: a `WorkManager` periodic job applies the retention setting, and **Clear all** deletes immediately.
+
+## Privacy and constraints
+
+**Privacy.** Users will print bank statements and medical portals through this, so the app requests no network permission (the public source lets anyone verify this), keeps files only in its private cache, and deletes them on dismiss or expiry. No analytics, no crash reporting SDKs. State this on the store listing.
+
+**Constraints**
+
+- Since Android 10, a service can't start an activity from the background, so the notification tap is required. FR-14 auto-open only applies where a future OS or exemption allows it.
+- Output quality depends on the source app: some apps rasterise pages into large image-only PDFs, and some ignore zero margins.
+- Target apps decide what happens after hand-off (for example, whether Claude asks which chat).
+- Users must enable the service once in system settings; some OEM skins bury the Print services screen.
+
+## Non-goals (v1)
+
+- Long or custom page sizes.
+- Choosing print vs screen CSS.
+- Text extraction or OCR.
+- Uploading to any server or API.
+- Viewing or editing PDFs inside the app.
+
+## Future ideas
+
+- Text sidecar: extract the PDF text layer and share `.md` alongside the PDF.
+- Quick Settings tile to reopen the last print.
+- Web Share Target support in PWAs such as LibreChat, so they appear as pinned-printer targets.
+- Per-printer default action (open vs share) and per-printer retention.
+
+## Getting started (MVP)
+
+The MVP is milestone M1 alone: the Share… printer, job to cache, notification and share sheet. That already replaces the 7-step Save as PDF flow; pinned printers and polish follow.
+
+**Development setup (Windows)**
+
+- **Android Studio** (free): bundles the Android SDK, Gradle, emulator and device tools. Allow 10–15 GB of disk; 16 GB RAM is comfortable. Use Gradle JVM 21.
+- **Git** plus the **GitHub repo** (`petervk/print-to-share`), private while the code is rough, switched to public under GPL-3.0 at M4. Free either way. Keep the clone outside OneDrive.
+- **A real phone for testing:** enable Developer options, then USB or Wireless debugging, and install builds straight from Android Studio. Print services behave best on real hardware with real source apps.
+
+**Build variants.** Features are identical in every build. The GitHub and F-Droid builds add donation links; the Play build has none.
+
+**Steps to a working MVP**
+
+1. ~~Install Android Studio and Git; create the GitHub repo (private).~~ Done.
+2. ~~Project scaffold and M1 code~~ Done on the `mvp-share-printer` branch (package `com.petervk.printtoshare`, not yet final).
+3. Build and install on the phone; enable it under Settings → Connected devices → Printing; allow notifications.
+4. Print a web page from Chrome, tap the notification, and share the PDF to Claude.
+
+**Open question:** final app name and package name (permanent once on Play).
+
+## Milestones
+
+1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, Google Docs and a banking app.
+2. **M2 — Pinned printers:** target picker, `PrinterStore`, explicit intents, uninstall handling.
+3. **M3 — Polish:** retention settings, cleanup worker, first-run screen, icons.
+4. **M4 — Open source:** public GitHub repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy, signed APKs on GitHub Releases.
+5. **M5 — Google Play:** Play Console account and verification, 14-day closed test with at least 12 testers, store listing, Data safety form, production review.
+6. **M6 — F-Droid:** submit metadata for a reproducible build from the public source; add donation links there.
