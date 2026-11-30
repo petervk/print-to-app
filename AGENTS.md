@@ -13,7 +13,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Build
 
-- Gradle wrapper 8.14.8, AGP 8.10.1, Kotlin 2.0.21, Java 17 target, Gradle JVM 21.
+- Gradle wrapper 8.14.8, AGP 8.13.2, Kotlin 2.0.21, Java 17 target, Gradle JVM 21.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome.
 
