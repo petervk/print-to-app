@@ -65,7 +65,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 **Job handling**
 
 - FR-7: On job queued, copy the PDF to app cache, mark the job complete, and post a notification. Never hold the job open waiting on the user.
-- FR-8: File name = sanitised print job title + `.pdf` (fallback `print-<timestamp>.pdf`); de-duplicate with a suffix.
+- FR-8: File name = local timestamp + `-print-to-share`, e.g. `2026-11-30-161814-print-to-share.pdf`; pinned printers add the target app, e.g. `2026-11-30-161814-print-to-share-claude.pdf`. De-duplicate with `-2`, `-3`. The print job title is never used in the file name, because it often contains account names or email addresses; it appears only in the local notification.
 - FR-9: Multiple jobs in a row each get their own notification.
 
 **Hand-off**
@@ -99,7 +99,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release). 
 | --- | --- |
 | `ShareSpoolerService` (`PrintService`) | Creates the discovery session; receives jobs in `onPrintJobQueued`; copies the job's PDF to cache, completes the job, posts the notification |
 | `SharePrinterSession` (`PrinterDiscoverySession`, inner class of the service) | Publishes the Share… printer (M2: plus one printer per pinned target), with capabilities |
-| `PrintFiles` | Cache folder, file naming and de-duplication, `FileProvider` URIs, expiry cleanup |
+| `PrintFiles` | Cache folder, timestamp file naming and de-duplication, `FileProvider` URIs, expiry cleanup |
 | `Notifications` | Notification channel; "ready" notification with Share/Open actions and a delete intent |
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |

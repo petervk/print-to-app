@@ -30,7 +30,8 @@ object Notifications {
      * for a tap on this notification.
      */
     @SuppressLint("MissingPermission")
-    fun showReady(context: Context, file: File) {
+    /** [jobTitle] is shown in the notification only, so the user can tell prints apart; it never goes into the file name. */
+    fun showReady(context: Context, file: File, jobTitle: String?) {
         ensureChannel(context)
         val id = idFor(file.name)
 
@@ -50,7 +51,7 @@ object Notifications {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_PRINTS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_ready, file.name))
+            .setContentTitle(context.getString(R.string.notification_ready, jobTitle?.trim()?.takeIf { it.isNotEmpty() } ?: file.name))
             .setContentText(context.getString(R.string.notification_tap_to_share))
             .setContentIntent(share)
             .setDeleteIntent(dismissed)

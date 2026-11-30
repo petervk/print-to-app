@@ -13,20 +13,24 @@ import java.util.concurrent.TimeUnit
 object PrintFiles {
     private const val DIR = "prints"
     private val MAX_AGE_MS = TimeUnit.HOURS.toMillis(24)
-    private val UNSAFE_CHARS = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
-    private val WHITESPACE = Regex("""\s+""")
+    private val NON_SLUG = Regex("[^a-z0-9]+")
 
     fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
 
-    /** A new, unused file named after the print job title, e.g. "Statement - November.pdf". */
-    fun newFile(context: Context, jobLabel: String?): File {
-        val base = sanitize(jobLabel)
-            ?: "print-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+    /**
+     * A new, unused file named by time, e.g. "2026-11-30-161814-print-to-share.pdf".
+     * Pinned printers (M2) pass the target app's name: "...-print-to-share-claude.pdf".
+     * The print job title is not used: it often contains account names or email addresses.
+     */
+    fun newFile(context: Context, target: String? = null): File {
+        val stamp = SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(Date())
+        val suffix = slug(target)?.let { "-$it" } ?: ""
+        val base = "$stamp-print-to-share$suffix"
         val dir = dir(context)
         var file = File(dir, "$base.pdf")
         var n = 2
         while (file.exists()) {
-            file = File(dir, "$base ($n).pdf")
+            file = File(dir, "$base-$n.pdf")
             n++
         }
         return file
@@ -46,13 +50,13 @@ object PrintFiles {
         dir(context).listFiles()?.forEach { if (it.lastModified() < cutoff) it.delete() }
     }
 
-    internal fun sanitize(label: String?): String? =
-        label
-            ?.replace(UNSAFE_CHARS, " ")
-            ?.replace(WHITESPACE, " ")
-            ?.trim()
-            ?.removeSuffix(".pdf")
-            ?.take(80)
-            ?.trim()
+    /** "Claude" -> "claude", "Google Drive" -> "google-drive"; null if nothing usable is left. */
+    internal fun slug(name: String?): String? =
+        name
+            ?.lowercase(Locale.US)
+            ?.replace(NON_SLUG, "-")
+            ?.trim('-')
+            ?.take(40)
+            ?.trimEnd('-')
             ?.takeIf { it.isNotEmpty() }
 }

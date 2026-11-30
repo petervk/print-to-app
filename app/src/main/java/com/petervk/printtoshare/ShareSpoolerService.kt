@@ -41,7 +41,7 @@ class ShareSpoolerService : PrintService() {
         io.execute {
             val result: Result<File> = runCatching {
                 PrintFiles.deleteExpired(this)
-                val file = PrintFiles.newFile(this, label)
+                val file = PrintFiles.newFile(this)
                 ParcelFileDescriptor.AutoCloseInputStream(data).use { input ->
                     file.outputStream().use { output -> input.copyTo(output) }
                 }
@@ -55,7 +55,7 @@ class ShareSpoolerService : PrintService() {
                 result.fold(
                     onSuccess = { file ->
                         job.complete()
-                        Notifications.showReady(this, file)
+                        Notifications.showReady(this, file, label)
                     },
                     onFailure = { error ->
                         job.fail(error.message ?: getString(R.string.error_print_failed))
