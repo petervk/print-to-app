@@ -17,11 +17,11 @@
     <string name="error_print_failed">Could not save the print job</string>
 
     <string name="intro_title">Turn Print into Share</string>
-    <string name="intro_body">Print to Share adds a virtual printer called "Share…". Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted after 24 hours.</string>
+    <string name="intro_body">Print to Share adds a virtual printer called “Share…”. Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted after 24 hours.</string>
     <string name="step_enable">1. Turn on the print service</string>
     <string name="button_print_settings">Open print settings</string>
     <string name="step_notifications">2. Allow notifications</string>
     <string name="button_notifications">Allow notifications</string>
     <string name="notifications_on">Notifications are on.</string>
-    <string name="step_try">3. Try it: print a web page from Chrome and choose "Share…" as the printer.</string>
+    <string name="step_try">3. Try it: print a web page from Chrome and choose “Share…” as the printer.</string>
 </resources>

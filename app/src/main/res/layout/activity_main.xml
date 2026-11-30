@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -14,56 +15,48 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/intro_title"
-            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+            android:textColor="@color/text_primary"
+            android:textSize="28sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
+            android:lineSpacingMultiplier="1.2"
             android:text="@string/intro_body"
-            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+            android:textColor="@color/text_secondary"
+            android:textSize="17sp" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="@string/step_enable"
-            android:textStyle="bold" />
+            style="@style/Step"
+            android:text="@string/step_enable" />
 
         <Button
             android:id="@+id/button_print_settings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            style="@style/ActionButton"
             android:text="@string/button_print_settings" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/step_notifications"
-            android:textStyle="bold" />
+            style="@style/Step"
+            android:text="@string/step_notifications" />
 
         <Button
             android:id="@+id/button_notifications"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            style="@style/ActionButton"
             android:text="@string/button_notifications" />
 
         <TextView
             android:id="@+id/text_notifications_on"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:text="@string/notifications_on"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
             android:visibility="gone" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/step_try"
-            android:textStyle="bold" />
+            style="@style/Step"
+            android:text="@string/step_try" />
     </LinearLayout>
 </ScrollView>

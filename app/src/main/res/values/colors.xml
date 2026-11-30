@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light: all text meets WCAG AA (body text about 9:1 or better). -->
+    <color name="background">#FFFFFF</color>
+    <color name="text_primary">#1C1B1F</color>
+    <color name="text_secondary">#45464F</color>
+    <color name="accent">#0B57D0</color>
+    <color name="on_accent">#FFFFFF</color>
+</resources>
