@@ -31,6 +31,15 @@ Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`. In 
 
 Notes:
 
+- Run `connectedDebugAndroidTest` on an emulator only. `testOptions.animationsDisabled` turns the device's animation scales off, and on a real phone it can leave them off. The test now fails at once on a non-emulator. If a phone's animations look wrong, reset them (use `-s <serial>` if more than one device is connected):
+
+  ```powershell
+  adb shell settings put global window_animation_scale 1.0
+  adb shell settings put global transition_animation_scale 1.0
+  adb shell settings put global animator_duration_scale 1.0
+  ```
+
+  Also check Settings → Connected devices → Connection preferences → Printing for print services the test switched on or off.
 - Robolectric downloads an Android runtime jar the first time it runs, so the first local run is slow.
 - A failing classpath check means a library outside the allowlist would ship in the APK. Test libraries belong in `testImplementation` or `androidTestImplementation` only. If an `androidx.core` update pulls in a new dependency, check what it is before adding it to the allowlist.
 - `FileProvider` caches its roots in a static field, so Robolectric tests that build URIs call `TestPrints.resetFileProviderCache()` first.

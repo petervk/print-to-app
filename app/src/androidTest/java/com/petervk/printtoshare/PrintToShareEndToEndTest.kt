@@ -78,6 +78,11 @@ class PrintToShareEndToEndTest {
 
     @Before
     fun setUp() {
+        // This test changes system settings (print services, animation scales), so refuse to run on a real phone.
+        assertTrue(
+            "Tier 4 changes system settings: run it on an emulator only, never on a personal phone.",
+            isEmulator(),
+        )
         // Enable every print service (ours included) and allow notifications, as a user would.
         device.executeShellCommand("settings delete secure disabled_print_services")
         if (Build.VERSION.SDK_INT >= 33) {
@@ -86,6 +91,10 @@ class PrintToShareEndToEndTest {
         PrintFiles.clearAll(context)
         device.pressHome()
     }
+
+    private fun isEmulator(): Boolean =
+        Build.HARDWARE in setOf("ranchu", "goldfish") ||
+            device.executeShellCommand("getprop ro.kernel.qemu").trim() == "1"
 
     @After
     fun tearDown() {

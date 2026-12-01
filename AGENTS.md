@@ -23,6 +23,22 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - Pure logic lives in Context-free objects (`FileNames`, `PrinterConfig`, `Retention.isExpired`) so it can be unit-tested; keep new logic that way.
 - PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome. `docs/TESTING.md` has the device checklist and `adb` commands; extend it when adding features.
 
+## Cloud sessions (Claude Code on the web)
+
+- The cloud sandbox can't compile: it has no Google Maven or Android SDK. CI is the only build check. After pushing, poll `gh api repos/petervk/print-to-share/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
+- `gh pr create` fails (GraphQL is blocked). Open PRs with `gh api repos/petervk/print-to-share/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/petervk/print-to-share/pulls/N/merge`.
+- Repository settings can't be read or written (403). Give Peter the click path instead of trying.
+- The repo may need attaching each session (`add_repo` with push access). Don't pre-check with curl or `gh repo view`.
+- Branch from `main`. Fetch and merge `main` before opening or updating a PR. Merged branches delete automatically (`delete_branch_on_merge` is on).
+- Several sessions may push to one branch: pull before starting work.
+- Update the spec, README, AGENTS.md and `docs/TESTING.md` in the same commit as any decision change. When a part is done, add phone test steps (with `adb` commands) to `docs/TESTING.md`.
+
+## Testing safety
+
+- Run the tier 4 emulator test (`connectedDebugAndroidTest`) on an emulator only, never on a personal phone. It clears the system's disabled print services list, and `testOptions.animationsDisabled` turns the device's animation scales off. The test refuses to run on a non-emulator. Peter has one phone, so test there only by hand.
+- Any new instrumented test must restore every system setting it changes.
+- Peter's shell is PowerShell on Windows: use `.\gradlew.bat`. `adb` is on his PATH. The package is `com.petervk.printtoshare`.
+
 ## Code map
 
 - `ShareSpoolerService` — PrintService, discovery session (`SharePrinterSession`), job handling.
