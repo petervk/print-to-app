@@ -21,7 +21,9 @@ if [[ $status -ne 0 ]]; then
   cat app/build/outputs/androidTest-results/connected/debug/*.xml 2>/dev/null || true
   echo "::endgroup::"
   echo "::group::Failure: test log and UI tree (logcat)"
-  grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare" "$out/logcat.txt" | cut -c1-4000 || true
+  grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare|[Pp]rint[Ss]pooler|PrintActivity|PrintManager" "$out/logcat.txt" | cut -c1-4000 || true
   echo "::endgroup::"
 fi
+# Always show how many print taps were needed, so hidden retries are visible.
+grep -E "PrintToShareE2E: (print dialog closed|RETRY)" "$out/logcat.txt" || true
 exit $status

@@ -83,7 +83,9 @@ class PrintToShareEndToEndTest {
     @Test
     fun printToShareSavesPdfNotifiesAndOpensChooser() {
         startPrint()
+        Log.i(TAG, "print dialog requested")
         choosePrinter(SHARE)
+        Log.i(TAG, "$SHARE selected")
         tapPrint()
 
         val pdf = waitForPdf()
@@ -125,8 +127,23 @@ class PrintToShareEndToEndTest {
         waitFor(By.res(SPOOLER, "destination_spinner").hasDescendant(By.text(name)), 15_000, "$name selected")
     }
 
+    /**
+     * The print button can report enabled while the dialog is still laying out the preview, and
+     * taps in that window are ignored. Wait for the preview and an idle UI, then confirm the dialog
+     * closed. A retry is logged, so a run that needed one is visible in the CI log.
+     */
     private fun tapPrint() {
-        waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button").click()
+        waitFor(By.res(SPOOLER, "preview_page"), 60_000, "the print preview")
+        repeat(PRINT_TAP_ATTEMPTS) { attempt ->
+            device.waitForIdle()
+            waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button").click()
+            if (device.wait(Until.gone(By.res(SPOOLER, "print_button")), 15_000)) {
+                Log.i(TAG, "print dialog closed after tap ${attempt + 1}")
+                return
+            }
+            Log.w(TAG, "RETRY: print dialog still open after tap ${attempt + 1}")
+        }
+        fail("the print dialog didn't close after $PRINT_TAP_ATTEMPTS taps on print")
     }
 
     private fun waitForPdf(): File {
@@ -188,5 +205,6 @@ class PrintToShareEndToEndTest {
         const val SHARE = "Share…"
         const val JOB_NAME = "e2e-test"
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
+        const val PRINT_TAP_ATTEMPTS = 3
     }
 }
