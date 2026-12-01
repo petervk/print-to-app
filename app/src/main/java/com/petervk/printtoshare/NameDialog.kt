@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.text.InputType
 import android.widget.EditText
+import android.widget.FrameLayout
 
 /** A small dialog asking for a printer name, prefilled with [initial]. [onSave] gets the text as typed. */
 internal object NameDialog {
@@ -15,9 +16,14 @@ internal object NameDialog {
             setSingleLine()
         }
         val pad = (24 * activity.resources.displayMetrics.density).toInt()
+        // The builder has no padded setView, so wrap the field in a padded container.
+        val container = FrameLayout(activity).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(field)
+        }
         AlertDialog.Builder(activity)
             .setTitle(title)
-            .setView(field, pad, pad / 2, pad, 0)
+            .setView(container)
             .setPositiveButton(R.string.button_save) { _, _ -> onSave(field.text.toString()) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()

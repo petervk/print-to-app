@@ -10,7 +10,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import java.io.File
 
-object Notifications {
+internal object Notifications {
     private const val CHANNEL_PRINTS = "prints"
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
