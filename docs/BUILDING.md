@@ -39,7 +39,6 @@ Run the emulator test (`.\gradlew.bat connectedDebugAndroidTest`) on an emulator
 
 ## Windows and Android Studio notes
 
-- Android Studio bundles a newer Java than Gradle 8 could run on. The daemon toolchain and Gradle 9 avoid that.
 - A sync stuck on "Building model…" usually means Android Studio is downloading `gradle-*-src.zip`, or stale IDE state. Turn off the Gradle source download, or use File → Invalidate Caches.
 - `MISSING_AGENT_RESPONSES` on Run comes from Apply Changes. Stop, then Run, or uninstall the app.
 - Windows Defender slows Gradle a lot. Add exclusions for `~\.gradle`, `~\.android`, the code folder, `java.exe` and `studio64.exe`.
