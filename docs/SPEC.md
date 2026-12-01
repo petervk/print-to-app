@@ -1,6 +1,6 @@
 # Print to Share — Android App Specification
 
-Nov 30, 2026 · Peter Vander Klippe
+Dec 1, 2026 · Peter Vander Klippe
 
 > This file is the source of truth for the project. Update it in the same commit as any change to a decision it records.
 
@@ -83,7 +83,6 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 **Settings and cleanup**
 
 - FR-13: Retention period for cached PDFs (default 24 h; options 1 h, 24 h, 7 days).
-- FR-14: *(Dropped Dec 1, 2026.)* Auto-open the hand-off. Android has blocked background activity starts since Android 10 with no sign of an exemption, so the notification tap stays.
 - FR-15: **Clear all** button showing current cache size.
 - FR-16: Files are deleted once they pass the retention period even if no further print arrives and the app is never opened, so the "deleted after 24 hours" privacy promise holds. Cleanup also runs on each new job and when the app opens.
 
@@ -100,22 +99,22 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 
 ## Technical design
 
-Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable (currently 37). compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable. compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
 
 | Component | Responsibility |
 | --- | --- |
 | `ShareSpoolerService` (`PrintService`) | Creates the discovery session; receives jobs in `onPrintJobQueued`; copies the job's PDF to cache, completes the job, posts the notification |
 | `SharePrinterSession` (`PrinterDiscoverySession`, created by the service with a printer-list function so tests can drive it) | Publishes the Share… printer (M4: plus one printer per pinned target), with capabilities |
-| `PrintFiles` | Cache folder, timestamp file naming and de-duplication, `FileProvider` URIs, expiry cleanup, cache size |
-| `CleanupJobService` (M2) | Platform `JobService` scheduled with `JobScheduler`; deletes expired files periodically (FR-16); `sync()` schedules it while files exist and cancels it when the cache is empty |
-| `Settings` (M2) | Retention period (`Retention` enum: hours and job check interval) in `SharedPreferences` |
+| `PrintFiles` | Cache folder, `FileProvider` URIs, expiry cleanup, cache size |
+| `FileNames` | Pure file naming: timestamp names, de-duplication, slugs, safe-name checks |
+| `PrinterConfig` | Printer ID and the Letter/A4 default by country |
+| `CleanupJobService` | Platform `JobService` scheduled with `JobScheduler`; deletes expired files periodically (FR-16); `sync()` schedules it while files exist and cancels it when the cache is empty |
+| `Settings` | Retention period (`Retention` enum: hours and job check interval) in `SharedPreferences` |
 | `Notifications` | Notification channel; "ready" notification with Share/Open actions and a delete intent |
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
-| `MainActivity` | First-run screen: links to Print services settings and notification permission (M2: retention setting and Clear all) |
+| `MainActivity` | First-run screen: links to Print services settings and notification permission, retention setting and Clear all |
 | `PrinterStore` (M4) | Pinned printer list and preferences in `SharedPreferences` |
-
-> Implementation note: the original design named a separate `VirtualPrinterSession` and `JobHandler`. The MVP folds these into `SharePrinterSession` (inside `ShareSpoolerService`) and `PrintFiles` + `Notifications`.
 
 **Manifest**
 
@@ -123,7 +122,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 - `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`.
 - Permissions: `POST_NOTIFICATIONS` only. No `INTERNET`.
 - `androidx.core` adds a signature permission, `${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, used only by `ContextCompat.registerReceiver` on Android 12 and older. The app never registers receivers at runtime, so the manifest removes it (`tools:node="remove"`, decided Dec 1, 2026). CI's permission check (Testing, tier 1) fails if it, or any other permission, reappears.
-- `JobService` declared with `android.permission.BIND_JOB_SERVICE` (M2).
+- `JobService` declared with `android.permission.BIND_JOB_SERVICE`.
 - **No `RECEIVE_BOOT_COMPLETED` (decided Dec 1, 2026).** Keeping the cleanup job scheduled across reboots (`JobInfo.Builder.setPersisted(true)`) would need it, which breaks the "notifications is the only permission" rule. The job is not persisted, so a reboot drops it, and files still in the cache wait for the next print or app open. Accepted because nothing accumulates while the app is unused: the leftover files stay where they are, any new print runs cleanup and reschedules the job, Android can clear app caches when storage runs low, and uninstalling the app deletes its cache.
 - M4: `<queries>` element for `ACTION_SEND` with `application/pdf`, needed to list targets on Android 11+.
 
@@ -145,7 +144,7 @@ PrinterCapabilitiesInfo.Builder(id)
 
 **Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M4) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
 
-**Cleanup.** M1: files older than 24 h are deleted when the next job arrives or the app opens; dismiss deletes immediately. Gap: with no further print or app open, files outlive the 24 h promise. M2: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. The job's check interval follows the retention setting: 15 minutes for 1 h (Android's minimum), 1 hour for 24 h, 6 hours for 7 days. A periodic job can run anywhere within its interval, so a file is deleted within about one to two intervals of expiry (for 1 h, roughly 15–30 minutes late). Rescheduling is skipped when a job with the right interval is already pending, so a run of prints doesn't keep pushing it back. Changing the retention setting deletes newly expired files at once and reschedules the job. The job cancels itself when the cache is empty, as do dismiss and Clear all. Doze and app standby buckets can delay it further on an idle phone or for an app rarely opened; that's accepted. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
+**Cleanup.** A platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. The job's check interval follows the retention setting: 15 minutes for 1 h (Android's minimum), 1 hour for 24 h, 6 hours for 7 days. A periodic job can run anywhere within its interval, so a file is deleted within about one to two intervals of expiry (for 1 h, roughly 15–30 minutes late). Rescheduling is skipped when a job with the right interval is already pending, so a run of prints doesn't keep pushing it back. Changing the retention setting deletes newly expired files at once and reschedules the job. The job cancels itself when the cache is empty, as do dismiss and Clear all. Doze and app standby buckets can delay it further on an idle phone or for an app rarely opened; that's accepted. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
 
 ## Testing
 
@@ -154,7 +153,7 @@ Automate everything that can be automated; keep the manual device checklist (`do
 1. **Build and policy checks (no new libraries).** Build debug and release (R8) APKs. Run Android lint with errors failing the build. Fail if the release APK's permissions (`aapt2 dump permissions`) are anything other than `POST_NOTIFICATIONS`, so the no-network rule is enforced rather than remembered. Fail if the release runtime classpath contains anything outside an allowlist (`androidx.core` and its transitive dependencies), so a test library can never ship in the APK.
 2. **JVM unit tests (JUnit 4).** Pure logic, moved out of `Context`-dependent code where needed: file naming and de-duplication, slugs, retention options and check intervals, which files count as expired, printer IDs, and `PrinterStore` serialisation.
 3. **Robolectric tests.** Android-dependent behaviour without a phone: `CleanupJobService.sync` scheduling and cancelling, Clear all removing files, notifications and the job, dismiss deleting its file, `HandoffActivity` building the chooser, viewer and explicit intents (including the pinned-printer fallback when the target is uninstalled), retention persisting from the setup screen, and the discovery session publishing the right printers and capabilities.
-4. **End-to-end on an emulator (nightly, and on demand).** An instrumented test app calls `PrintManager.print()`, UI Automator picks the **Share…** printer in the system print dialog and taps print, then the test checks that the PDF reached `cache/prints/`, that the notification appears, and that tapping **Share** opens the chooser. Emulators on GitHub runners are slow and can be flaky, so this never blocks PRs. It is written but doesn't yet pass on CI emulators (the spooler confirms the job but never queues it to the service), so the workflow is manual-only until it does; findings and next steps are in `docs/TESTING.md`, "Tier 4 status" (decided Dec 1, 2026).
+4. **End-to-end on an emulator (manual).** An instrumented test app calls `PrintManager.print()`, UI Automator picks the **Share…** printer in the system print dialog and taps print, then the test checks that the PDF reached `cache/prints/`, that the notification appears, and that tapping **Share** opens the chooser. Emulators on GitHub runners are slow and can be flaky, so this never blocks PRs. It is written but doesn't yet pass on CI emulators (the spooler confirms the job but never queues it to the service), so the workflow is manual-only until it does; findings and next steps are in `docs/TESTING.md`, "Tier 4 status" (decided Dec 1, 2026).
 
 Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never ship in the APK, and the classpath check in tier 1 proves it. They still need the owner's approval before they're added, per AGENTS.md.
 
@@ -164,7 +163,7 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 
 **Constraints**
 
-- Since Android 10, a service can't start an activity from the background, so the notification tap is required (FR-14 dropped).
+- Since Android 10, a service can't start an activity from the background, so the notification tap is required.
 - Output quality depends on the source app: some apps rasterise pages into large image-only PDFs, and some ignore zero margins.
 - Target apps decide what happens after hand-off (for example, whether Claude asks which chat).
 - Users must enable the service once in system settings; some OEM skins bury the Print services screen.
@@ -185,34 +184,16 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 - Per-printer default action (open vs share) and per-printer retention.
 - Pinned-printer reordering (dropped from FR-2: the print dialog sorts printers by recent use).
 
-## Getting started (MVP)
+## Open question
 
-The MVP is milestone M1 alone: the Share… printer, job to cache, notification and share sheet. That already replaces the 7-step Save as PDF flow; pinned printers and polish follow.
-
-**Development setup (Windows)**
-
-- **Android Studio** (free): bundles the Android SDK, Gradle, emulator and device tools. Allow 10–15 GB of disk; 16 GB RAM is comfortable. The build pins its Gradle JVM to JDK 21 and downloads it automatically.
-- **Git** plus the **GitHub repo** (`petervk/print-to-share`), private while the code is rough, switched to public under GPL-3.0 at M5. Free either way. Keep the clone outside OneDrive.
-- **A real phone for testing:** enable Developer options, then USB or Wireless debugging, and install builds straight from Android Studio. Print services behave best on real hardware with real source apps.
-
-**Build variants.** Features are identical in every build. The GitHub and F-Droid builds add donation links; the Play build has none.
-
-**Steps to a working MVP**
-
-1. ~~Install Android Studio and Git; create the GitHub repo (private).~~ Done.
-2. ~~Project scaffold and M1 code~~ Done on the `mvp-share-printer` branch (package `com.petervk.printtoshare`, not yet final).
-3. ~~Build and install on the phone; enable it under Settings → Connected devices → Printing; allow notifications.~~ Done.
-4. ~~Print a web page from Chrome, tap the notification, and share the PDF to Claude.~~ Done.
-
-**Open question:** final app name and package name. Decide before M5: the package name is permanent from the first public APK (GitHub Releases, F-Droid or Play), not just from Play.
+Final app name and package name. Decide before M5: the package name is permanent from the first public APK (GitHub Releases, F-Droid or Play), not just from Play.
 
 ## Milestones
 
 The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-share/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
 
-Plan (M3 onward; M1 and M2 are done and closed):
+Plan (M4 onward; M1 to M3 are done and closed):
 
-- **M3 — Automated tests and CI.** The test foundation from Testing: CI with tiers 1–3 on every PR covering M1 and M2 behaviour, and tier 4 on an emulator. The PR build also gives compile feedback on changes made where Android Studio isn't available. **Status (Dec 1, 2026):** tiers 1–3 run on every PR; tier 4 is written and passes on a local Android 17 emulator but not on GitHub's CI emulators, so it is manual-only and unscheduled until that is fixed (see `docs/TESTING.md`, "Tier 4 status").
 - **M4 — Pinned printers.** With tests for each piece as it's written: target picker, `PrinterStore`, add/rename/delete, explicit intents with chooser fallback, uninstall handling. Saves the share-sheet step only: the notification tap stays, and a pinned printer can't target a specific conversation (Direct Share shortcuts appear only in the share sheet). **Status (Dec 1, 2026):** implemented in PR #7; phone checks are in `docs/TESTING.md`. Decisions: the printer list is stored as URL-encoded text in `SharedPreferences` (no JSON library needed); a pinned printer's file name uses the target app's label, not the printer's own name; an uninstalled target stays in the list, published as unavailable and flagged in the app, until the user deletes it; and a deleted printer is removed from an open print dialog when the dialog validates it.
 - **M5 — Ready to publish and open source.** See the milestone for the full list; the decisions behind it are the final package name (permanent from the first public APK), the release signing key (backed up outside the repo; losing it blocks updates), and a `main` ruleset (block force push and deletion; require PRs and the CI checks; owner may bypass).
 - **M6 — Google Play.** 14-day closed test with at least 12 testers.
