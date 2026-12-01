@@ -51,6 +51,13 @@ android {
     testOptions {
         // Robolectric needs the merged manifest and resources (FileProvider paths, layouts, strings).
         unitTests.isIncludeAndroidResources = true
+        // Full stack traces for failing tests in the console, so CI logs alone explain a failure.
+        unitTests.all {
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
         animationsDisabled = true
     }
 
