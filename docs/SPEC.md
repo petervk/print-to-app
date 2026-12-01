@@ -14,9 +14,9 @@ Print to Share is an Android print service that turns any app's Print button int
 - **Email.** Mail apps such as Gmail offer forward or print, not share to another app.
 - **Web apps behind an account.** PWAs and similar services such as Plan to Eat offer Print, but Share gives a URL that only opens for someone signed in to the same account.
 
-Content that is already a PDF or can be exported as one (bank statements, Google Docs, Drive files) is out of scope: the app holding it can share the file directly. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
+Content that is already a PDF or can be exported as one (bank statements, Google Docs, Drive files) is out of scope: the app holding it can share the file directly. Today the workaround is Print → Save as PDF → download button → save dialog → Files → find file → Share → target app, 8 steps.
 
-**Goal.** Cut that to Print → pick printer → Print → tap notification, with the PDF landing in the chosen app.
+**Goal.** Cut that to Print → pick printer → Print → tap notification → target app, 5 steps (4 once Android remembers the printer), with the PDF landing in the chosen app.
 
 **Principles**
 
@@ -196,9 +196,11 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 
 ## Milestones
 
+Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
+
 1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, a WebView-based app, and a signed-in website in Chrome (most banking apps block printing and already offer statements as PDFs). **Done (Dec 1, 2026):** tested on a Pixel 6 Pro (Android 17) with Chrome, Gmail, Plan to Eat and a signed-in utility account, in debug and release (R8) builds; Share, Open and dismiss-to-delete confirmed.
-2. **M2 — Reliability and settings:** scheduled cleanup so files never outlive the retention period (FR-16), retention setting (FR-13), **Clear all** with cache size (FR-15). Small, and it makes the privacy promise true. **Code written (Dec 1, 2026),** awaiting device testing.
+2. **M2 — Reliability and settings:** scheduled cleanup so files never outlive the retention period (FR-16), retention setting (FR-13), **Clear all** with cache size (FR-15). Small, and it makes the privacy promise true. **Done (Dec 1, 2026):** tested on the Pixel 6 Pro (Android 17) in debug and release (R8) builds: scheduled cleanup, the job cancelling itself when the cache empties, retention changes, deletion on app open, Clear all, dismiss, and the documented reboot gap. Device test steps are in `docs/TESTING.md`.
 3. **M3 — Pinned printers:** target picker, `PrinterStore`, add/rename/delete, explicit intents with chooser fallback, uninstall handling. Saves the share-sheet step only: the notification tap stays, and a pinned printer can't target a specific conversation (Direct Share shortcuts appear only in the share sheet).
-4. **M4 — Ready to publish and open source:** final app and package name; release signing key (backed up outside the repo; losing it blocks updates); adaptive launcher icon and 512 px store icon; CI (GitHub Actions build on every PR); public GitHub repo under GPL-3.0 with a `main` ruleset (block force push and deletion; require PRs, owner may bypass); README with privacy statement; GitHub Pages site and privacy policy; signed APKs on GitHub Releases.
+4. **M4 — Ready to publish and open source:** final app and package name; release signing key (backed up outside the repo; losing it blocks updates); adaptive launcher icon and 512 px store icon; CI (GitHub Actions build on every PR); public GitHub repo under GPL-3.0 with a `main` ruleset (block force push and deletion; require PRs, owner may bypass); README with privacy statement and a note that sideloaded APKs (GitHub Releases, F-Droid) may trigger Google Play Protect's "unknown app" prompt, plus the before/after flowchart as an image for the website and store listing; GitHub Pages site and privacy policy; signed APKs on GitHub Releases.
 5. **M5 — Google Play:** Play Console account and verification, 14-day closed test with at least 12 testers (start recruiting during M3–M4), store listing, Data safety form, production review.
 6. **M6 — F-Droid:** submit metadata for a reproducible build from the public source (check that the pinned JDK 21 daemon toolchain works on F-Droid's offline build server, or provide JDK 21 there); add donation links there.

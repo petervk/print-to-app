@@ -4,6 +4,24 @@ Print to Share is an Android print service that turns any app's Print button int
 
 It adds a virtual printer called **Share…**. Print from any app, pick that printer, tap the notification, and the PDF opens in the Android share sheet. From there you can send it to Claude, email, Drive, or any app that accepts PDFs.
 
+## Fewer taps than Save as PDF
+
+If you print to PDF, save the file, then dig it out of Files just to share it with another app, Print to Share skips the saving and the digging. The print job goes straight to a notification, and one tap opens the share sheet.
+
+```mermaid
+flowchart LR
+    subgraph before["Save as PDF: 8 steps"]
+        direction TB
+        a1["Tap Print"] --> a2["Choose Save as PDF"] --> a3["Tap the download button"] --> a4["Pick a folder, tap Save"] --> a5["Open the Files app"] --> a6["Find the PDF"] --> a7["Tap Share"] --> a8["Pick the app"]
+    end
+    subgraph after["Print to Share: 5 steps"]
+        direction TB
+        b1["Tap Print"] --> b2["Choose Share…<br/>(remembered after the first time)"] --> b3["Tap the print button"] --> b4["Tap the notification"] --> b5["Pick the app"]
+    end
+```
+
+No file is left behind in your Downloads folder either: the PDF lives in the app's private cache and is deleted automatically.
+
 ## When to use it
 
 Print to Share is for content you can see on your phone but can't share as a file. On Android that usually means one of three things.
@@ -27,7 +45,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2, reliability and settings (scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all), is written and awaiting device testing. Next: pinned direct-send printers in M3. See the specification for the full plan.
+Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2 is complete too: scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all. Next: pinned direct-send printers in M3. See the specification for the full plan.
 
 ## Build and run (Windows)
 

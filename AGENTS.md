@@ -18,7 +18,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - Don't add AGP opt-out flags (`android.builtInKotlin=false`, `android.newDsl=false` and similar) to `gradle.properties`; AGP 10 removes them. Migrate instead.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - Release-build smoke test: `.\gradlew.bat installRelease -PdebugSignRelease` (debug-signed, local only). Use it to check that R8 shrinking hasn't broken the print flow. There is no real release signing config yet.
-- PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome.
+- PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome. `docs/TESTING.md` has the device checklist and `adb` commands; extend it when adding features.
 
 ## Code map
 
