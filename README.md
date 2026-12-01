@@ -32,7 +32,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-M1 (the Share… printer) and M2 (scheduled cleanup, retention setting, Clear all) are done and tested on Android 17. Next: automated tests and CI, then pinned printers that send straight to one app. See the [milestones](https://github.com/petervk/print-to-share/milestones) and the [spec](docs/SPEC.md).
+M1 (the Share… printer) and M2 (scheduled cleanup, retention setting, Clear all) are done and tested on Android 17. Next: automated tests and CI (M3), then pinned printers that send straight to one app (M4). See the [milestones](https://github.com/petervk/print-to-share/milestones) and the [spec](docs/SPEC.md).
 
 ## Build it
 
