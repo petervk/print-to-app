@@ -16,10 +16,11 @@ adb shell rm -f "$flag" || true
 (
   while true; do
     if adb shell "[ -e $flag ]" 2>/dev/null; then
-      for p in com.android.printspooler com.petervk.printtoshare; do
-        pid=$(adb shell pidof "$p" | tr -d '\r')
-        [[ -n "$pid" ]] && adb shell debuggerd -j $pid > "$out/threads-$p.txt" 2>&1
-      done
+      # Every print spooler process (dialog, renderer, PDF tools) plus the app.
+      adb shell ps -A -o PID,NAME | grep -E "printspooler|printtoshare" > "$out/processes.txt"
+      while read -r pid name; do
+        adb shell debuggerd -j "$pid" < /dev/null > "$out/threads-$name.txt" 2>&1
+      done < <(tr -d '\r' < "$out/processes.txt")
       adb shell rm -f "$flag"
     fi
     sleep 3
@@ -44,12 +45,14 @@ if [[ $status -ne 0 ]]; then
   echo "::group::Failure: test log and UI tree (logcat)"
   grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare|[Pp]rint[Ss]pooler|PrintActivity|PrintManager" "$out/logcat.txt" | cut -c1-4000 || true
   echo "::endgroup::"
+  echo "::group::Failure: print processes"
+  cat "$out/processes.txt" 2>/dev/null || true
+  echo "::endgroup::"
   for f in "$out"/threads-*.txt; do
     [[ -e "$f" ]] || continue
-    echo "::group::Failure: main thread, $f"
-    # The main thread and anything blocked in a binder call or lock, which is where a hang shows.
-    awk '/^"main"/,/^$/' "$f"
-    grep -B2 -A14 -E "Blocked|waiting to lock|BinderProxy.transact" "$f" | head -150
+    echo "::group::Failure: threads, $f"
+    # Java frames only; native frames add little here.
+    grep -vE "^  native: #" "$f" | head -600
     echo "::endgroup::"
   done
 fi
