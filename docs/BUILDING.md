@@ -23,4 +23,31 @@ winget install --id Git.Git -e
 5. Open the app, tap **Open print settings**, and turn on **Print to Share**. Allow notifications.
 6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
 
+## Setting up the emulator (Windows)
+
+1. Turn on **Windows Hypervisor Platform** (Windows Features, or from an admin PowerShell: `Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform`). Leave **Virtual Machine Platform** on. You don't need Hyper-V. Enabling takes a few minutes, and the restart can take up to about 15.
+2. In Android Studio's SDK Tools, leave **Android Emulator hypervisor driver (installer)** unticked. It's only for machines without the Windows hypervisor, and installing both can conflict.
+3. Check acceleration:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -accel-check
+   ```
+
+   It should report that WHPX is usable.
+
+Run the emulator test (`.\gradlew.bat connectedDebugAndroidTest`) on an emulator only, with one device connected. See [TESTING.md](TESTING.md).
+
+## Windows and Android Studio notes
+
+- Android Studio bundles a newer Java than Gradle 8 could run on. The daemon toolchain and Gradle 9 avoid that.
+- A sync stuck on "Building model…" usually means Android Studio is downloading `gradle-*-src.zip`, or stale IDE state. Turn off the Gradle source download, or use File → Invalidate Caches.
+- `MISSING_AGENT_RESPONSES` on Run comes from Apply Changes. Stop, then Run, or uninstall the app.
+- Windows Defender slows Gradle a lot. Add exclusions for `~\.gradle`, `~\.android`, the code folder, `java.exe` and `studio64.exe`.
+- The ~155 "failed requests" to Google Maven during sync are normal: Gradle falls back to Maven Central.
+- Android drops plain double quotes from string resources, so use typographic quotes.
+- Keep the clone outside OneDrive: it locks files during builds.
+- Git Credential Manager is enough for GitHub pull and push.
+- Inspect the print cache on a debug build: `adb shell run-as com.petervk.printtoshare ls -l cache/prints`. On a release build `run-as` fails with "package not debuggable", which tells you which build is installed.
+- After merging on GitHub: in Studio, check out `origin/main` if there's no local `main`, then delete the old local branch.
+
 See [TESTING.md](TESTING.md) for the device checklist and [SPEC.md](SPEC.md) for what the app does and why.

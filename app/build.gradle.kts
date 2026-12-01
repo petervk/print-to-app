@@ -58,6 +58,7 @@ android {
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             }
         }
+        // Turns the device's animation scales off for connected tests. Emulator only: it can leave a real phone with animations off.
         animationsDisabled = true
     }
 
