@@ -11,9 +11,10 @@ on:
   push:
     branches: [m3-tests-ci]
 
+# One emulator run at a time; a newer request waits instead of cancelling the running one.
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
