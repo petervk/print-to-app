@@ -14,4 +14,14 @@ status=0
 adb pull /data/local/tmp/e2e "$out/" || true
 adb logcat -d > "$out/logcat.txt" || true
 adb shell dumpsys print > "$out/dumpsys-print.txt" || true
+
+if [[ $status -ne 0 ]]; then
+  # Print the failure where CI logs show it, without needing to download the artifact.
+  echo "::group::Failure: test result XML"
+  cat app/build/outputs/androidTest-results/connected/debug/*.xml 2>/dev/null || true
+  echo "::endgroup::"
+  echo "::group::Failure: test log and UI tree (logcat)"
+  grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare" "$out/logcat.txt" | cut -c1-4000 || true
+  echo "::endgroup::"
+fi
 exit $status
