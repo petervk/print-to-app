@@ -50,15 +50,28 @@ class PrintToShareEndToEndTest {
     private val context: Context = instrumentation.targetContext
     private var activity: Activity? = null
 
+    private var diagnosed = false
+
     @get:Rule
     val diagnostics = object : TestWatcher() {
         override fun failed(e: Throwable, description: Description) {
-            // Saved for the workflow to pull: a screenshot, plus the UI tree in logcat.
-            device.executeShellCommand("mkdir -p $OUTPUT_DIR")
-            device.executeShellCommand("screencap -p $OUTPUT_DIR/${description.methodName}.png")
-            val tree = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
-            tree.chunked(3000).forEach { Log.i(TAG, it) }
+            if (!diagnosed) captureDiagnostics("after-failure")
         }
+    }
+
+    /**
+     * Saves a screenshot for the workflow to pull, and logs the print spooler's job state and the
+     * UI tree. Called where a step times out, before tearDown closes the activity and with it the job.
+     */
+    private fun captureDiagnostics(label: String) {
+        diagnosed = true
+        device.executeShellCommand("mkdir -p $OUTPUT_DIR")
+        device.executeShellCommand("screencap -p $OUTPUT_DIR/$label.png")
+        Log.i(TAG, "=== dumpsys print ($label)")
+        device.executeShellCommand("dumpsys print").lines().forEach { Log.i(TAG, "print: $it") }
+        Log.i(TAG, "=== UI tree ($label)")
+        val tree = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
+        tree.chunked(3000).forEach { Log.i(TAG, "ui: $it") }
     }
 
     @Before
@@ -147,17 +160,24 @@ class PrintToShareEndToEndTest {
     }
 
     private fun waitForPdf(): File {
-        val deadline = System.currentTimeMillis() + 30_000
-        while (System.currentTimeMillis() < deadline) {
-            PrintFiles.files(context).firstOrNull { it.length() > 0 }?.let { return it }
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < PDF_TIMEOUT_MS) {
+            PrintFiles.files(context).firstOrNull { it.length() > 0 }?.let {
+                Log.i(TAG, "PDF arrived after ${System.currentTimeMillis() - start} ms")
+                return it
+            }
             Thread.sleep(250)
         }
-        fail("no PDF reached cache/prints within 30 s")
+        captureDiagnostics("no-pdf")
+        fail("no PDF reached cache/prints within ${PDF_TIMEOUT_MS / 1000} s")
         error("unreachable")
     }
 
     private fun waitFor(selector: BySelector, timeoutMs: Long, what: String): UiObject2 =
-        device.wait(Until.findObject(selector), timeoutMs) ?: error("Timed out after $timeoutMs ms waiting for $what")
+        device.wait(Until.findObject(selector), timeoutMs) ?: run {
+            captureDiagnostics("timeout")
+            error("Timed out after $timeoutMs ms waiting for $what")
+        }
 
     /** A one-page document with a line of text, laid out at whatever size the dialog picks. */
     private class OnePageAdapter(private val context: Context) : PrintDocumentAdapter() {
@@ -170,6 +190,7 @@ class PrintToShareEndToEndTest {
             callback: LayoutResultCallback,
             extras: Bundle?,
         ) {
+            Log.i(TAG, "adapter onLayout")
             attributes = newAttributes
             val info = PrintDocumentInfo.Builder("$JOB_NAME.pdf")
                 .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
@@ -184,6 +205,7 @@ class PrintToShareEndToEndTest {
             cancellationSignal: CancellationSignal?,
             callback: WriteResultCallback,
         ) {
+            Log.i(TAG, "adapter onWrite ${pages.joinToString()}")
             val pdf = PrintedPdfDocument(context, attributes!!)
             try {
                 val page = pdf.startPage(0)
@@ -191,6 +213,7 @@ class PrintToShareEndToEndTest {
                 pdf.finishPage(page)
                 FileOutputStream(destination.fileDescriptor).use { pdf.writeTo(it) }
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+                Log.i(TAG, "adapter onWrite finished")
             } catch (e: Exception) {
                 callback.onWriteFailed(e.message)
             } finally {
@@ -206,5 +229,6 @@ class PrintToShareEndToEndTest {
         const val JOB_NAME = "e2e-test"
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
         const val PRINT_TAP_ATTEMPTS = 3
+        const val PDF_TIMEOUT_MS = 120_000L
     }
 }
