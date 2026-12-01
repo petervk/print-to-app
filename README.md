@@ -26,7 +26,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. Pinned direct-send printers (M2) are next. See the specification for the full plan.
+Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. Next: M2, reliability and settings (scheduled cleanup so files never outlive the retention period, a retention setting, and Clear all), then pinned direct-send printers in M3. See the specification for the full plan.
 
 ## Build and run (Windows)
 
