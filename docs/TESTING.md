@@ -31,7 +31,7 @@ Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`. In 
 
 Notes:
 
-- Run `connectedDebugAndroidTest` on an emulator only. `testOptions.animationsDisabled` turns the device's animation scales off, and on a real phone it can leave them off. The test now fails at once on a non-emulator. If a phone's animations look wrong, reset them (use `-s <serial>` if more than one device is connected):
+- Run `connectedDebugAndroidTest` on an emulator only. `testOptions.animationsDisabled` turns the device's animation scales off, and on a real phone it can leave them off. The test fails at once on a non-emulator. If a phone's animations look wrong, reset them (use `-s <serial>` if more than one device is connected):
 
   ```powershell
   adb shell settings put global window_animation_scale 1.0
@@ -114,18 +114,6 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 5. Set 24 hours again. Print twice, tap **Clear all**: both notifications go, `ls` is empty, no job.
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
-
-**After the M3 test refactor**
-
-The M3 refactor moved file naming and the discovery session into testable pieces and removed a library-added permission from the manifest. Behaviour should be unchanged; check it with the M1 and M2 lists above, in debug and release, plus:
-
-```powershell
-# Only POST_NOTIFICATIONS should be listed under "requested permissions" (no DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION).
-adb shell dumpsys package com.petervk.printtoshare | Select-String -Pattern "permission"
-```
-
-1. The file name still looks like `2026-12-01-121500-print-to-share.pdf` (`ls` above), and two prints in the same second get `-2`.
-2. **Share…** still appears in the print dialog with Letter as the default paper size in Canada.
 
 **Release build**
 
