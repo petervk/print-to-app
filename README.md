@@ -26,7 +26,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-MVP (milestone M1): the Share… printer, PDF to cache, notification, and share sheet. Pinned direct-send printers are next. See the specification for the full plan.
+Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. Pinned direct-send printers (M2) are next. See the specification for the full plan.
 
 ## Build and run (Windows)
 

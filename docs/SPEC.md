@@ -183,14 +183,14 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 
 1. ~~Install Android Studio and Git; create the GitHub repo (private).~~ Done.
 2. ~~Project scaffold and M1 code~~ Done on the `mvp-share-printer` branch (package `com.petervk.printtoshare`, not yet final).
-3. Build and install on the phone; enable it under Settings → Connected devices → Printing; allow notifications.
-4. Print a web page from Chrome, tap the notification, and share the PDF to Claude.
+3. ~~Build and install on the phone; enable it under Settings → Connected devices → Printing; allow notifications.~~ Done.
+4. ~~Print a web page from Chrome, tap the notification, and share the PDF to Claude.~~ Done.
 
 **Open question:** final app name and package name (permanent once on Play).
 
 ## Milestones
 
-1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, a WebView-based app, and a signed-in banking website in Chrome (most banking apps block printing and already offer statements as PDFs).
+1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, a WebView-based app, and a signed-in website in Chrome (most banking apps block printing and already offer statements as PDFs). **Done (Dec 1, 2026):** tested on a Pixel 6 Pro (Android 17) with Chrome, Gmail, Plan to Eat and a signed-in utility account, in debug and release (R8) builds; Share, Open and dismiss-to-delete confirmed.
 2. **M2 — Pinned printers:** target picker, `PrinterStore`, explicit intents, uninstall handling.
 3. **M3 — Polish:** retention settings, cleanup worker, first-run screen, icons.
 4. **M4 — Open source:** public GitHub repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy, signed APKs on GitHub Releases.
