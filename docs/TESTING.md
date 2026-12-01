@@ -106,9 +106,9 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
 
-**After the M3 test refactor (Part 1)**
+**After the M3 test refactor**
 
-Part 1 moved file naming and the discovery session into testable pieces and removed a library-added permission from the manifest. Behaviour should be unchanged; check it with the M1 and M2 lists above, in debug and release, plus:
+The M3 refactor moved file naming and the discovery session into testable pieces and removed a library-added permission from the manifest. Behaviour should be unchanged; check it with the M1 and M2 lists above, in debug and release, plus:
 
 ```powershell
 # Only POST_NOTIFICATIONS should be listed under "requested permissions" (no DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION).

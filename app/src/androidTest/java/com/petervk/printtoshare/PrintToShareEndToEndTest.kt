@@ -44,7 +44,7 @@ import java.util.regex.Pattern
  * picks the Share… printer and taps print, then the test checks that the PDF reached
  * cache/prints, that the "ready" notification appears, and that tapping Share opens the chooser.
  *
- * Runs nightly in .github/workflows/e2e.yml, not on PRs: emulators on CI runners are slow.
+ * Runs from .github/workflows/e2e.yml by hand for now (not on PRs, not scheduled): see docs/TESTING.md, "Tier 4 status".
  */
 class PrintToShareEndToEndTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
