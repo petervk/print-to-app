@@ -2,7 +2,21 @@
 
 Print to Share is an Android print service that turns any app's Print button into a Share button.
 
-It adds a virtual printer called **Share…**. Print from any app, pick that printer, tap the notification, and the PDF opens in the Android share sheet. From there you can send it to Claude, email, Drive, or any app that accepts PDFs. It's useful for apps that can print but can't share, and for web pages behind a login where sharing a link is useless.
+It adds a virtual printer called **Share…**. Print from any app, pick that printer, tap the notification, and the PDF opens in the Android share sheet. From there you can send it to Claude, email, Drive, or any app that accepts PDFs.
+
+## When to use it
+
+Print to Share is for content you can see on your phone but can't share as a file. On Android that usually means one of three things.
+
+**Web pages in a mobile browser.** Sharing from Chrome, Firefox or any other browser sends the link, not the page. Whoever opens that link, whether a person or an AI app, loads the page again from scratch. They get nothing if the page is behind a sign-in, a different version if it has changed, and an error if it has been taken down. Printing to **Share…** captures what's on your screen as a PDF, so the content itself is what gets sent.
+
+**Email.** Mail apps such as Gmail let you forward a message or print it, but not share it to another app. Print to Share turns the message into a PDF that you can send to Claude, a notes app or Drive, without forwarding the email to anyone.
+
+**Web apps behind an account.** Progressive web apps and similar services, such as [Plan to Eat](https://www.plantoeat.com), often have a Print button, but their Share produces a URL that only opens for someone signed in to the same account. Printing gives you the recipe, list or record itself.
+
+### When you don't need it
+
+If the content is already a PDF, or the app can export one, share or export that file directly. Bank statements, Google Docs and files in Drive are examples. Printing them again only adds steps.
 
 ## Privacy
 

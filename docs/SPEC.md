@@ -8,7 +8,13 @@ Nov 30, 2026 · Peter Vander Klippe
 
 Print to Share is an Android print service that turns any app's Print button into a Share button. It registers virtual printers; each print job arrives as a PDF and is handed to another app instead of paper.
 
-**Problem.** Many apps and pages have Print but no useful Share: web pages and portals behind a sign-in share only a link, which the receiver can't open, and many apps (email, recipe and other WebView-based apps) can print what they show but can't export it. Content that is already a PDF is out of scope: the app holding it can share the file directly. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
+**Problem.** On Android, a lot of content can be printed but not shared as a file:
+
+- **Web pages in a mobile browser.** Share sends the link, not the page, so the receiver reloads it: nothing if it's behind a sign-in, a different version if it changed, an error if it's gone.
+- **Email.** Mail apps such as Gmail offer forward or print, not share to another app.
+- **Web apps behind an account.** PWAs and similar services such as Plan to Eat offer Print, but Share gives a URL that only opens for someone signed in to the same account.
+
+Content that is already a PDF or can be exported as one (bank statements, Google Docs, Drive files) is out of scope: the app holding it can share the file directly. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
 
 **Goal.** Cut that to Print → pick printer → Print → tap notification, with the PDF landing in the chosen app.
 
