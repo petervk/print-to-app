@@ -21,8 +21,12 @@ permissions:
 
 jobs:
   e2e:
-    name: Print to Share… on an API 36 emulator
+    name: Print to Share… on an API ${{ matrix.api-level }} emulator
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35, 36]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -55,7 +59,7 @@ jobs:
       - name: Run end-to-end test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 36
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -71,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results
+          name: e2e-results-api-${{ matrix.api-level }}
           path: |
             build/e2e/
             app/build/reports/androidTests/

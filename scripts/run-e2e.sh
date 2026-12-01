@@ -5,12 +5,33 @@ set -u
 out=build/e2e
 mkdir -p "$out"
 
+# Root (emulator images allow it) so the watcher below can take thread dumps.
+adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device || true
 adb shell settings delete secure disabled_print_services || true
+
+# When the test reports a stalled print job (it creates $flag), dump the print spooler's and the
+# app's threads, so the log shows what they are waiting on.
+flag=/data/local/tmp/e2e/stalled
+adb shell rm -f "$flag" || true
+(
+  while true; do
+    if adb shell "[ -e $flag ]" 2>/dev/null; then
+      for p in com.android.printspooler com.petervk.printtoshare; do
+        pid=$(adb shell pidof "$p" | tr -d '\r')
+        [[ -n "$pid" ]] && adb shell debuggerd -j $pid > "$out/threads-$p.txt" 2>&1
+      done
+      adb shell rm -f "$flag"
+    fi
+    sleep 3
+  done
+) &
+watcher=$!
 adb logcat -c || true
 
 status=0
 ./gradlew --stacktrace :app:connectedDebugAndroidTest || status=$?
 
+kill $watcher 2>/dev/null || true
 adb pull /data/local/tmp/e2e "$out/" || true
 adb logcat -d > "$out/logcat.txt" || true
 adb shell dumpsys print > "$out/dumpsys-print.txt" || true
@@ -23,6 +44,14 @@ if [[ $status -ne 0 ]]; then
   echo "::group::Failure: test log and UI tree (logcat)"
   grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare|[Pp]rint[Ss]pooler|PrintActivity|PrintManager" "$out/logcat.txt" | cut -c1-4000 || true
   echo "::endgroup::"
+  for f in "$out"/threads-*.txt; do
+    [[ -e "$f" ]] || continue
+    echo "::group::Failure: main thread, $f"
+    # The main thread and anything blocked in a binder call or lock, which is where a hang shows.
+    awk '/^"main"/,/^$/' "$f"
+    grep -B2 -A14 -E "Blocked|waiting to lock|BinderProxy.transact" "$f" | head -150
+    echo "::endgroup::"
+  done
 fi
 # Always show how many print taps were needed, so hidden retries are visible.
 grep -E "PrintToShareE2E: (print dialog closed|RETRY|FALLBACK|PDF arrived)" "$out/logcat.txt" || true

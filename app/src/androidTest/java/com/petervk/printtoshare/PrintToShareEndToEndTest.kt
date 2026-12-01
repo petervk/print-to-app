@@ -197,6 +197,11 @@ class PrintToShareEndToEndTest {
             Thread.sleep(250)
         }
         captureDiagnostics("no-pdf")
+        // Ask scripts/run-e2e.sh to take thread dumps while the job is still stalled, before
+        // tearDown closes the activity and cancels it.
+        device.executeShellCommand("mkdir -p $OUTPUT_DIR")
+        device.executeShellCommand("touch $OUTPUT_DIR/stalled")
+        Thread.sleep(20_000)
         fail("no PDF reached cache/prints within ${PDF_TIMEOUT_MS / 1000} s")
         error("unreachable")
     }
@@ -275,6 +280,6 @@ class PrintToShareEndToEndTest {
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
         const val PRINT_TAP_ATTEMPTS = 3
         const val STALE_ATTEMPTS = 3
-        const val PDF_TIMEOUT_MS = 120_000L
+        const val PDF_TIMEOUT_MS = 60_000L
     }
 }
