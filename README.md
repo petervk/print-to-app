@@ -48,6 +48,8 @@ winget install --id Git.Git -e
 
    The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync. Gradle downloads the JDK 21 it builds with on first run, so `JAVA_HOME` can point at any JDK 17 or newer, including the one bundled with Android Studio.
 
+   To test a shrunk release build on your phone, run `.\gradlew.bat installRelease -PdebugSignRelease`. That signs it with your local debug key, so use it only for testing.
+
 5. Open the app, tap **Open print settings**, and turn on **Print to Share**. Allow notifications.
 6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
 

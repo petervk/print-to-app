@@ -21,6 +21,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Local testing only: `installRelease -PdebugSignRelease` signs the shrunk release build
+            // with the debug key so it can be installed on a phone. Off by default; never publish
+            // a build made this way.
+            if (providers.gradleProperty("debugSignRelease").isPresent) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 
