@@ -5,7 +5,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 ## Hard rules
 
 - **No network access.** The only permission is `POST_NOTIFICATIONS`. Never add `INTERNET` or any analytics, crash-reporting or ad SDK. Users print bank and medical documents through this app.
-- **SDK levels:** minSdk 26, compileSdk/targetSdk 36. Don't lower minSdk.
+- **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable (currently 37). Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device, since it changes runtime behaviour; compileSdk can follow the newest stable SDK freely.
 - **Dependencies:** AndroidX only. Ask before adding anything else.
 - **Files:** print output lives only in `cacheDir/prints/`, is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry.
 - **Licence:** GPL-3.0. Don't add code under an incompatible licence.

@@ -5,7 +5,8 @@ plugins {
 android {
     // Package name is permanent once published on Google Play; confirm before the first release.
     namespace = "com.petervk.printtoshare"
-    compileSdk = 36
+    // Compile against the newest stable SDK; targetSdk is raised separately, after device testing.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.petervk.printtoshare"
@@ -37,6 +38,5 @@ kotlin {
 
 dependencies {
     // AndroidX only: FileProvider and NotificationCompat live in core.
-    // 1.17.0 is the newest that builds against compileSdk 36; 1.18+ needs compileSdk 36.1.
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.19.1")
 }

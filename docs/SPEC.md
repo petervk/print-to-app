@@ -93,7 +93,7 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 
 ## Technical design
 
-Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release). No third-party dependencies beyond AndroidX. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable (currently 37). compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. No third-party dependencies beyond AndroidX. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
 
 | Component | Responsibility |
 | --- | --- |
