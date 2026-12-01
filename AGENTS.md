@@ -8,6 +8,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable (currently 37). Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device, since it changes runtime behaviour; compileSdk can follow the newest stable SDK freely.
 - **Dependencies:** `androidx.core` only, for `FileProvider`. Prefer platform APIs (minSdk 26 covers notification channels, `JobScheduler`, `SharedPreferences`). Ask before adding any library, AndroidX included.
 - **Files:** print output lives only in `cacheDir/prints/`, is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry.
+- **No boot permission.** Don't add `RECEIVE_BOOT_COMPLETED` or `setPersisted(true)` on the cleanup job. A reboot drops the job by design; files wait for the next print or app open (see the spec's Manifest section).
 - **Licence:** GPL-3.0. Don't add code under an incompatible licence.
 - **Play build:** no donation links or prompts (Play policy). Donation links belong only in GitHub/F-Droid builds.
 
@@ -17,16 +18,18 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - Don't add AGP opt-out flags (`android.builtInKotlin=false`, `android.newDsl=false` and similar) to `gradle.properties`; AGP 10 removes them. Migrate instead.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - Release-build smoke test: `.\gradlew.bat installRelease -PdebugSignRelease` (debug-signed, local only). Use it to check that R8 shrinking hasn't broken the print flow. There is no real release signing config yet.
-- PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome.
+- PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome. `docs/TESTING.md` has the device checklist and `adb` commands; extend it when adding features.
 
 ## Code map
 
 - `ShareSpoolerService` — PrintService, discovery session (`SharePrinterSession`), job handling.
-- `PrintFiles` — cache folder, naming, URIs, expiry.
+- `PrintFiles` — cache folder, naming, URIs, expiry, cache size, Clear all.
+- `CleanupJobService` — periodic JobScheduler job that deletes expired files; `sync()` schedules or cancels it.
+- `Settings` — retention period (`Retention` enum) in SharedPreferences.
 - `Notifications` — channel and "ready" notification.
 - `HandoffActivity` — invisible activity that opens the share sheet or viewer.
 - `DismissReceiver` — deletes the file on notification dismiss.
-- `MainActivity` — first-run setup screen.
+- `MainActivity` — setup screen, retention setting, Clear all.
 
 ## Commits
 

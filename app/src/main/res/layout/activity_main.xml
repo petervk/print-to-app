@@ -58,5 +58,49 @@
         <TextView
             style="@style/Step"
             android:text="@string/step_try" />
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_retention" />
+
+        <RadioGroup
+            android:id="@+id/radio_retention"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/retention_1h"
+                style="@style/Choice"
+                android:text="@string/retention_1h" />
+
+            <RadioButton
+                android:id="@+id/retention_24h"
+                style="@style/Choice"
+                android:text="@string/retention_24h" />
+
+            <RadioButton
+                android:id="@+id/retention_7d"
+                style="@style/Choice"
+                android:text="@string/retention_7d" />
+        </RadioGroup>
+
+        <TextView
+            style="@style/Section"
+            android:text="@string/section_storage" />
+
+        <TextView
+            android:id="@+id/text_cache_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/button_clear_all"
+            style="@style/ActionButton"
+            android:text="@string/button_clear_all" />
     </LinearLayout>
 </ScrollView>
