@@ -34,6 +34,8 @@ Notes:
 - Robolectric downloads an Android runtime jar the first time it runs, so the first local run is slow.
 - A failing classpath check means a library outside the allowlist would ship in the APK. Test libraries belong in `testImplementation` or `androidTestImplementation` only. If an `androidx.core` update pulls in a new dependency, check what it is before adding it to the allowlist.
 - `FileProvider` caches its roots in a static field, so Robolectric tests that build URIs call `TestPrints.resetFileProviderCache()` first.
+- On Windows, 5 tests that build `content://` URIs are reported as skipped. `FileProvider` only understands `/` in file paths, so it can't build URIs from Windows paths under Robolectric. Phones are unaffected, and CI runs those tests on Linux.
+- `mergeDebugUnitTestManifest` warns that the `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` removal has "no other declaration present". That's expected: the unit-test manifest merge doesn't include androidx.core's manifest. The app and release merges do, and the CI permission check confirms the release APK.
 
 ### Tier 4 status (Dec 1, 2026): not passing on CI emulators
 

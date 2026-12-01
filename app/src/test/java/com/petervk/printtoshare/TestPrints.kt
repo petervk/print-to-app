@@ -5,6 +5,7 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.Context
 import androidx.core.content.FileProvider
+import org.junit.Assume.assumeTrue
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import java.io.File
@@ -29,6 +30,17 @@ internal object TestPrints {
         add(ageMs).also { Notifications.showReady(context, it, title) }
 
     fun cleanupJob(): JobInfo? = context.getSystemService(JobScheduler::class.java).getPendingJob(CLEANUP_JOB_ID)
+
+    /**
+     * Skips a test that builds a `content://` URI when it runs on Windows. FileProvider checks that a
+     * file is inside its root with `path.startsWith(root + '/')`, and Windows paths use `\`, so every
+     * URI fails there with "Failed to find configured root". Phones and CI (Linux) are unaffected,
+     * so these tests still run in CI.
+     */
+    fun assumeFileProviderPaths() = assumeTrue(
+        "FileProvider only handles '/' paths; this test runs in CI (Linux), not on Windows",
+        File.separatorChar == '/',
+    )
 
     /**
      * FileProvider caches its configured roots in a static map keyed by authority, but Robolectric

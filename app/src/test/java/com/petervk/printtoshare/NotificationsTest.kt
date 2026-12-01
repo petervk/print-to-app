@@ -42,8 +42,8 @@ class NotificationsTest {
 
         assertEquals(listOf("Share", "Open"), notification.actions.map { it.title.toString() })
 
+        assertTrue(notification.contentIntent.isActivity)
         val tap = shadowOf(notification.contentIntent)
-        assertTrue(tap.isActivityIntent)
         assertEquals(HandoffActivity::class.java.name, tap.savedIntent.component!!.className)
         assertEquals(file.name, tap.savedIntent.getStringExtra("file"))
         assertEquals(HandoffActivity.MODE_SHARE, tap.savedIntent.getStringExtra("mode"))
@@ -52,8 +52,8 @@ class NotificationsTest {
         assertEquals(HandoffActivity.MODE_OPEN, open.getStringExtra("mode"))
         assertEquals(file.name, open.getStringExtra("file"))
 
+        assertTrue(notification.deleteIntent.isBroadcast)
         val dismiss = shadowOf(notification.deleteIntent)
-        assertTrue(dismiss.isBroadcastIntent)
         assertEquals(DismissReceiver::class.java.name, dismiss.savedIntent.component!!.className)
         assertEquals(file.name, dismiss.savedIntent.getStringExtra(DismissReceiver.EXTRA_FILE))
     }

@@ -40,6 +40,7 @@ class HandoffActivityTest {
 
     @Test
     fun shareOpensChooserWithThePdf() {
+        TestPrints.assumeFileProviderPaths()
         val file = TestPrints.add()
         val started = handOff(file.name, HandoffActivity.MODE_SHARE)!!
 
@@ -58,6 +59,7 @@ class HandoffActivityTest {
 
     @Test
     fun openStartsViewerWithReadPermission() {
+        TestPrints.assumeFileProviderPaths()
         val file = TestPrints.add()
         val view = handOff(file.name, HandoffActivity.MODE_OPEN)!!
 
@@ -69,6 +71,7 @@ class HandoffActivityTest {
 
     @Test
     fun openWithNoPdfViewerShowsMessage() {
+        TestPrints.assumeFileProviderPaths()
         val file = TestPrints.add()
         shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true)
 
@@ -88,6 +91,7 @@ class HandoffActivityTest {
 
     @Test
     fun tappingRemovesTheNotificationButKeepsTheFile() {
+        TestPrints.assumeFileProviderPaths()
         val file = TestPrints.print()
         handOff(file.name, HandoffActivity.MODE_SHARE)
         assertEquals(0, TestPrints.notificationCount())

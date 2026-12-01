@@ -92,6 +92,7 @@ class PrintFilesTest {
 
     @Test
     fun uriGoesThroughTheFileProvider() {
+        TestPrints.assumeFileProviderPaths()
         val file = TestPrints.add()
         val uri = PrintFiles.uri(context, file)
         assertEquals("content", uri.scheme)
