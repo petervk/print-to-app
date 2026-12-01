@@ -2,6 +2,7 @@ package com.petervk.printtoshare
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -10,7 +11,6 @@ import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import androidx.core.app.NotificationManagerCompat
 
 /** One-screen setup: enable the print service and allow notifications. */
 class MainActivity : Activity() {
@@ -67,7 +67,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun notificationsEnabled() = NotificationManagerCompat.from(this).areNotificationsEnabled()
+    private fun notificationsEnabled() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
     private fun updateNotificationState() {
         val enabled = notificationsEnabled()

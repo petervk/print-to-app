@@ -93,7 +93,7 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 
 ## Technical design
 
-Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable (currently 37). compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. No third-party dependencies beyond AndroidX. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable (currently 37). compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
 
 | Component | Responsibility |
 | --- | --- |
@@ -104,7 +104,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
 | `MainActivity` | First-run screen: links to Print services settings and notification permission (M3: settings) |
-| `PrinterStore` (M2) | Pinned printer list and preferences in DataStore |
+| `PrinterStore` (M2) | Pinned printer list and preferences in `SharedPreferences` |
 
 > Implementation note: the original design named a separate `VirtualPrinterSession` and `JobHandler`. The MVP folds these into `SharePrinterSession` (inside `ShareSpoolerService`) and `PrintFiles` + `Notifications`.
 
@@ -133,7 +133,7 @@ PrinterCapabilitiesInfo.Builder(id)
 
 **Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M2) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
 
-**Cleanup.** MVP: files older than 24 h are deleted when the next job arrives; dismiss deletes immediately. M3: a `WorkManager` periodic job applies the retention setting, and **Clear all** deletes immediately.
+**Cleanup.** MVP: files older than 24 h are deleted when the next job arrives; dismiss deletes immediately. M3: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting, and **Clear all** deletes immediately.
 
 ## Privacy and constraints
 

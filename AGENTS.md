@@ -6,7 +6,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - **No network access.** The only permission is `POST_NOTIFICATIONS`. Never add `INTERNET` or any analytics, crash-reporting or ad SDK. Users print bank and medical documents through this app.
 - **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable (currently 37). Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device, since it changes runtime behaviour; compileSdk can follow the newest stable SDK freely.
-- **Dependencies:** AndroidX only. Ask before adding anything else.
+- **Dependencies:** `androidx.core` only, for `FileProvider`. Prefer platform APIs (minSdk 26 covers notification channels, `JobScheduler`, `SharedPreferences`). Ask before adding any library, AndroidX included.
 - **Files:** print output lives only in `cacheDir/prints/`, is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry.
 - **Licence:** GPL-3.0. Don't add code under an incompatible licence.
 - **Play build:** no donation links or prompts (Play policy). Donation links belong only in GitHub/F-Droid builds.

@@ -24,6 +24,12 @@ android {
         }
     }
 
+    // F-Droid and GitHub Releases ship APKs and want reproducible builds, so leave out the
+    // signed dependency list there. Play bundles keep it: Play uses it for SDK warnings.
+    dependenciesInfo {
+        includeInApk = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -37,6 +43,7 @@ kotlin {
 }
 
 dependencies {
-    // AndroidX only: FileProvider and NotificationCompat live in core.
-    implementation("androidx.core:core-ktx:1.19.1")
+    // AndroidX only, and only for FileProvider. Notifications use the platform classes,
+    // since NotificationCompat adds nothing above minSdk 26.
+    implementation("androidx.core:core:1.19.1")
 }
