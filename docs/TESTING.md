@@ -48,7 +48,7 @@ What the CI runs established:
 - Nothing crashes. Thread dumps of the spooler, its PDF renderer (`PdfManipulationService`) and the app show all three idle, waiting.
 - API 34's dialog took more than 90 seconds to open, so the CI matrix is API 35 and 36.
 
-Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. So the app and the test are fine, and the stall is specific to GitHub's CI emulators (API 35 and 36, google_apis x86_64). It failed on the Pixel 6 Pro; not yet diagnosed (the test's setup clears a system print setting and may not suit a phone with its own print configuration). Use an emulator for local runs, and run with one device connected: with two, Gradle runs on both at once.
+Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. So the app and the test are fine, and the stall is specific to GitHub's CI emulators (API 35 and 36, google_apis x86_64). Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
 
 Next options if CI coverage is wanted: try another system image (for example `default` or API 37), or wait until the repo is public, when runner minutes are free. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
 
