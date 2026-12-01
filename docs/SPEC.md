@@ -184,7 +184,7 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 
 ## Milestones
 
-1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, Google Docs, a WebView-based app, and a signed-in banking website in Chrome (most banking apps block printing and already offer statements as PDFs).
+1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, a WebView-based app, and a signed-in banking website in Chrome (most banking apps block printing and already offer statements as PDFs).
 2. **M2 — Pinned printers:** target picker, `PrinterStore`, explicit intents, uninstall handling.
 3. **M3 — Polish:** retention settings, cleanup worker, first-run screen, icons.
 4. **M4 — Open source:** public GitHub repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy, signed APKs on GitHub Releases.
