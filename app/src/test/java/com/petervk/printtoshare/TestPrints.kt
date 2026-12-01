@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.Context
+import androidx.core.content.FileProvider
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import java.io.File
@@ -28,6 +29,16 @@ internal object TestPrints {
         add(ageMs).also { Notifications.showReady(context, it, title) }
 
     fun cleanupJob(): JobInfo? = context.getSystemService(JobScheduler::class.java).getPendingJob(CLEANUP_JOB_ID)
+
+    /**
+     * FileProvider caches its configured roots in a static map keyed by authority, but Robolectric
+     * gives every test a new data directory. Without this, the second test to build a URI resolves
+     * against the first test's cache folder and fails with "Failed to find configured root".
+     */
+    fun resetFileProviderCache() {
+        val field = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+        (field.get(null) as MutableMap<*, *>).clear()
+    }
 
     fun notificationCount(): Int =
         shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.size

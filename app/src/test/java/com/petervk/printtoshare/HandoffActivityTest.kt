@@ -6,6 +6,7 @@ import com.petervk.printtoshare.TestPrints.context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -18,6 +19,9 @@ import java.io.File
 /** FR-10 and FR-11: the notification's Share and Open hand the PDF on, then the activity closes. */
 @RunWith(RobolectricTestRunner::class)
 class HandoffActivityTest {
+
+    @Before
+    fun resetFileProvider() = TestPrints.resetFileProviderCache()
 
     /** Runs HandoffActivity for [fileName] and returns the intent it started, if any. */
     private fun handOff(fileName: String, mode: String): Intent? {
