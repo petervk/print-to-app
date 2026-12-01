@@ -88,5 +88,6 @@ object Notifications {
     private fun action(title: String, intent: PendingIntent): Notification.Action =
         Notification.Action.Builder(null as Icon?, title, intent).build()
 
-    private fun idFor(fileName: String): Int = fileName.hashCode() and 0x3fffffff
+    /** Stable notification ID per file; non-negative, leaving room for the Open action's request code (+1). */
+    internal fun idFor(fileName: String): Int = fileName.hashCode() and 0x3fffffff
 }

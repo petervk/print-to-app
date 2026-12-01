@@ -1,3 +1,57 @@
+# Testing
+
+## Automated tests
+
+The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions (`.github/workflows/ci.yml`) on every pull request and every push to `main`. Tier 4 (`.github/workflows/e2e.yml`) runs only when started by hand for now; see "Tier 4 status" below.
+
+| Tier | What | Where |
+| --- | --- | --- |
+| 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`) | CI, every PR |
+| 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, notification IDs | `app/src/test`, CI |
+| 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session | `app/src/test`, CI |
+| 4 | Emulator end-to-end: print through the system print dialog with UI Automator | `app/src/androidTest`, manual |
+
+Run them locally from the repo root (PowerShell):
+
+```powershell
+# Tiers 2 and 3 (no phone needed)
+.\gradlew.bat testDebugUnitTest
+
+# Tier 1 checks
+.\gradlew.bat lintDebug checkReleaseClasspath
+.\gradlew.bat assembleRelease -PdebugSignRelease
+# Needs Git Bash or WSL for the script; or read the output of: aapt2 dump permissions <apk>
+bash scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
+
+# Tier 4 on a connected emulator or phone (prints a test page through the system dialog)
+.\gradlew.bat connectedDebugAndroidTest
+```
+
+Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`. In Android Studio, right-click `app/src/test` → **Run 'Tests in…'**.
+
+Notes:
+
+- Robolectric downloads an Android runtime jar the first time it runs, so the first local run is slow.
+- A failing classpath check means a library outside the allowlist would ship in the APK. Test libraries belong in `testImplementation` or `androidTestImplementation` only. If an `androidx.core` update pulls in a new dependency, check what it is before adding it to the allowlist.
+- `FileProvider` caches its roots in a static field, so Robolectric tests that build URIs call `TestPrints.resetFileProviderCache()` first.
+- On Windows, 5 tests that build `content://` URIs are reported as skipped. `FileProvider` only understands `/` in file paths, so it can't build URIs from Windows paths under Robolectric. Phones are unaffected, and CI runs those tests on Linux.
+- `mergeDebugUnitTestManifest` warns that the `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` removal has "no other declaration present". That's expected: the unit-test manifest merge doesn't include androidx.core's manifest. The app and release merges do, and the CI permission check confirms the release APK.
+
+### Tier 4 status (Dec 1, 2026): not passing on CI emulators
+
+`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. The emulator workflow is therefore manual-only (Actions tab → **End-to-end (emulator)** → **Run workflow**), and it is not scheduled, so it doesn't use Actions minutes unattended. Each run uses about 40 runner-minutes.
+
+What the CI runs established:
+
+- The UI automation works. A control test printing to Android's own **Save as PDF** printer, on the same emulator and through the same dialog steps, reached the file picker in about 3 seconds after the tap. So the stall is on the path from the spooler to our `PrintService`, not in the dialog.
+- After confirming, the spooler leaves the job in state 1 (`CREATED`) in `dumpsys print` and never moves it to queued, so `onPrintJobQueued` is never called. The test app's `PrintDocumentAdapter` sees one `onLayout` and one `onWrite` (the preview) and nothing after.
+- Nothing crashes. Thread dumps of the spooler, its PDF renderer (`PdfManipulationService`) and the app show all three idle, waiting.
+- API 34's dialog took more than 90 seconds to open, so the CI matrix is API 35 and 36.
+
+Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. So the app and the test are fine, and the stall is specific to GitHub's CI emulators (API 35 and 36, google_apis x86_64). Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
+
+Next options if CI coverage is wanted: try another system image (for example `default` or API 37), or wait until the repo is public, when runner minutes are free. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
+
 # Device testing
 
 The print flow can only be tested on a real phone: a PrintService needs a real source app (Chrome, Gmail) to print from. Run this checklist before marking a milestone done. Commands are for PowerShell on Windows with the phone connected over `adb`.
@@ -51,6 +105,18 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 5. Set 24 hours again. Print twice, tap **Clear all**: both notifications go, `ls` is empty, no job.
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
+
+**After the M3 test refactor**
+
+The M3 refactor moved file naming and the discovery session into testable pieces and removed a library-added permission from the manifest. Behaviour should be unchanged; check it with the M1 and M2 lists above, in debug and release, plus:
+
+```powershell
+# Only POST_NOTIFICATIONS should be listed under "requested permissions" (no DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION).
+adb shell dumpsys package com.petervk.printtoshare | Select-String -Pattern "permission"
+```
+
+1. The file name still looks like `2026-12-01-121500-print-to-share.pdf` (`ls` above), and two prints in the same second get `-2`.
+2. **Share…** still appears in the print dialog with Letter as the default paper size in Canada.
 
 **Release build**
 

@@ -1,3 +1,7 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
 plugins {
     id("com.android.application")
 }
@@ -14,6 +18,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -36,6 +42,25 @@ android {
         includeInApk = false
     }
 
+    // Lint errors fail the build, in CI and locally; warnings are reported only.
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+    }
+
+    testOptions {
+        // Robolectric needs the merged manifest and resources (FileProvider paths, layouts, strings).
+        unitTests.isIncludeAndroidResources = true
+        // Full stack traces for failing tests in the console, so CI logs alone explain a failure.
+        unitTests.all {
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
+        animationsDisabled = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -52,4 +77,65 @@ dependencies {
     // AndroidX only, and only for FileProvider. Notifications use the platform classes,
     // since NotificationCompat adds nothing above minSdk 26.
     implementation("androidx.core:core:1.19.1")
+
+    // Test-only libraries, approved Dec 1, 2026. They never reach the release APK;
+    // checkReleaseClasspath fails the build if one does.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    androidTestImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }
+
+/**
+ * Policy check (spec, Testing tier 1): fails if the release runtime classpath contains any library
+ * outside release-classpath-allowlist.txt, so a test library or SDK can never ship in the APK.
+ */
+abstract class CheckReleaseClasspath : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val allowlist: RegularFileProperty
+
+    @get:Internal
+    abstract val rootComponent: Property<ResolvedComponentResult>
+
+    @TaskAction
+    fun check() {
+        val allowed = allowlist.get().asFile.readLines()
+            .map { it.substringBefore('#').trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+        val found = sortedSetOf<String>()
+        val seen = mutableSetOf<ResolvedComponentResult>()
+        fun walk(component: ResolvedComponentResult) {
+            if (!seen.add(component)) return
+            (component.id as? ModuleComponentIdentifier)?.let { found += "${it.group}:${it.module}" }
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { walk(it.selected) }
+        }
+        walk(rootComponent.get())
+
+        logger.lifecycle("Release runtime classpath:\n" + found.joinToString("\n") { "  $it" })
+        val extra = found - allowed
+        if (extra.isNotEmpty()) {
+            throw GradleException(
+                "Not in app/release-classpath-allowlist.txt: ${extra.joinToString()}. " +
+                    "Only androidx.core and its dependencies may ship; test libraries must be test-only.",
+            )
+        }
+    }
+}
+
+val checkReleaseClasspath = tasks.register<CheckReleaseClasspath>("checkReleaseClasspath") {
+    group = "verification"
+    description = "Fails if the release runtime classpath has a library outside the allowlist."
+    allowlist.set(layout.projectDirectory.file("release-classpath-allowlist.txt"))
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val root = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
+        checkReleaseClasspath.configure { rootComponent.set(root) }
+    }
+}
+
+tasks.named("check") { dependsOn(checkReleaseClasspath) }

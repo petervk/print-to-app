@@ -1,0 +1,102 @@
+package com.petervk.printtoshare
+
+import com.petervk.printtoshare.TestPrints.HOUR
+import com.petervk.printtoshare.TestPrints.context
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+/** The cache folder: naming on disk, expiry (FR-16), Clear all (FR-15) and path safety. */
+@RunWith(RobolectricTestRunner::class)
+class PrintFilesTest {
+
+    @Before
+    fun resetFileProvider() = TestPrints.resetFileProviderCache()
+
+    @Test
+    fun filesLiveInCachePrints() {
+        assertEquals(File(context.cacheDir, "prints"), PrintFiles.dir(context))
+    }
+
+    @Test
+    fun newFileIsDeDuplicatedOnDisk() {
+        val now = System.currentTimeMillis()
+        val first = PrintFiles.newFile(context, now = now).apply { writeText("1") }
+        val second = PrintFiles.newFile(context, now = now).apply { writeText("2") }
+        val pinned = PrintFiles.newFile(context, "Claude", now)
+
+        assertTrue(first.name.matches(Regex("""\d{4}-\d{2}-\d{2}-\d{6}-print-to-share\.pdf""")))
+        assertEquals(first.name.removeSuffix(".pdf") + "-2.pdf", second.name)
+        assertEquals(first.name.removeSuffix(".pdf") + "-claude.pdf", pinned.name)
+    }
+
+    @Test
+    fun deleteExpiredKeepsFreshFilesAndCancelsExpiredNotifications() {
+        val old = TestPrints.print(ageMs = 25 * HOUR)
+        val fresh = TestPrints.print(ageMs = 23 * HOUR)
+        assertEquals(2, TestPrints.notificationCount())
+
+        PrintFiles.deleteExpired(context)
+
+        assertFalse(old.exists())
+        assertTrue(fresh.exists())
+        assertEquals(1, TestPrints.notificationCount())
+    }
+
+    @Test
+    fun deleteExpiredFollowsRetentionSetting() {
+        val file = TestPrints.add(ageMs = 2 * HOUR)
+        PrintFiles.deleteExpired(context)
+        assertTrue(file.exists())
+
+        Settings.setRetention(context, Retention.ONE_HOUR)
+        PrintFiles.deleteExpired(context)
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun clearAllDeletesFilesAndNotifications() {
+        TestPrints.print()
+        TestPrints.print()
+        assertEquals(2, PrintFiles.files(context).size)
+
+        PrintFiles.clearAll(context)
+
+        assertFalse(PrintFiles.hasFiles(context))
+        assertEquals(0, TestPrints.notificationCount())
+    }
+
+    @Test
+    fun cacheSizeSumsFiles() {
+        TestPrints.add().writeBytes(ByteArray(1000))
+        TestPrints.add().writeBytes(ByteArray(234))
+        assertEquals(1234L, PrintFiles.cacheSize(context))
+    }
+
+    @Test
+    fun resolveFindsOnlyFilesInsideThePrintsFolder() {
+        val file = TestPrints.add()
+        File(context.cacheDir, "outside.pdf").writeText("x")
+
+        assertEquals(file, PrintFiles.resolve(context, file.name))
+        assertNull(PrintFiles.resolve(context, "../outside.pdf"))
+        assertNull(PrintFiles.resolve(context, "missing.pdf"))
+        assertNull(PrintFiles.resolve(context, ""))
+    }
+
+    @Test
+    fun uriGoesThroughTheFileProvider() {
+        TestPrints.assumeFileProviderPaths()
+        val file = TestPrints.add()
+        val uri = PrintFiles.uri(context, file)
+        assertEquals("content", uri.scheme)
+        assertEquals("${context.packageName}.files", uri.authority)
+        assertEquals("/prints/${file.name}", uri.path)
+    }
+}

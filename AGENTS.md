@@ -18,12 +18,17 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - Don't add AGP opt-out flags (`android.builtInKotlin=false`, `android.newDsl=false` and similar) to `gradle.properties`; AGP 10 removes them. Migrate instead.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - Release-build smoke test: `.\gradlew.bat installRelease -PdebugSignRelease` (debug-signed, local only). Use it to check that R8 shrinking hasn't broken the print flow. There is no real release signing config yet.
+- Tests: `./gradlew testDebugUnitTest` runs the JUnit and Robolectric tests (`app/src/test`). CI (`.github/workflows/ci.yml`) also runs lint, `checkReleaseClasspath` (release dependencies must be in `app/release-classpath-allowlist.txt`) and `scripts/check-apk-permissions.sh` on every PR; keep them green. The emulator test (`app/src/androidTest`, `.github/workflows/e2e.yml`) is manual-only; see `docs/TESTING.md`, "Tier 4 status", before running it, since each run costs about 40 Actions minutes.
+- Approved test-only libraries: JUnit 4.13.2, Robolectric 4.18.1, AndroidX Test runner 1.7.0, UI Automator 2.4.1 (`testImplementation`/`androidTestImplementation` only). Adding or upgrading test libraries still needs approval.
+- Pure logic lives in Context-free objects (`FileNames`, `PrinterConfig`, `Retention.isExpired`) so it can be unit-tested; keep new logic that way.
 - PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome. `docs/TESTING.md` has the device checklist and `adb` commands; extend it when adding features.
 
 ## Code map
 
 - `ShareSpoolerService` — PrintService, discovery session (`SharePrinterSession`), job handling.
-- `PrintFiles` — cache folder, naming, URIs, expiry, cache size, Clear all.
+- `PrintFiles` — cache folder, URIs, expiry, cache size, Clear all.
+- `FileNames` — pure file naming, de-duplication, slugs and safe-name checks.
+- `PrinterConfig` — printer ID and the Letter/A4 default by country.
 - `CleanupJobService` — periodic JobScheduler job that deletes expired files; `sync()` schedules or cancels it.
 - `Settings` — retention period (`Retention` enum) in SharedPreferences.
 - `Notifications` — channel and "ready" notification.

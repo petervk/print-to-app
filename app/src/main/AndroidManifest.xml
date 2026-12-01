@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The only permission. No INTERNET: print jobs never leave the device except via the app you share to. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- androidx.core declares and requests this signature permission for ContextCompat.registerReceiver
+         on Android 12 and older. The app never registers receivers at runtime, so it is removed to keep
+         POST_NOTIFICATIONS the only permission. CI fails if any other permission appears. -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
 
     <application
         android:allowBackup="false"

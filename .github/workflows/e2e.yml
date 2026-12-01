@@ -1,0 +1,82 @@
+# Tier 4 of the spec's Testing section: print through the real system print dialog on an
+# emulator. Manual only (Actions tab → End-to-end (emulator) → Run workflow) until the test
+# passes on CI emulators; see docs/TESTING.md, "Tier 4 status". Each run uses about
+# 40 runner-minutes. Once it passes reliably, add a nightly schedule:
+#   schedule:
+#     - cron: "23 7 * * *" # 2:23 Toronto time (EST)
+name: End-to-end (emulator)
+
+on:
+  workflow_dispatch:
+
+# One emulator run at a time; a newer request waits instead of cancelling the running one.
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Print to Share… on an API ${{ matrix.api-level }} emulator
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [35, 36]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # The emulator needs room for its system image and userdata; the runner image ships with
+      # toolchains this job never uses. The first run failed with "Not enough space to create
+      # userdata partition".
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Build before the emulator boots, so the emulator's time is spent testing.
+      - name: Build app and test APKs
+        run: ./gradlew --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Run end-to-end test
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          # The test writes one small PDF; the pixel_6 default (about 7 GB) doesn't fit on the runner.
+          disk-size: 2048M
+          # A crashed emulator otherwise leaves the action polling adb for 10 minutes.
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./scripts/run-e2e.sh
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results-api-${{ matrix.api-level }}
+          path: |
+            build/e2e/
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          retention-days: 14
+          if-no-files-found: ignore
