@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -112,8 +113,8 @@ class PrintToShareEndToEndTest {
         device.openNotification()
         val title = waitFor(By.text("$JOB_NAME ready"), 20_000, "the ready notification")
         // The notification's Share action and its body both open the chooser; prefer the action.
-        val share = device.findObject(By.text(Pattern.compile("Share", Pattern.CASE_INSENSITIVE)).clickable(true))
-        (share ?: title).click()
+        val shareAction = By.text(Pattern.compile("Share", Pattern.CASE_INSENSITIVE)).clickable(true)
+        if (device.hasObject(shareAction)) click(shareAction, 5_000, "the Share action") else title.click()
 
         waitFor(By.pkg(Pattern.compile("com\\.android\\.intentresolver|android")), 20_000, "the share sheet")
         assertTrue("the file stays until the notification is dismissed or it expires", pdf.exists())
@@ -131,14 +132,13 @@ class PrintToShareEndToEndTest {
     private fun choosePrinter(name: String) {
         val spinner = waitFor(By.res(SPOOLER, "destination_spinner"), 30_000, "the print dialog")
         if (spinner.hasObject(By.text(name))) return
-        spinner.click()
-        val inList = device.wait(Until.findObject(By.text(name)), 10_000)
-        if (inList != null) {
-            inList.click()
+        click(By.res(SPOOLER, "destination_spinner"), 30_000, "the printer list")
+        if (device.wait(Until.hasObject(By.text(name)), 10_000)) {
+            click(By.text(name), 10_000, "$name in the printer list")
         } else {
             // Not among the recent printers: go through "All printers…".
-            waitFor(By.text(Pattern.compile("All printers.*")), 5_000, "All printers").click()
-            waitFor(By.text(name), 30_000, "$name in All printers").click()
+            click(By.text(Pattern.compile("All printers.*")), 5_000, "All printers")
+            click(By.text(name), 30_000, "$name in All printers")
         }
         waitFor(By.res(SPOOLER, "destination_spinner").hasDescendant(By.text(name)), 15_000, "$name selected")
     }
@@ -155,7 +155,7 @@ class PrintToShareEndToEndTest {
     private fun tapPrint() {
         waitFor(By.res(SPOOLER, "preview_page"), 60_000, "the print preview")
         device.waitForIdle()
-        waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button").click()
+        click(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button")
         if (dialogClosed()) {
             Log.i(TAG, "print dialog closed after a tap")
             return
@@ -199,6 +199,23 @@ class PrintToShareEndToEndTest {
         captureDiagnostics("no-pdf")
         fail("no PDF reached cache/prints within ${PDF_TIMEOUT_MS / 1000} s")
         error("unreachable")
+    }
+
+    /**
+     * Finds and clicks [selector]. The print dialog redraws its lists while printers are discovered,
+     * so a found view can go stale before the click lands; find it again and retry, logging it.
+     */
+    private fun click(selector: BySelector, timeoutMs: Long, what: String) {
+        repeat(STALE_ATTEMPTS) { attempt ->
+            try {
+                waitFor(selector, timeoutMs, what).click()
+                return
+            } catch (e: StaleObjectException) {
+                Log.w(TAG, "RETRY: $what went stale before the click (attempt ${attempt + 1})")
+            }
+        }
+        captureDiagnostics("stale")
+        fail("$what kept going stale; tried $STALE_ATTEMPTS times")
     }
 
     private fun waitFor(selector: BySelector, timeoutMs: Long, what: String): UiObject2 =
@@ -257,6 +274,7 @@ class PrintToShareEndToEndTest {
         const val JOB_NAME = "e2e-test"
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
         const val PRINT_TAP_ATTEMPTS = 3
+        const val STALE_ATTEMPTS = 3
         const val PDF_TIMEOUT_MS = 120_000L
     }
 }
