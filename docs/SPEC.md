@@ -107,8 +107,8 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `ShareSpoolerService` (`PrintService`) | Creates the discovery session; receives jobs in `onPrintJobQueued`; copies the job's PDF to cache, completes the job, posts the notification |
 | `SharePrinterSession` (`PrinterDiscoverySession`, inner class of the service) | Publishes the Share… printer (M3: plus one printer per pinned target), with capabilities |
 | `PrintFiles` | Cache folder, timestamp file naming and de-duplication, `FileProvider` URIs, expiry cleanup, cache size |
-| `CleanupJobService` (M2) | Platform `JobService` scheduled with `JobScheduler`; deletes expired files periodically (FR-16) |
-| `Settings` (M2) | Retention period in `SharedPreferences` |
+| `CleanupJobService` (M2) | Platform `JobService` scheduled with `JobScheduler`; deletes expired files periodically (FR-16); `sync()` schedules it while files exist and cancels it when the cache is empty |
+| `Settings` (M2) | Retention period (`Retention` enum: hours and job check interval) in `SharedPreferences` |
 | `Notifications` | Notification channel; "ready" notification with Share/Open actions and a delete intent |
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
@@ -144,7 +144,7 @@ PrinterCapabilitiesInfo.Builder(id)
 
 **Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M3) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
 
-**Cleanup.** M1: files older than 24 h are deleted when the next job arrives or the app opens; dismiss deletes immediately. Gap: with no further print or app open, files outlive the 24 h promise. M2: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. Android's minimum periodic interval is 15 minutes, so the 1 h option deletes within roughly 15–30 minutes of expiry; the job should cancel itself when the cache is empty. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
+**Cleanup.** M1: files older than 24 h are deleted when the next job arrives or the app opens; dismiss deletes immediately. Gap: with no further print or app open, files outlive the 24 h promise. M2: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. The job's check interval follows the retention setting: 15 minutes for 1 h (Android's minimum), 1 hour for 24 h, 6 hours for 7 days. A periodic job can run anywhere within its interval, so a file is deleted within about one to two intervals of expiry (for 1 h, roughly 15–30 minutes late). Rescheduling is skipped when a job with the right interval is already pending, so a run of prints doesn't keep pushing it back. Changing the retention setting deletes newly expired files at once and reschedules the job. The job cancels itself when the cache is empty, as do dismiss and Clear all. Doze and app standby buckets can delay it further on an idle phone or for an app rarely opened; that's accepted. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
 
 ## Privacy and constraints
 

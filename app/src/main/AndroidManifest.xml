@@ -41,6 +41,12 @@
                 android:resource="@xml/print_service" />
         </service>
 
+        <!-- Periodic cleanup of expired PDFs. Not persisted across reboots: no RECEIVE_BOOT_COMPLETED. -->
+        <service
+            android:name=".CleanupJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name=".DismissReceiver"
             android:exported="false" />

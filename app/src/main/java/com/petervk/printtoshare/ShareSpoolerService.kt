@@ -47,6 +47,8 @@ class ShareSpoolerService : PrintService() {
                 }
                 file
             }
+            // Make sure the cleanup job is running now that the cache has a file (FR-16).
+            runCatching { CleanupJobService.sync(this) }
             main.post {
                 if (job.isCancelled) {
                     result.getOrNull()?.delete()

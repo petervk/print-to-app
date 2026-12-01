@@ -76,6 +76,11 @@ object Notifications {
         notificationManager(context).cancel(idFor(fileName))
     }
 
+    /** Removes every notification this app has posted; all of them are "ready" notifications. */
+    fun cancelAll(context: Context) {
+        notificationManager(context).cancelAll()
+    }
+
     private fun notificationManager(context: Context): NotificationManager =
         context.getSystemService(NotificationManager::class.java)
 
