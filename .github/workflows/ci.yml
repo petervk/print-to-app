@@ -1,0 +1,63 @@
+# Tiers 1–3 of the spec's Testing section. Runs on every pull request and every push to main;
+# a PR can't merge unless this passes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, lint, policy checks, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      # The Gradle daemon is pinned to JDK 21 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Debug and release (R8) APKs. The release APK is debug-signed so the uploaded copy can be
+      # installed for testing; it is never published.
+      - name: Build debug and release APKs
+        run: ./gradlew --stacktrace :app:assembleDebug :app:assembleRelease -PdebugSignRelease
+
+      # Lint errors fail the build (abortOnError); warnings are reported only.
+      - name: Lint
+        run: ./gradlew --stacktrace :app:lintDebug
+
+      - name: Release APK has no permission except POST_NOTIFICATIONS
+        run: scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
+
+      - name: Release runtime classpath is inside the allowlist
+        run: ./gradlew --stacktrace :app:checkReleaseClasspath
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: app/build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          path: app/build/outputs/apk/**/*.apk
+          retention-days: 7

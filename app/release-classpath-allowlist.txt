@@ -1,0 +1,4 @@
+# Libraries allowed in the release APK's runtime classpath, as group:artifact (any version).
+# androidx.core (for FileProvider) and its transitive dependencies only; see AGENTS.md.
+# Checked by `./gradlew :app:checkReleaseClasspath` in CI. A new entry needs the owner's approval.
+androidx.core:core
