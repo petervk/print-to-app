@@ -96,7 +96,11 @@ internal object TestPrints {
             addCategory(Intent.CATEGORY_DEFAULT)
             addDataType("application/pdf")
         }
-        return infos.map { ComponentName(packageName, it.name).also { component -> packages.addIntentFilterForActivity(component, filter) } }
+        return infos.map { info ->
+            // installPackage doesn't register activities for intent resolution; add each one explicitly.
+            packages.addOrUpdateActivity(info)
+            ComponentName(packageName, info.name).also { component -> packages.addIntentFilterForActivity(component, filter) }
+        }
     }
 
     /** Uninstalls a package added by [installShareTarget]. */
