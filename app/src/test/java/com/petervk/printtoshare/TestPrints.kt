@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageInfo
 import androidx.core.content.FileProvider
 import org.junit.Assume.assumeTrue
 import org.robolectric.RuntimeEnvironment
@@ -85,21 +84,19 @@ internal object TestPrints {
                 nonLocalizedLabel = label
             }
         }
-        val pkg = PackageInfo().apply {
-            this.packageName = packageName
-            applicationInfo = app
-            this.activities = infos.toTypedArray()
-        }
         val packages = shadowOf(context.packageManager)
-        packages.installPackage(pkg)
         val filter = IntentFilter(Intent.ACTION_SEND).apply {
             addCategory(Intent.CATEGORY_DEFAULT)
             addDataType("application/pdf")
         }
         return infos.map { info ->
-            // installPackage doesn't register activities for intent resolution; add each one explicitly.
+            val component = ComponentName(packageName, info.name)
+            // addActivityIfNotPresent creates the package and activity; addOrUpdateActivity then
+            // swaps in our ActivityInfo (labels, exported) before the intent filter is attached.
+            packages.addActivityIfNotPresent(component)
             packages.addOrUpdateActivity(info)
-            ComponentName(packageName, info.name).also { component -> packages.addIntentFilterForActivity(component, filter) }
+            packages.addIntentFilterForActivity(component, filter)
+            component
         }
     }
 
