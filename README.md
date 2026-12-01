@@ -1,29 +1,14 @@
 # Print to Share
 
-Print to Share is an Android print service that turns any app's Print button into a Share button.
+Turn any app's **Print** button into a **Share** button on Android.
 
-It adds a virtual printer called **Share…**. Print from any app, pick that printer, tap the notification, and the PDF opens in the Android share sheet. From there you can send it to Claude, email, Drive, or any app that accepts PDFs.
+**Only permission: notifications. No internet access, no analytics, no ads.** Your PDFs never leave your phone unless you share them, and they're deleted automatically.
 
-## Fewer taps than Save as PDF
+## How it works
 
-If you print to PDF, save the file, then dig it out of Files just to share it with another app, Print to Share halves the taps. The print job goes straight to a notification, and one tap opens the share sheet.
+Print from any app, pick the **Share…** printer, tap the notification, and the PDF opens in the Android share sheet. Send it to Claude, email, Drive, or any app that accepts PDFs.
 
-```mermaid
-flowchart TB
-    subgraph before["Save as PDF: 8 taps"]
-        direction LR
-        a1["Print"] --> a2["Download<br/>button"] --> a3["Save"] --> a4["Files<br/>app"] --> a5["Downloads"] --> a6["Long-press<br/>the PDF"] --> a7["Share"] --> a8["Pick<br/>the app"]
-    end
-    subgraph after["Print to Share: 4 taps"]
-        direction LR
-        b1["Print"] --> b2["Print<br/>button"] --> b3["Notification"] --> b4["Pick<br/>the app"]
-    end
-    before ~~~ after
-```
-
-Each box is one tap, counted once Android remembers your printer, which it does for both routes. The first time, both add two taps to pick the printer. "Print" stands for however the app reaches its Print option, which is the same either way.
-
-No file is left behind in your Downloads folder either: the PDF lives in the app's private cache and is deleted automatically.
+That's 4 taps instead of the 8 it takes to print to PDF, save it, find it in Files and share it from there. Nothing is left in your Downloads folder either.
 
 ## When to use it
 
@@ -42,38 +27,16 @@ If the content is already a PDF, or the app can export one, share or export that
 ## Privacy
 
 - No internet permission. The only permission is notifications.
-- PDFs are kept in the app's private cache and deleted when you swipe the notification away, or automatically after the time you choose: 1 hour, 24 hours (default) or 7 days. **Clear all** in the app deletes them at once.
-- The app doesn't ask to start when the phone boots. If you restart your phone, any PDFs still in the cache are deleted the next time you print or open the app, rather than on schedule. Uninstalling the app deletes them too.
-- No analytics, ads or tracking.
+- PDFs live in the app's private cache and are deleted when you swipe the notification away, or after the time you choose: 1 hour, 24 hours (default) or 7 days. **Clear all** in the app deletes them at once.
+- The app doesn't ask to start when the phone boots. After a restart, leftover PDFs are deleted the next time you print or open the app. Uninstalling deletes them too.
 
 ## Status
 
-Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2 is complete too: scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all. Next: pinned direct-send printers in M3. See the specification for the full plan.
+M1 (the Share… printer) and M2 (scheduled cleanup, retention setting, Clear all) are done and tested on Android 17. Next: automated tests and CI, then pinned printers that send straight to one app. See the [milestones](https://github.com/petervk/print-to-share/milestones) and the [spec](docs/SPEC.md).
 
-## Build and run (Windows)
+## Build it
 
-Install the tools:
-
-```powershell
-winget install --id Google.AndroidStudio -e
-winget install --id Git.Git -e
-```
-
-1. Open Android Studio once and finish the setup wizard. It installs the Android SDK.
-2. Clone the repo and open the folder in Android Studio (**File → Open**). Let Gradle sync.
-3. On your phone, enable **Developer options**, then **USB debugging** or **Wireless debugging**, and connect it.
-4. Click **Run**, or from a terminal in the repo:
-
-   ```powershell
-   .\gradlew.bat installDebug
-   ```
-
-   The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync. Gradle downloads the JDK 21 it builds with on first run, so `JAVA_HOME` can point at any JDK 17 or newer, including the one bundled with Android Studio.
-
-   To test a shrunk release build on your phone, run `.\gradlew.bat installRelease -PdebugSignRelease`. That signs it with your local debug key, so use it only for testing.
-
-5. Open the app, tap **Open print settings**, and turn on **Print to Share**. Allow notifications.
-6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
+See [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Licence
 
