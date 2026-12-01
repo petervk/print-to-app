@@ -21,13 +21,13 @@ If the content is already a PDF, or the app can export one, share or export that
 ## Privacy
 
 - No internet permission. The only permission is notifications.
-- PDFs are kept in the app's private cache and deleted when you swipe the notification away, or after 24 hours.
+- PDFs are kept in the app's private cache and deleted when you swipe the notification away, or automatically after the time you choose: 1 hour, 24 hours (default) or 7 days. **Clear all** in the app deletes them at once.
 - The app doesn't ask to start when the phone boots. If you restart your phone, any PDFs still in the cache are deleted the next time you print or open the app, rather than on schedule. Uninstalling the app deletes them too.
 - No analytics, ads or tracking.
 
 ## Status
 
-Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. Next: M2, reliability and settings (scheduled cleanup so files never outlive the retention period, a retention setting, and Clear all), then pinned direct-send printers in M3. See the specification for the full plan.
+Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2, reliability and settings (scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all), is written and awaiting device testing. Next: pinned direct-send printers in M3. See the specification for the full plan.
 
 ## Build and run (Windows)
 

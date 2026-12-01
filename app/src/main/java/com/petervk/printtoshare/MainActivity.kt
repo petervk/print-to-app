@@ -7,32 +7,80 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
+import android.provider.Settings as SystemSettings
+import android.text.format.Formatter
 import android.view.View
 import android.widget.Button
+import android.widget.RadioGroup
 import android.widget.TextView
 
-/** One-screen setup: enable the print service and allow notifications. */
+/**
+ * One-screen setup: enable the print service and allow notifications, then the retention
+ * setting (FR-13) and Clear all with the current cache size (FR-15).
+ */
 class MainActivity : Activity() {
 
     private lateinit var notificationsButton: Button
     private lateinit var notificationsOn: TextView
+    private lateinit var cacheSize: TextView
+    private lateinit var clearAllButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         Notifications.ensureChannel(this)
-        PrintFiles.deleteExpired(this)
 
         findViewById<Button>(R.id.button_print_settings).setOnClickListener { openPrintSettings() }
         notificationsButton = findViewById(R.id.button_notifications)
         notificationsOn = findViewById(R.id.text_notifications_on)
         notificationsButton.setOnClickListener { requestNotifications() }
+
+        setUpRetention()
+        cacheSize = findViewById(R.id.text_cache_size)
+        clearAllButton = findViewById(R.id.button_clear_all)
+        clearAllButton.setOnClickListener { clearAll() }
     }
 
     override fun onResume() {
         super.onResume()
+        // App open: run cleanup and make sure the scheduled job matches the cache (FR-16).
+        PrintFiles.deleteExpired(this)
+        CleanupJobService.sync(this)
         updateNotificationState()
+        updateCacheState()
+    }
+
+    private fun setUpRetention() {
+        val group = findViewById<RadioGroup>(R.id.radio_retention)
+        // Check the saved option before adding the listener, so restoring it doesn't count as a change.
+        group.check(RETENTION_BUTTONS.getValue(Settings.retention(this)))
+        group.setOnCheckedChangeListener { _, checkedId ->
+            val retention = RETENTION_BUTTONS.entries.firstOrNull { it.value == checkedId }?.key
+                ?: return@setOnCheckedChangeListener
+            Settings.setRetention(this, retention)
+            // A shorter period applies straight away; the job picks up the new check interval.
+            PrintFiles.deleteExpired(this)
+            CleanupJobService.sync(this)
+            updateCacheState()
+        }
+    }
+
+    private fun clearAll() {
+        PrintFiles.clearAll(this)
+        CleanupJobService.sync(this)
+        updateCacheState()
+    }
+
+    private fun updateCacheState() {
+        val count = PrintFiles.files(this).size
+        if (count == 0) {
+            cacheSize.text = getString(R.string.cache_empty)
+            clearAllButton.visibility = View.GONE
+        } else {
+            val size = Formatter.formatShortFileSize(this, PrintFiles.cacheSize(this))
+            cacheSize.text = resources.getQuantityString(R.plurals.cache_summary, count, count, size)
+            clearAllButton.visibility = View.VISIBLE
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -46,9 +94,9 @@ class MainActivity : Activity() {
 
     private fun openPrintSettings() {
         try {
-            startActivity(Intent(Settings.ACTION_PRINT_SETTINGS))
+            startActivity(Intent(SystemSettings.ACTION_PRINT_SETTINGS))
         } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
+            startActivity(Intent(SystemSettings.ACTION_SETTINGS))
         }
     }
 
@@ -62,8 +110,8 @@ class MainActivity : Activity() {
 
     private fun openNotificationSettings() {
         startActivity(
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+            Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(SystemSettings.EXTRA_APP_PACKAGE, packageName),
         )
     }
 
@@ -77,5 +125,10 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 1
+        val RETENTION_BUTTONS = mapOf(
+            Retention.ONE_HOUR to R.id.retention_1h,
+            Retention.ONE_DAY to R.id.retention_24h,
+            Retention.ONE_WEEK to R.id.retention_7d,
+        )
     }
 }

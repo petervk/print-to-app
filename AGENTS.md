@@ -23,11 +23,13 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 ## Code map
 
 - `ShareSpoolerService` — PrintService, discovery session (`SharePrinterSession`), job handling.
-- `PrintFiles` — cache folder, naming, URIs, expiry.
+- `PrintFiles` — cache folder, naming, URIs, expiry, cache size, Clear all.
+- `CleanupJobService` — periodic JobScheduler job that deletes expired files; `sync()` schedules or cancels it.
+- `Settings` — retention period (`Retention` enum) in SharedPreferences.
 - `Notifications` — channel and "ready" notification.
 - `HandoffActivity` — invisible activity that opens the share sheet or viewer.
 - `DismissReceiver` — deletes the file on notification dismiss.
-- `MainActivity` — first-run setup screen.
+- `MainActivity` — setup screen, retention setting, Clear all.
 
 ## Commits
 
