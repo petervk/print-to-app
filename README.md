@@ -6,19 +6,22 @@ It adds a virtual printer called **Share…**. Print from any app, pick that pri
 
 ## Fewer taps than Save as PDF
 
-If you print to PDF, save the file, then dig it out of Files just to share it with another app, Print to Share skips the saving and the digging. The print job goes straight to a notification, and one tap opens the share sheet.
+If you print to PDF, save the file, then dig it out of Files just to share it with another app, Print to Share halves the taps. The print job goes straight to a notification, and one tap opens the share sheet.
 
 ```mermaid
-flowchart LR
-    subgraph before["Save as PDF: 8 steps"]
-        direction TB
-        a1["Tap Print"] --> a2["Choose Save as PDF"] --> a3["Tap the download button"] --> a4["Pick a folder, tap Save"] --> a5["Open the Files app"] --> a6["Find the PDF"] --> a7["Tap Share"] --> a8["Pick the app"]
+flowchart TB
+    subgraph before["Save as PDF: 8 taps"]
+        direction LR
+        a1["Print"] --> a2["Download<br/>button"] --> a3["Save"] --> a4["Files<br/>app"] --> a5["Downloads"] --> a6["Long-press<br/>the PDF"] --> a7["Share"] --> a8["Pick<br/>the app"]
     end
-    subgraph after["Print to Share: 5 steps"]
-        direction TB
-        b1["Tap Print"] --> b2["Choose Share…<br/>(remembered after the first time)"] --> b3["Tap the print button"] --> b4["Tap the notification"] --> b5["Pick the app"]
+    subgraph after["Print to Share: 4 taps"]
+        direction LR
+        b1["Print"] --> b2["Print<br/>button"] --> b3["Notification"] --> b4["Pick<br/>the app"]
     end
+    before ~~~ after
 ```
+
+Each box is one tap, counted once Android remembers your printer, which it does for both routes. The first time, both add two taps to pick the printer. "Print" stands for however the app reaches its Print option, which is the same either way.
 
 No file is left behind in your Downloads folder either: the PDF lives in the app's private cache and is deleted automatically.
 
