@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/intro_title"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/intro_body"
+            android:textColor="@color/text_secondary"
+            android:textSize="17sp" />
+
+        <TextView
+            style="@style/Step"
+            android:text="@string/step_enable" />
+
+        <Button
+            android:id="@+id/button_print_settings"
+            style="@style/ActionButton"
+            android:text="@string/button_print_settings" />
+
+        <TextView
+            style="@style/Step"
+            android:text="@string/step_notifications" />
+
+        <Button
+            android:id="@+id/button_notifications"
+            style="@style/ActionButton"
+            android:text="@string/button_notifications" />
+
+        <TextView
+            android:id="@+id/text_notifications_on"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/notifications_on"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Step"
+            android:text="@string/step_try" />
+    </LinearLayout>
+</ScrollView>
