@@ -1,0 +1,34 @@
+package com.petervk.printtoshare
+
+import android.app.NotificationManager
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.Context
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.io.File
+
+/** Shared helpers for the Robolectric tests. */
+internal object TestPrints {
+    const val CLEANUP_JOB_ID = 1
+    const val HOUR = 60 * 60 * 1000L
+
+    val context: Context get() = RuntimeEnvironment.getApplication()
+
+    /** Writes a small fake PDF into cache/prints, last modified [ageMs] ago. */
+    fun add(ageMs: Long = 0, name: String? = null): File {
+        val file = if (name != null) File(PrintFiles.dir(context), name) else PrintFiles.newFile(context)
+        file.writeBytes("%PDF-1.4\n% test\n".toByteArray())
+        check(file.setLastModified(System.currentTimeMillis() - ageMs))
+        return file
+    }
+
+    /** Adds a file and posts its "ready" notification, as a finished print job does. */
+    fun print(ageMs: Long = 0, title: String = "Test page"): File =
+        add(ageMs).also { Notifications.showReady(context, it, title) }
+
+    fun cleanupJob(): JobInfo? = context.getSystemService(JobScheduler::class.java).getPendingJob(CLEANUP_JOB_ID)
+
+    fun notificationCount(): Int =
+        shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.size
+}

@@ -50,6 +50,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./gradlew --stacktrace :app:checkReleaseClasspath
 
+      # Tier 2 (plain JVM) and tier 3 (Robolectric) tests.
+      - name: Unit and Robolectric tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./gradlew --stacktrace :app:testDebugUnitTest
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7

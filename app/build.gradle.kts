@@ -18,6 +18,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -46,6 +48,12 @@ android {
         checkReleaseBuilds = true
     }
 
+    testOptions {
+        // Robolectric needs the merged manifest and resources (FileProvider paths, layouts, strings).
+        unitTests.isIncludeAndroidResources = true
+        animationsDisabled = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -62,6 +70,11 @@ dependencies {
     // AndroidX only, and only for FileProvider. Notifications use the platform classes,
     // since NotificationCompat adds nothing above minSdk 26.
     implementation("androidx.core:core:1.19.1")
+
+    // Test-only libraries, approved Dec 1, 2026. They never reach the release APK;
+    // checkReleaseClasspath fails the build if one does.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 /**

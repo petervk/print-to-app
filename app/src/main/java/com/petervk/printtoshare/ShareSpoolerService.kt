@@ -24,7 +24,8 @@ class ShareSpoolerService : PrintService() {
     private val io: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    override fun onCreatePrinterDiscoverySession(): PrinterDiscoverySession = SharePrinterSession()
+    // Public (widened from protected) so Robolectric tests can open a session.
+    public override fun onCreatePrinterDiscoverySession(): PrinterDiscoverySession = SharePrinterSession(::printers)
 
     override fun onPrintJobQueued(job: PrintJob) {
         if (!job.isQueued) return
@@ -76,9 +77,12 @@ class ShareSpoolerService : PrintService() {
         super.onDestroy()
     }
 
+    /** The printers the discovery session publishes. M1–M2: just Share…. */
+    internal fun printers(): List<PrinterInfo> = listOf(sharePrinter())
+
     private fun sharePrinter(): PrinterInfo {
-        val id = generatePrinterId(PRINTER_SHARE)
-        val letterDefault = Locale.getDefault().country in LETTER_COUNTRIES
+        val id = generatePrinterId(PrinterConfig.SHARE_ID)
+        val letterDefault = PrinterConfig.letterIsDefault(Locale.getDefault().country)
         val capabilities = PrinterCapabilitiesInfo.Builder(id)
             .addMediaSize(PrintAttributes.MediaSize.NA_LETTER, letterDefault)
             .addMediaSize(PrintAttributes.MediaSize.ISO_A4, !letterDefault)
@@ -97,28 +101,27 @@ class ShareSpoolerService : PrintService() {
             .build()
     }
 
-    private inner class SharePrinterSession : PrinterDiscoverySession() {
+    /** Publishes [printers] whenever the print dialog starts discovery, validates or tracks a printer. */
+    internal class SharePrinterSession(private val printers: () -> List<PrinterInfo>) : PrinterDiscoverySession() {
+        /** Seam for tests: the framework's addPrinters needs a live connection to the print spooler. */
+        internal var publish: (List<PrinterInfo>) -> Unit = { addPrinters(it) }
+
         override fun onStartPrinterDiscovery(priorityList: List<PrinterId>) {
-            addPrinters(listOf(sharePrinter()))
+            publish(printers())
         }
 
         override fun onStopPrinterDiscovery() = Unit
 
         override fun onValidatePrinters(printerIds: List<PrinterId>) {
-            if (printerIds.isNotEmpty()) addPrinters(listOf(sharePrinter()))
+            if (printerIds.isNotEmpty()) publish(printers())
         }
 
         override fun onStartPrinterStateTracking(printerId: PrinterId) {
-            addPrinters(listOf(sharePrinter()))
+            publish(printers())
         }
 
         override fun onStopPrinterStateTracking(printerId: PrinterId) = Unit
 
         override fun onDestroy() = Unit
-    }
-
-    private companion object {
-        const val PRINTER_SHARE = "share"
-        val LETTER_COUNTRIES = setOf("US", "CA", "MX", "PH", "CL", "CO", "VE", "PR")
     }
 }
