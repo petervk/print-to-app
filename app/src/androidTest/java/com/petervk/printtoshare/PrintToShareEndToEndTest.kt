@@ -144,38 +144,35 @@ class PrintToShareEndToEndTest {
     }
 
     /**
-     * Taps the print dialog's Print button and waits for the dialog to leave the screen.
+     * Taps the print dialog's Print button. Once the dialog confirms a job it hides the button
+     * (and then closes when the job is queued), so a vanished button means the tap landed.
      *
-     * On the CI emulator, injected taps on this button were sometimes dropped: the dialog stayed
-     * open with the job still in STATE_CREATED. The print dialog filters touches while another
-     * window overlaps it (tapjacking protection), so if a tap doesn't close the dialog the test
-     * falls back to an accessibility click on the same button, which isn't filtered. Each attempt
-     * is logged, so CI shows which path was needed.
+     * If the button is still showing after a tap, the tap was dropped; the test then clicks the
+     * same button through accessibility. Each path is logged, so CI shows which one was needed.
      */
     private fun tapPrint() {
         waitFor(By.res(SPOOLER, "preview_page"), 60_000, "the print preview")
         device.waitForIdle()
         click(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button")
-        if (dialogClosed()) {
-            Log.i(TAG, "print dialog closed after a tap")
+        if (printConfirmed()) {
+            Log.i(TAG, "print dialog confirmed the job after a tap")
             return
         }
-        Log.w(TAG, "FALLBACK: print dialog still open after a tap; using an accessibility click")
         repeat(PRINT_TAP_ATTEMPTS) { attempt ->
-            check(accessibilityClick("$SPOOLER:id/print_button")) { "print button not found" }
-            if (dialogClosed()) {
-                Log.i(TAG, "print dialog closed after accessibility click ${attempt + 1}")
+            Log.w(TAG, "FALLBACK: print button still showing; accessibility click ${attempt + 1}")
+            accessibilityClick("$SPOOLER:id/print_button")
+            if (printConfirmed()) {
+                Log.i(TAG, "print dialog confirmed the job after accessibility click ${attempt + 1}")
                 return
             }
-            Log.w(TAG, "RETRY: print dialog still open after accessibility click ${attempt + 1}")
         }
         captureDiagnostics("print-not-confirmed")
         fail("the print dialog didn't confirm the job after a tap and $PRINT_TAP_ATTEMPTS accessibility clicks")
     }
 
-    /** True once no print spooler window is in the foreground, checked twice to ride out a stale UI tree. */
-    private fun dialogClosed(): Boolean {
-        val gone = Until.gone(By.pkg(SPOOLER))
+    /** True once the Print button is gone, checked twice to ride out a momentarily stale UI tree. */
+    private fun printConfirmed(): Boolean {
+        val gone = Until.gone(By.res(SPOOLER, "print_button"))
         if (!device.wait(gone, 15_000)) return false
         Thread.sleep(1_000)
         return device.wait(gone, 1_000)
