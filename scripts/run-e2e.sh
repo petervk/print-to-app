@@ -25,5 +25,5 @@ if [[ $status -ne 0 ]]; then
   echo "::endgroup::"
 fi
 # Always show how many print taps were needed, so hidden retries are visible.
-grep -E "PrintToShareE2E: (print dialog closed|RETRY)" "$out/logcat.txt" || true
+grep -E "PrintToShareE2E: (print dialog closed|RETRY|FALLBACK|PDF arrived)" "$out/logcat.txt" || true
 exit $status

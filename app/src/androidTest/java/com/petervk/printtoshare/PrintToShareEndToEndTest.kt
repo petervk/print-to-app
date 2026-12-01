@@ -16,6 +16,7 @@ import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.print.pdf.PrintedPdfDocument
 import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -99,6 +100,8 @@ class PrintToShareEndToEndTest {
         Log.i(TAG, "print dialog requested")
         choosePrinter(SHARE)
         Log.i(TAG, "$SHARE selected")
+        // Let the dialog lay out the preview for the new printer before tapping print.
+        waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button")
         tapPrint()
 
         val pdf = waitForPdf()
@@ -141,22 +144,47 @@ class PrintToShareEndToEndTest {
     }
 
     /**
-     * The print button can report enabled while the dialog is still laying out the preview, and
-     * taps in that window are ignored. Wait for the preview and an idle UI, then confirm the dialog
-     * closed. A retry is logged, so a run that needed one is visible in the CI log.
+     * Taps the print dialog's Print button and waits for the dialog to leave the screen.
+     *
+     * On the CI emulator, injected taps on this button were sometimes dropped: the dialog stayed
+     * open with the job still in STATE_CREATED. The print dialog filters touches while another
+     * window overlaps it (tapjacking protection), so if a tap doesn't close the dialog the test
+     * falls back to an accessibility click on the same button, which isn't filtered. Each attempt
+     * is logged, so CI shows which path was needed.
      */
     private fun tapPrint() {
         waitFor(By.res(SPOOLER, "preview_page"), 60_000, "the print preview")
+        device.waitForIdle()
+        waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button").click()
+        if (dialogClosed()) {
+            Log.i(TAG, "print dialog closed after a tap")
+            return
+        }
+        Log.w(TAG, "FALLBACK: print dialog still open after a tap; using an accessibility click")
         repeat(PRINT_TAP_ATTEMPTS) { attempt ->
-            device.waitForIdle()
-            waitFor(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button").click()
-            if (device.wait(Until.gone(By.res(SPOOLER, "print_button")), 15_000)) {
-                Log.i(TAG, "print dialog closed after tap ${attempt + 1}")
+            check(accessibilityClick("$SPOOLER:id/print_button")) { "print button not found" }
+            if (dialogClosed()) {
+                Log.i(TAG, "print dialog closed after accessibility click ${attempt + 1}")
                 return
             }
-            Log.w(TAG, "RETRY: print dialog still open after tap ${attempt + 1}")
+            Log.w(TAG, "RETRY: print dialog still open after accessibility click ${attempt + 1}")
         }
-        fail("the print dialog didn't close after $PRINT_TAP_ATTEMPTS taps on print")
+        captureDiagnostics("print-not-confirmed")
+        fail("the print dialog didn't confirm the job after a tap and $PRINT_TAP_ATTEMPTS accessibility clicks")
+    }
+
+    /** True once no print spooler window is in the foreground, checked twice to ride out a stale UI tree. */
+    private fun dialogClosed(): Boolean {
+        val gone = Until.gone(By.pkg(SPOOLER))
+        if (!device.wait(gone, 15_000)) return false
+        Thread.sleep(1_000)
+        return device.wait(gone, 1_000)
+    }
+
+    private fun accessibilityClick(resourceId: String): Boolean {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return false
+        val node = root.findAccessibilityNodeInfosByViewId(resourceId).firstOrNull() ?: return false
+        return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     private fun waitForPdf(): File {
