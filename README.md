@@ -24,7 +24,7 @@ winget install --id Git.Git -e
 ```
 
 1. Open Android Studio once and finish the setup wizard. It installs the Android SDK.
-2. Clone the repo and open the folder in Android Studio (**File → Open**). Let Gradle sync. If it offers to upgrade the Android Gradle Plugin, accept.
+2. Clone the repo and open the folder in Android Studio (**File → Open**). Let Gradle sync.
 3. On your phone, enable **Developer options**, then **USB debugging** or **Wireless debugging**, and connect it.
 4. Click **Run**, or from a terminal in the repo:
 
