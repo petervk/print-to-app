@@ -77,12 +77,12 @@ class DiscoverySessionTest {
     @Test
     fun letterIsDefaultInNorthAmerica() {
         Locale.setDefault(Locale.US)
-        assertEquals(PrintAttributes.MediaSize.NA_LETTER.id, service.printers().single().capabilities!!.defaults.mediaSize.id)
+        assertEquals(PrintAttributes.MediaSize.NA_LETTER.id, service.printers().single().capabilities!!.defaults.mediaSize!!.id)
     }
 
     @Test
     fun a4IsDefaultElsewhere() {
         Locale.setDefault(Locale.UK)
-        assertEquals(PrintAttributes.MediaSize.ISO_A4.id, service.printers().single().capabilities!!.defaults.mediaSize.id)
+        assertEquals(PrintAttributes.MediaSize.ISO_A4.id, service.printers().single().capabilities!!.defaults.mediaSize!!.id)
     }
 }
