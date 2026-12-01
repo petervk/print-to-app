@@ -71,4 +71,41 @@ class NotificationsTest {
         Notifications.cancel(context, first.name)
         assertEquals(1, TestPrints.notificationCount())
     }
+
+    private fun pinned(): PinnedPrinter {
+        TestPrints.installShareTarget("com.example.claude", "Claude")
+        return PrinterStore.add(context, "Work Claude", TestPrints.target("com.example.claude"))
+    }
+
+    @Test
+    fun pinnedPrinterNotificationOffersSendTo() {
+        val claude = pinned()
+        val file = TestPrints.add()
+        Notifications.showReady(context, file, "Page", claude)
+        val notification = only()
+
+        assertEquals(listOf("Send to Work Claude", "Open"), notification.actions.map { it.title.toString() })
+        assertEquals("Tap to send the PDF to Work Claude", notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertEquals("Page ready", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+    }
+
+    @Test
+    fun pinnedPrinterIntentsCarryThePrinterIdButOpenDoesNot() {
+        val claude = pinned()
+        val file = TestPrints.add()
+        Notifications.showReady(context, file, "Page", claude)
+        val notification = only()
+
+        val tap = shadowOf(notification.contentIntent).savedIntent
+        assertEquals(HandoffActivity.MODE_SHARE, tap.getStringExtra("mode"))
+        assertEquals(claude.id, tap.getStringExtra("printer"))
+        assertEquals(claude.id, shadowOf(notification.actions[0].actionIntent).savedIntent.getStringExtra("printer"))
+        assertEquals(null, shadowOf(notification.actions[1].actionIntent).savedIntent.getStringExtra("printer"))
+    }
+
+    @Test
+    fun shareNotificationHasNoPrinterId() {
+        Notifications.showReady(context, TestPrints.add(), "Page")
+        assertEquals(null, shadowOf(only().contentIntent).savedIntent.getStringExtra("printer"))
+    }
 }

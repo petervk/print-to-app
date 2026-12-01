@@ -10,7 +10,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import java.io.File
 
-object Notifications {
+internal object Notifications {
     private const val CHANNEL_PRINTS = "prints"
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -30,15 +30,16 @@ object Notifications {
      * for a tap on this notification.
      *
      * [jobTitle] is shown in the notification only, so the user can tell prints apart; it never goes into the file name.
+     * For a [pinned] printer, Share becomes "Send to <name>" and goes straight to that app (FR-10, FR-11).
      */
     @SuppressLint("MissingPermission")
-    fun showReady(context: Context, file: File, jobTitle: String?) {
+    fun showReady(context: Context, file: File, jobTitle: String?, pinned: PinnedPrinter? = null) {
         ensureChannel(context)
         val id = idFor(file.name)
 
         val share = PendingIntent.getActivity(
             context, id,
-            HandoffActivity.intent(context, file.name, HandoffActivity.MODE_SHARE), FLAGS,
+            HandoffActivity.intent(context, file.name, HandoffActivity.MODE_SHARE, pinned?.id), FLAGS,
         )
         val open = PendingIntent.getActivity(
             context, id + 1,
@@ -53,13 +54,22 @@ object Notifications {
         val notification = Notification.Builder(context, CHANNEL_PRINTS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notification_ready, jobTitle?.trim()?.takeIf { it.isNotEmpty() } ?: file.name))
-            .setContentText(context.getString(R.string.notification_tap_to_share))
+            .setContentText(
+                if (pinned != null) context.getString(R.string.notification_tap_to_send, pinned.name)
+                else context.getString(R.string.notification_tap_to_share),
+            )
             .setContentIntent(share)
             .setDeleteIntent(dismissed)
             .setAutoCancel(true)
             // No setPriority: on API 26+ the channel's IMPORTANCE_HIGH decides.
             .setCategory(Notification.CATEGORY_STATUS)
-            .addAction(action(context.getString(R.string.action_share), share))
+            .addAction(
+                action(
+                    if (pinned != null) context.getString(R.string.action_send_to, pinned.name)
+                    else context.getString(R.string.action_share),
+                    share,
+                ),
+            )
             .addAction(action(context.getString(R.string.action_open), open))
             .build()
 

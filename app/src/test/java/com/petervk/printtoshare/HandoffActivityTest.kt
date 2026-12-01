@@ -24,10 +24,10 @@ class HandoffActivityTest {
     fun resetFileProvider() = TestPrints.resetFileProviderCache()
 
     /** Runs HandoffActivity for [fileName] and returns the intent it started, if any. */
-    private fun handOff(fileName: String, mode: String): Intent? {
+    private fun handOff(fileName: String, mode: String, printerId: String? = null): Intent? {
         val activity = Robolectric.buildActivity(
             HandoffActivity::class.java,
-            HandoffActivity.intent(context, fileName, mode),
+            HandoffActivity.intent(context, fileName, mode, printerId),
         ).create().get()
         assertTrue("the hand-off activity must close straight away", activity.isFinishing)
         return shadowOf(activity).nextStartedActivity
@@ -102,5 +102,60 @@ class HandoffActivityTest {
     fun unsafeNameStartsNothing() {
         TestPrints.add(name = "real.pdf")
         assertNull(handOff("../prints/real.pdf", HandoffActivity.MODE_SHARE))
+    }
+
+    private fun pin(pkg: String = "com.example.claude"): PinnedPrinter {
+        TestPrints.installShareTarget(pkg, "Claude")
+        return PrinterStore.add(context, "Claude", TestPrints.target(pkg))
+    }
+
+    @Test
+    fun pinnedPrinterSendsStraightToItsApp() {
+        TestPrints.assumeFileProviderPaths()
+        val claude = pin()
+        val file = TestPrints.add()
+        val started = handOff(file.name, HandoffActivity.MODE_SHARE, claude.id)!!
+
+        assertEquals("no chooser", Intent.ACTION_SEND, started.action)
+        assertEquals(claude.component(), started.component)
+        assertEquals("application/pdf", started.type)
+        @Suppress("DEPRECATION")
+        assertEquals(expectedUri(file), started.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        assertTrue(started.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertEquals(expectedUri(file), started.clipData!!.getItemAt(0).uri)
+    }
+
+    @Test
+    fun pinnedPrinterFallsBackToTheChooserWhenItsAppIsUninstalled() {
+        TestPrints.assumeFileProviderPaths()
+        val claude = pin()
+        val file = TestPrints.add()
+        TestPrints.uninstall("com.example.claude")
+
+        val started = handOff(file.name, HandoffActivity.MODE_SHARE, claude.id)!!
+
+        assertEquals(Intent.ACTION_CHOOSER, started.action)
+        assertNull(started.inner().component)
+    }
+
+    @Test
+    fun deletedPrinterFallsBackToTheChooser() {
+        TestPrints.assumeFileProviderPaths()
+        val claude = pin()
+        val file = TestPrints.add()
+        PrinterStore.delete(context, claude.id)
+
+        assertEquals(Intent.ACTION_CHOOSER, handOff(file.name, HandoffActivity.MODE_SHARE, claude.id)!!.action)
+    }
+
+    @Test
+    fun openIgnoresThePinnedPrinter() {
+        TestPrints.assumeFileProviderPaths()
+        val claude = pin()
+        val file = TestPrints.add()
+        val view = handOff(file.name, HandoffActivity.MODE_OPEN, claude.id)!!
+
+        assertEquals(Intent.ACTION_VIEW, view.action)
+        assertNull(view.component)
     }
 }

@@ -61,6 +61,29 @@
 
         <TextView
             style="@style/Section"
+            android:text="@string/section_pinned" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/pinned_body"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/list_pinned"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/button_add_printer"
+            style="@style/ActionButton"
+            android:text="@string/button_add_printer" />
+
+        <TextView
+            style="@style/Section"
             android:text="@string/section_retention" />
 
         <RadioGroup

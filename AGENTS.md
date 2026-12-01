@@ -42,6 +42,9 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 ## Code map
 
 - `ShareSpoolerService` — PrintService, discovery session (`SharePrinterSession`), job handling.
+- `PinnedPrinter` — pinned printer model, printer ID and name rules, and `PinnedPrinterCodec` (stored text form).
+- `PrinterStore` — pinned printer list in SharedPreferences: add, rename, delete, installed check.
+- `Targets` / `AddPrinterActivity` / `NameDialog` — find apps that accept a PDF, the picker screen, the name prompt.
 - `PrintFiles` — cache folder, URIs, expiry, cache size, Clear all.
 - `FileNames` — pure file naming, de-duplication, slugs and safe-name checks.
 - `PrinterConfig` — printer ID and the Letter/A4 default by country.

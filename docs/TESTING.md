@@ -7,8 +7,8 @@ The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions
 | Tier | What | Where |
 | --- | --- | --- |
 | 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`) | CI, every PR |
-| 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, notification IDs | `app/src/test`, CI |
-| 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session | `app/src/test`, CI |
+| 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, notification IDs, `PinnedPrinter` and its stored text form | `app/src/test`, CI |
+| 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session, `PrinterStore`, target picker | `app/src/test`, CI |
 | 4 | Emulator end-to-end: print through the system print dialog with UI Automator | `app/src/androidTest`, manual |
 
 Run them locally from the repo root (PowerShell):
@@ -114,6 +114,21 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 5. Set 24 hours again. Print twice, tap **Clear all**: both notifications go, `ls` is empty, no job.
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
+
+**Pinned printers (M4)**
+
+Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
+
+1. Open the app. **Pinned printers** says "No pinned printers yet." Tap **Add printer**: the list shows installed apps that accept a PDF, with icons. Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
+2. Print from Chrome. The print dialog's printer list now has **Claude** as well as **Share…**. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
+3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. Check the file name (`ls` above): `...-print-to-share-claude.pdf`.
+4. Print to **Share…** again: the share sheet still appears, and the name has no app suffix.
+5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
+6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
+7. Android print settings → Print to Share → **Add printers** (the three-dot menu in some versions) opens the same picker.
+8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Share…** still works. Reinstall it: the printer works again.
+9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
+10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
 
 **Release build**
 
