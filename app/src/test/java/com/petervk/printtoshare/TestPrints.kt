@@ -97,6 +97,9 @@ internal object TestPrints {
             packages.addOrUpdateActivity(info)
             packages.addIntentFilterForActivity(component, filter)
             component
+        }.also {
+            // Queries return the package's own ApplicationInfo, so the app label goes there.
+            packages.getInternalMutablePackageInfo(packageName).applicationInfo!!.nonLocalizedLabel = appLabel
         }
     }
 
@@ -105,4 +108,10 @@ internal object TestPrints {
 
     /** The first target [Targets.query] finds in [packageName]. */
     fun target(packageName: String): Target = Targets.query(context).first { it.component.packageName == packageName }
+
+    /** Clicks a dialog button and lets the main looper deliver the click (dialogs post it as a message). */
+    fun clickDialogButton(dialog: android.app.AlertDialog, which: Int) {
+        dialog.getButton(which).performClick()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+    }
 }

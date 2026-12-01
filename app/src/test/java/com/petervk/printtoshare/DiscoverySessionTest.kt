@@ -34,7 +34,7 @@ class DiscoverySessionTest {
     @After
     fun restoreLocale() = Locale.setDefault(defaultLocale)
 
-    private fun shareId(): PrinterId = service.printers().single().id
+    private fun shareId(): PrinterId = service.printers().first().id
 
     @Test
     fun discoveryPublishesShareOnly() {

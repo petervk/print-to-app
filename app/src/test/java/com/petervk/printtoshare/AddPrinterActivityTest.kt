@@ -64,7 +64,7 @@ class AddPrinterActivityTest {
 
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         dialog.window!!.decorView.editText()!!.setText("Work Claude")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        TestPrints.clickDialogButton(dialog, AlertDialog.BUTTON_POSITIVE)
 
         val printer = PrinterStore.all(context).single()
         assertEquals("Work Claude", printer.name)
@@ -78,7 +78,7 @@ class AddPrinterActivityTest {
         val activity = open()
         activity.list().performItemClick(null, 0, 0)
 
-        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        TestPrints.clickDialogButton(ShadowAlertDialog.getLatestAlertDialog(), AlertDialog.BUTTON_NEGATIVE)
 
         assertTrue(PrinterStore.all(context).isEmpty())
     }

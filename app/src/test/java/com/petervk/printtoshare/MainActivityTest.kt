@@ -164,7 +164,7 @@ class MainActivityTest {
         // The EditText is the dialog's custom view; find it without relying on its container ID.
         val field = dialog.window!!.decorView.findEditText()
         field.setText("Work Claude")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        TestPrints.clickDialogButton(dialog, AlertDialog.BUTTON_POSITIVE)
 
         assertEquals("Work Claude", PrinterStore.get(context, printer.id)!!.name)
         assertEquals("Work Claude", activity.rowText(0, R.id.text_pinned_name))
@@ -178,7 +178,7 @@ class MainActivityTest {
         activity.pinnedRows().getChildAt(0).findViewById<Button>(R.id.button_pinned_delete).performClick()
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue("nothing is deleted until confirmed", PrinterStore.get(context, printer.id) != null)
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        TestPrints.clickDialogButton(dialog, AlertDialog.BUTTON_POSITIVE)
 
         assertNull(PrinterStore.get(context, printer.id))
         assertEquals(context.getString(R.string.pinned_none), (activity.pinnedRows().getChildAt(0) as TextView).text.toString())
