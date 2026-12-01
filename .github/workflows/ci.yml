@@ -34,16 +34,20 @@ jobs:
       # Debug and release (R8) APKs. The release APK is debug-signed so the uploaded copy can be
       # installed for testing; it is never published.
       - name: Build debug and release APKs
+        id: build
         run: ./gradlew --stacktrace :app:assembleDebug :app:assembleRelease -PdebugSignRelease
 
       # Lint errors fail the build (abortOnError); warnings are reported only.
       - name: Lint
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./gradlew --stacktrace :app:lintDebug
 
       - name: Release APK has no permission except POST_NOTIFICATIONS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
 
       - name: Release runtime classpath is inside the allowlist
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./gradlew --stacktrace :app:checkReleaseClasspath
 
       - name: Upload reports
@@ -56,6 +60,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload APKs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: apks

@@ -122,6 +122,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 - Service with `android.permission.BIND_PRINT_SERVICE`, intent filter `android.printservice.PrintService`, and `android.printservice` meta-data XML (settings activity; M3: add-printers activity).
 - `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`.
 - Permissions: `POST_NOTIFICATIONS` only. No `INTERNET`.
+- `androidx.core` adds a signature permission, `${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, used only by `ContextCompat.registerReceiver` on Android 12 and older. The app never registers receivers at runtime, so the manifest removes it (`tools:node="remove"`, decided Dec 1, 2026). CI's permission check (Testing, tier 1) fails if it, or any other permission, reappears.
 - `JobService` declared with `android.permission.BIND_JOB_SERVICE` (M2).
 - **No `RECEIVE_BOOT_COMPLETED` (decided Dec 1, 2026).** Keeping the cleanup job scheduled across reboots (`JobInfo.Builder.setPersisted(true)`) would need it, which breaks the "notifications is the only permission" rule. The job is not persisted, so a reboot drops it, and files still in the cache wait for the next print or app open. Accepted because nothing accumulates while the app is unused: the leftover files stay where they are, any new print runs cleanup and reschedules the job, Android can clear app caches when storage runs low, and uninstalling the app deletes its cache.
 - M3: `<queries>` element for `ACTION_SEND` with `application/pdf`, needed to list targets on Android 11+.
