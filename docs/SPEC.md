@@ -8,7 +8,7 @@ Nov 30, 2026 · Peter Vander Klippe
 
 Print to Share is an Android print service that turns any app's Print button into a Share button. It registers virtual printers; each print job arrives as a PDF and is handed to another app instead of paper.
 
-**Problem.** Many apps have Print but no useful Share: banking apps, portals, some PDF viewers. Web pages behind a login share only a link, which the receiver can't open. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
+**Problem.** Many apps and pages have Print but no useful Share: web pages and portals behind a sign-in share only a link, which the receiver can't open, and many apps (email, recipe and other WebView-based apps) can print what they show but can't export it. Content that is already a PDF is out of scope: the app holding it can share the file directly. Today the workaround is Print → Save as PDF → save dialog → Files → find file → Share → target app, about 7 steps.
 
 **Goal.** Cut that to Print → pick printer → Print → tap notification, with the PDF landing in the chosen app.
 
@@ -184,7 +184,7 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 
 ## Milestones
 
-1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, Google Docs and a banking app.
+1. **M1 — Share… printer:** PrintService, capabilities, job to cache, notification, chooser. Test with Chrome, Gmail, Google Docs, a WebView-based app, and a signed-in banking website in Chrome (most banking apps block printing and already offer statements as PDFs).
 2. **M2 — Pinned printers:** target picker, `PrinterStore`, explicit intents, uninstall handling.
 3. **M3 — Polish:** retention settings, cleanup worker, first-run screen, icons.
 4. **M4 — Open source:** public GitHub repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy, signed APKs on GitHub Releases.
