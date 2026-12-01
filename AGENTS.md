@@ -8,6 +8,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable (currently 37). Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device, since it changes runtime behaviour; compileSdk can follow the newest stable SDK freely.
 - **Dependencies:** `androidx.core` only, for `FileProvider`. Prefer platform APIs (minSdk 26 covers notification channels, `JobScheduler`, `SharedPreferences`). Ask before adding any library, AndroidX included.
 - **Files:** print output lives only in `cacheDir/prints/`, is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry.
+- **No boot permission.** Don't add `RECEIVE_BOOT_COMPLETED` or `setPersisted(true)` on the cleanup job. A reboot drops the job by design; files wait for the next print or app open (see the spec's Manifest section).
 - **Licence:** GPL-3.0. Don't add code under an incompatible licence.
 - **Play build:** no donation links or prompts (Play policy). Donation links belong only in GitHub/F-Droid builds.
 

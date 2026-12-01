@@ -22,6 +22,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 - No internet permission. The only permission is notifications.
 - PDFs are kept in the app's private cache and deleted when you swipe the notification away, or after 24 hours.
+- The app doesn't ask to start when the phone boots. If you restart your phone, any PDFs still in the cache are deleted the next time you print or open the app, rather than on schedule. Uninstalling the app deletes them too.
 - No analytics, ads or tracking.
 
 ## Status

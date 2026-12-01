@@ -123,7 +123,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 - `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`.
 - Permissions: `POST_NOTIFICATIONS` only. No `INTERNET`.
 - `JobService` declared with `android.permission.BIND_JOB_SERVICE` (M2).
-- **M2 decision:** keeping the cleanup job scheduled across reboots (`JobInfo.Builder.setPersisted(true)`) needs `RECEIVE_BOOT_COMPLETED`, a normal install-time permission with no user prompt and no network access, but it breaks the "notifications is the only permission" rule. Without it, a reboot drops the job, and files wait for the next print or app open. Options: add the permission and update the privacy wording, or accept the reboot gap and document it.
+- **No `RECEIVE_BOOT_COMPLETED` (decided Dec 1, 2026).** Keeping the cleanup job scheduled across reboots (`JobInfo.Builder.setPersisted(true)`) would need it, which breaks the "notifications is the only permission" rule. The job is not persisted, so a reboot drops it, and files still in the cache wait for the next print or app open. Accepted because nothing accumulates while the app is unused: the leftover files stay where they are, any new print runs cleanup and reschedules the job, Android can clear app caches when storage runs low, and uninstalling the app deletes its cache.
 - M3: `<queries>` element for `ACTION_SEND` with `application/pdf`, needed to list targets on Android 11+.
 
 **Printer IDs.** Share… = `generatePrinterId("share")`; pinned = `generatePrinterId("pin:<uuid>")`. Stable UUIDs keep Android's "last used printer" working after renames.
@@ -144,11 +144,11 @@ PrinterCapabilitiesInfo.Builder(id)
 
 **Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M3) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
 
-**Cleanup.** M1: files older than 24 h are deleted when the next job arrives or the app opens; dismiss deletes immediately. Gap: with no further print or app open, files outlive the 24 h promise. M2: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. Android's minimum periodic interval is 15 minutes, so the 1 h option deletes within roughly 15–30 minutes of expiry; the job should cancel itself when the cache is empty.
+**Cleanup.** M1: files older than 24 h are deleted when the next job arrives or the app opens; dismiss deletes immediately. Gap: with no further print or app open, files outlive the 24 h promise. M2: a platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Clear all** deletes immediately. Android's minimum periodic interval is 15 minutes, so the 1 h option deletes within roughly 15–30 minutes of expiry; the job should cancel itself when the cache is empty. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
 
 ## Privacy and constraints
 
-**Privacy.** Users will print bank statements and medical portals through this, so the app requests no network permission (the public source lets anyone verify this), keeps files only in its private cache, and deletes them on dismiss or expiry. No analytics, no crash reporting SDKs. State this on the store listing.
+**Privacy.** Users will print bank statements and medical portals through this, so the app requests no network permission (the public source lets anyone verify this), keeps files only in its private cache, and deletes them on dismiss or expiry. No analytics, no crash reporting SDKs. State this on the store listing. One documented exception to on-time expiry: the app does not ask for the boot permission, so if the phone restarts, files still in the cache are deleted at the next print or app open rather than on schedule.
 
 **Constraints**
 
