@@ -4,11 +4,16 @@
     <string name="printer_share">Share…</string>
     <string name="printer_share_description">Send the printed PDF to any app</string>
 
+    <string name="printer_pinned_description">Send straight to %1$s</string>
+    <string name="printer_unavailable_description">%1$s is not installed</string>
+
     <string name="channel_prints">Printed documents</string>
     <string name="channel_prints_description">Shown when a print job is ready to share</string>
     <string name="notification_ready">%1$s ready</string>
     <string name="notification_tap_to_share">Tap to share the PDF</string>
+    <string name="notification_tap_to_send">Tap to send the PDF to %1$s</string>
     <string name="action_share">Share</string>
+    <string name="action_send_to">Send to %1$s</string>
     <string name="action_open">Open</string>
     <string name="share_chooser_title">Share %1$s</string>
 
@@ -24,6 +29,22 @@
     <string name="button_notifications">Allow notifications</string>
     <string name="notifications_on">Notifications are on.</string>
     <string name="step_try">3. Try it: print a web page from Chrome and choose “Share…” as the printer.</string>
+
+    <string name="section_pinned">Pinned printers</string>
+    <string name="pinned_body">A pinned printer sends the PDF straight to one app, so you skip the share sheet. You still tap the notification after printing.</string>
+    <string name="pinned_none">No pinned printers yet.</string>
+    <string name="pinned_app_missing">%1$s is not installed. Install it again or delete this printer.</string>
+    <string name="pinned_sends_to">Sends to %1$s</string>
+    <string name="button_add_printer">Add printer</string>
+    <string name="button_rename">Rename</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_save">Save</string>
+    <string name="title_add_printer">Add a printer</string>
+    <string name="title_name_printer">Printer name</string>
+    <string name="title_rename_printer">Rename printer</string>
+    <string name="title_delete_printer">Delete %1$s?</string>
+    <string name="no_targets">No installed app accepts PDFs from Share.</string>
+    <string name="printer_added">Added %1$s</string>
 
     <string name="section_retention">Keep PDFs for</string>
     <string name="retention_1h">1 hour</string>

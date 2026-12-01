@@ -1,6 +1,8 @@
 package com.petervk.printtoshare
 
+import android.app.AlertDialog
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.Button
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -16,6 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlertDialog
 
 /** The setup screen: retention setting (FR-13), cleanup on open (FR-16) and Clear all (FR-15). */
 @RunWith(RobolectricTestRunner::class)
@@ -103,5 +107,88 @@ class MainActivityTest {
         assertNull(cleanupJob())
         assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
         assertEquals(View.GONE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
+    }
+
+    private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)
+
+    private fun MainActivity.rowText(index: Int, id: Int): String =
+        pinnedRows().getChildAt(index).findViewById<TextView>(id).text.toString()
+
+    private fun pin(name: String, pkg: String): PinnedPrinter {
+        TestPrints.installShareTarget(pkg, name)
+        return PrinterStore.add(context, name, TestPrints.target(pkg))
+    }
+
+    @Test
+    fun noPinnedPrintersShowsAMessage() {
+        val activity = open()
+        assertEquals(1, activity.pinnedRows().childCount)
+        assertEquals(context.getString(R.string.pinned_none), (activity.pinnedRows().getChildAt(0) as TextView).text.toString())
+    }
+
+    @Test
+    fun pinnedPrintersAreListedWithTheirApp() {
+        pin("Claude", "com.example.claude")
+        pin("Drive", "com.example.drive")
+        val activity = open()
+
+        assertEquals(2, activity.pinnedRows().childCount)
+        assertEquals("Claude", activity.rowText(0, R.id.text_pinned_name))
+        assertEquals("Sends to Claude", activity.rowText(0, R.id.text_pinned_status))
+        assertEquals("Drive", activity.rowText(1, R.id.text_pinned_name))
+    }
+
+    @Test
+    fun printerWithUninstalledAppIsFlagged() {
+        pin("Claude", "com.example.claude")
+        TestPrints.uninstall("com.example.claude")
+        val activity = open()
+
+        assertEquals("Claude is not installed. Install it again or delete this printer.", activity.rowText(0, R.id.text_pinned_status))
+    }
+
+    @Test
+    fun addPrinterButtonOpensThePicker() {
+        val activity = open()
+        activity.findViewById<Button>(R.id.button_add_printer).performClick()
+        assertEquals(AddPrinterActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    @Test
+    fun renameSavesTheNewName() {
+        val printer = pin("Claude", "com.example.claude")
+        val activity = open()
+
+        activity.pinnedRows().getChildAt(0).findViewById<Button>(R.id.button_pinned_rename).performClick()
+        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        // The EditText is the dialog's custom view; find it without relying on its container ID.
+        val field = dialog.window!!.decorView.findEditText()
+        field.setText("Work Claude")
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+
+        assertEquals("Work Claude", PrinterStore.get(context, printer.id)!!.name)
+        assertEquals("Work Claude", activity.rowText(0, R.id.text_pinned_name))
+    }
+
+    @Test
+    fun deleteAsksThenRemovesThePrinter() {
+        val printer = pin("Claude", "com.example.claude")
+        val activity = open()
+
+        activity.pinnedRows().getChildAt(0).findViewById<Button>(R.id.button_pinned_delete).performClick()
+        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        assertTrue("nothing is deleted until confirmed", PrinterStore.get(context, printer.id) != null)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+
+        assertNull(PrinterStore.get(context, printer.id))
+        assertEquals(context.getString(R.string.pinned_none), (activity.pinnedRows().getChildAt(0) as TextView).text.toString())
+    }
+
+    private fun View.findEditText(): android.widget.EditText {
+        if (this is android.widget.EditText) return this
+        if (this is android.view.ViewGroup) {
+            for (i in 0 until childCount) runCatching { return getChildAt(i).findEditText() }
+        }
+        throw NoSuchElementException("no EditText")
     }
 }

@@ -9,8 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as SystemSettings
 import android.text.format.Formatter
+import android.app.AlertDialog
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 
@@ -24,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var notificationsOn: TextView
     private lateinit var cacheSize: TextView
     private lateinit var clearAllButton: Button
+    private lateinit var pinnedList: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +38,11 @@ class MainActivity : Activity() {
         notificationsButton = findViewById(R.id.button_notifications)
         notificationsOn = findViewById(R.id.text_notifications_on)
         notificationsButton.setOnClickListener { requestNotifications() }
+
+        pinnedList = findViewById(R.id.list_pinned)
+        findViewById<Button>(R.id.button_add_printer).setOnClickListener {
+            startActivity(Intent(this, AddPrinterActivity::class.java))
+        }
 
         setUpRetention()
         cacheSize = findViewById(R.id.text_cache_size)
@@ -48,6 +57,50 @@ class MainActivity : Activity() {
         CleanupJobService.sync(this)
         updateNotificationState()
         updateCacheState()
+        updatePinned()
+    }
+
+    /** Rebuilds the pinned printer rows; a printer whose app is uninstalled is flagged (FR-3). */
+    private fun updatePinned() {
+        pinnedList.removeAllViews()
+        val printers = PrinterStore.all(this)
+        if (printers.isEmpty()) {
+            pinnedList.addView(
+                TextView(this).apply {
+                    text = getString(R.string.pinned_none)
+                    setTextColor(getColor(R.color.text_secondary))
+                    textSize = 16f
+                    setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
+                },
+            )
+            return
+        }
+        val inflater = LayoutInflater.from(this)
+        printers.forEach { printer ->
+            val row = inflater.inflate(R.layout.item_pinned, pinnedList, false)
+            row.findViewById<TextView>(R.id.text_pinned_name).text = printer.name
+            row.findViewById<TextView>(R.id.text_pinned_status).text = getString(
+                if (PrinterStore.isAvailable(this, printer)) R.string.pinned_sends_to else R.string.pinned_app_missing,
+                printer.app,
+            )
+            row.findViewById<Button>(R.id.button_pinned_rename).setOnClickListener {
+                NameDialog.show(this, R.string.title_rename_printer, printer.name) { name ->
+                    PrinterStore.rename(this, printer.id, name)
+                    updatePinned()
+                }
+            }
+            row.findViewById<Button>(R.id.button_pinned_delete).setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.title_delete_printer, printer.name))
+                    .setPositiveButton(R.string.button_delete) { _, _ ->
+                        PrinterStore.delete(this, printer.id)
+                        updatePinned()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            pinnedList.addView(row)
+        }
     }
 
     private fun setUpRetention() {

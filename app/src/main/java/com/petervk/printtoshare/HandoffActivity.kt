@@ -47,8 +47,24 @@ class HandoffActivity : Activity() {
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 send.clipData = ClipData.newRawUri(file.name, uri)
+                val pinned = intent.getStringExtra(EXTRA_PRINTER)?.let { PrinterStore.get(this, it) }
+                if (pinned != null && sendDirect(send, pinned)) return
+                // Share…, or a pinned printer whose target is gone: the chooser still works (FR-11).
                 startActivity(Intent.createChooser(send, getString(R.string.share_chooser_title, file.name)))
             }
+        }
+    }
+
+    /** Sends straight to a pinned printer's app. False if it is no longer installed or won't take the PDF. */
+    private fun sendDirect(send: Intent, pinned: PinnedPrinter): Boolean {
+        if (!PrinterStore.isAvailable(this, pinned)) return false
+        return try {
+            startActivity(Intent(send).setComponent(pinned.component()))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
         }
     }
 
@@ -59,12 +75,15 @@ class HandoffActivity : Activity() {
         const val MODE_OPEN = "open"
         private const val EXTRA_FILE = "file"
         private const val EXTRA_MODE = "mode"
+        private const val EXTRA_PRINTER = "printer"
         private const val MIME_PDF = "application/pdf"
 
-        fun intent(context: Context, fileName: String, mode: String): Intent =
+        /** [printerId] is a pinned printer's ID (not its local ID); null for Share… and Open. */
+        fun intent(context: Context, fileName: String, mode: String, printerId: String? = null): Intent =
             Intent(context, HandoffActivity::class.java)
                 .putExtra(EXTRA_FILE, fileName)
                 .putExtra(EXTRA_MODE, mode)
+                .apply { if (printerId != null) putExtra(EXTRA_PRINTER, printerId) }
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 }

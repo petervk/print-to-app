@@ -3,7 +3,13 @@ package com.petervk.printtoshare
 import android.app.NotificationManager
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import androidx.core.content.FileProvider
 import org.junit.Assume.assumeTrue
 import org.robolectric.RuntimeEnvironment
@@ -54,4 +60,48 @@ internal object TestPrints {
 
     fun notificationCount(): Int =
         shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.size
+
+    /**
+     * Installs a fake app whose activities accept a PDF via `ACTION_SEND`. [activities] maps each
+     * activity class name to its label (null for none, so the app's label shows). Returns the components.
+     */
+    fun installShareTarget(
+        packageName: String,
+        appLabel: String,
+        activities: Map<String, String?> = mapOf("$packageName.ShareActivity" to null),
+    ): List<ComponentName> {
+        val app = ApplicationInfo().apply {
+            this.packageName = packageName
+            nonLocalizedLabel = appLabel
+            flags = ApplicationInfo.FLAG_INSTALLED
+        }
+        val infos = activities.map { (className, label) ->
+            ActivityInfo().apply {
+                name = className
+                this.packageName = packageName
+                applicationInfo = app
+                exported = true
+                enabled = true
+                nonLocalizedLabel = label
+            }
+        }
+        val pkg = PackageInfo().apply {
+            this.packageName = packageName
+            applicationInfo = app
+            this.activities = infos.toTypedArray()
+        }
+        val packages = shadowOf(context.packageManager)
+        packages.installPackage(pkg)
+        val filter = IntentFilter(Intent.ACTION_SEND).apply {
+            addCategory(Intent.CATEGORY_DEFAULT)
+            addDataType("application/pdf")
+        }
+        return infos.map { ComponentName(packageName, it.name).also { component -> packages.addIntentFilterForActivity(component, filter) } }
+    }
+
+    /** Uninstalls a package added by [installShareTarget]. */
+    fun uninstall(packageName: String) = shadowOf(context.packageManager).removePackage(packageName)
+
+    /** The first target [Targets.query] finds in [packageName]. */
+    fun target(packageName: String): Target = Targets.query(context).first { it.component.packageName == packageName }
 }

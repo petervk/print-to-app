@@ -5,6 +5,7 @@ import android.print.PrinterId
 import android.print.PrinterInfo
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -13,19 +14,21 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
 
-/** FR-1, FR-4 to FR-6: the discovery session publishes Share… with the right capabilities. */
+/** FR-1 to FR-6: the discovery session publishes Share… and the pinned printers with the right capabilities. */
 @RunWith(RobolectricTestRunner::class)
 class DiscoverySessionTest {
     private val defaultLocale = Locale.getDefault()
     private lateinit var service: ShareSpoolerService
     private lateinit var session: ShareSpoolerService.SharePrinterSession
     private val published = mutableListOf<List<PrinterInfo>>()
+    private val removed = mutableListOf<List<PrinterId>>()
 
     @Before
     fun setUp() {
         service = Robolectric.buildService(ShareSpoolerService::class.java).create().get()
         session = service.onCreatePrinterDiscoverySession() as ShareSpoolerService.SharePrinterSession
         session.publish = { published += it }
+        session.unpublish = { removed += it }
     }
 
     @After
@@ -84,5 +87,86 @@ class DiscoverySessionTest {
     fun a4IsDefaultElsewhere() {
         Locale.setDefault(Locale.UK)
         assertEquals(PrintAttributes.MediaSize.ISO_A4.id, service.printers().single().capabilities!!.defaults.mediaSize!!.id)
+    }
+
+    private fun pin(name: String = "Claude", pkg: String = "com.example.claude"): PinnedPrinter {
+        TestPrints.installShareTarget(pkg, name)
+        return PrinterStore.add(TestPrints.context, name, TestPrints.target(pkg))
+    }
+
+    @Test
+    fun pinnedPrintersFollowShareWithTheirOwnIds() {
+        val claude = pin("Claude", "com.example.claude")
+        val drive = pin("Drive", "com.example.drive")
+        session.onStartPrinterDiscovery(emptyList())
+
+        val printers = published.single()
+        assertEquals(listOf("Share…", "Claude", "Drive"), printers.map { it.name })
+        assertEquals(listOf(PrinterConfig.SHARE_ID, claude.localId, drive.localId), printers.map { it.id.localId })
+        assertTrue(printers.all { it.status == PrinterInfo.STATUS_IDLE })
+        assertEquals("Send straight to Claude", printers[1].description)
+    }
+
+    @Test
+    fun pinnedPrintersHaveTheSameCapabilitiesAsShare() {
+        Locale.setDefault(Locale.US)
+        pin()
+        val (share, pinned) = service.printers()
+
+        assertEquals(share.capabilities!!.mediaSizes.map { it.id }, pinned.capabilities!!.mediaSizes.map { it.id })
+        assertEquals(share.capabilities!!.defaults.mediaSize!!.id, pinned.capabilities!!.defaults.mediaSize!!.id)
+        assertEquals(PrintAttributes.Margins.NO_MARGINS, pinned.capabilities!!.minMargins)
+    }
+
+    @Test
+    fun renamedPrinterKeepsItsId() {
+        val claude = pin()
+        PrinterStore.rename(TestPrints.context, claude.id, "Work Claude")
+
+        val pinned = service.printers()[1]
+        assertEquals("Work Claude", pinned.name)
+        assertEquals(claude.localId, pinned.id.localId)
+    }
+
+    @Test
+    fun uninstalledTargetIsPublishedAsUnavailable() {
+        pin(pkg = "com.example.claude")
+        TestPrints.uninstall("com.example.claude")
+
+        val pinned = service.printers()[1]
+        assertEquals(PrinterInfo.STATUS_UNAVAILABLE, pinned.status)
+        assertEquals("Claude is not installed", pinned.description)
+        assertEquals("Share… stays available", PrinterInfo.STATUS_IDLE, service.printers()[0].status)
+    }
+
+    @Test
+    fun validatingADeletedPrinterRemovesItFromTheDialog() {
+        val claude = pin()
+        val staleId = service.generatePrinterId(claude.localId)
+        PrinterStore.delete(TestPrints.context, claude.id)
+
+        session.onValidatePrinters(listOf(shareId(), staleId))
+
+        assertEquals(listOf(staleId), removed.single())
+        assertEquals(listOf(PrinterConfig.SHARE_ID), published.single().map { it.id.localId })
+    }
+
+    @Test
+    fun validatingExistingPrintersRemovesNothing() {
+        val claude = pin()
+        session.onValidatePrinters(listOf(shareId(), service.generatePrinterId(claude.localId)))
+        assertTrue(removed.isEmpty())
+    }
+
+    @Test
+    fun pinnedForFindsThePrinterAJobWasSentTo() {
+        val claude = pin()
+
+        assertEquals(claude, service.pinnedFor(service.generatePrinterId(claude.localId)))
+        assertNull("Share… has no pinned printer", service.pinnedFor(shareId()))
+        assertNull(service.pinnedFor(null))
+
+        PrinterStore.delete(TestPrints.context, claude.id)
+        assertNull("deleted while the job was queued: treated like Share…", service.pinnedFor(service.generatePrinterId(claude.localId)))
     }
 }
