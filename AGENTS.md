@@ -13,7 +13,8 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Build
 
-- Gradle wrapper 8.14.8, AGP 8.13.2, Kotlin 2.0.21, Java 17 target, Gradle JVM 21 (Gradle 8.14 cannot run on Java 25, which Android Studio bundles; set JAVA_HOME to a JDK 21 for command-line builds).
+- Gradle wrapper 9.9.2, AGP 9.5.3 with built-in Kotlin (no `org.jetbrains.kotlin.android` plugin; set Kotlin options in the top-level `kotlin { compilerOptions { } }` block), Java 17 target. The Gradle daemon runs on JDK 21, set in `gradle/gradle-daemon-jvm.properties` and downloaded automatically by the foojay toolchain resolver.
+- Don't add AGP opt-out flags (`android.builtInKotlin=false`, `android.newDsl=false` and similar) to `gradle.properties`; AGP 10 removes them. Migrate instead.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - PrintService behaviour must be tested on a real device: enable the service under Settings → Connected devices → Printing, then print from Chrome.
 

@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
@@ -28,13 +27,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
 
-    kotlinOptions {
-        jvmTarget = "17"
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
 dependencies {
     // AndroidX only: FileProvider and NotificationCompat live in core.
-    implementation("androidx.core:core-ktx:1.15.0")
+    // 1.17.0 is the newest that builds against compileSdk 36; 1.18+ needs compileSdk 36.1.
+    implementation("androidx.core:core-ktx:1.17.0")
 }

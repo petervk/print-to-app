@@ -167,7 +167,7 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 
 **Development setup (Windows)**
 
-- **Android Studio** (free): bundles the Android SDK, Gradle, emulator and device tools. Allow 10–15 GB of disk; 16 GB RAM is comfortable. Use Gradle JVM 21.
+- **Android Studio** (free): bundles the Android SDK, Gradle, emulator and device tools. Allow 10–15 GB of disk; 16 GB RAM is comfortable. The build pins its Gradle JVM to JDK 21 and downloads it automatically.
 - **Git** plus the **GitHub repo** (`petervk/print-to-share`), private while the code is rough, switched to public under GPL-3.0 at M4. Free either way. Keep the clone outside OneDrive.
 - **A real phone for testing:** enable Developer options, then USB or Wireless debugging, and install builds straight from Android Studio. Print services behave best on real hardware with real source apps.
 

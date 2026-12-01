@@ -28,9 +28,10 @@ object Notifications {
     /**
      * Android blocks a background service from opening an activity, so the hand-off waits
      * for a tap on this notification.
+     *
+     * [jobTitle] is shown in the notification only, so the user can tell prints apart; it never goes into the file name.
      */
     @SuppressLint("MissingPermission")
-    /** [jobTitle] is shown in the notification only, so the user can tell prints apart; it never goes into the file name. */
     fun showReady(context: Context, file: File, jobTitle: String?) {
         ensureChannel(context)
         val id = idFor(file.name)
