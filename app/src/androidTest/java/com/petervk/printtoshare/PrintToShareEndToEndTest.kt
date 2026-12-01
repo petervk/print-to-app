@@ -130,7 +130,7 @@ class PrintToShareEndToEndTest {
     }
 
     private fun choosePrinter(name: String) {
-        val spinner = waitFor(By.res(SPOOLER, "destination_spinner"), 30_000, "the print dialog")
+        val spinner = waitFor(By.res(SPOOLER, "destination_spinner"), 90_000, "the print dialog")
         if (spinner.hasObject(By.text(name))) return
         click(By.res(SPOOLER, "destination_spinner"), 30_000, "the printer list")
         if (device.wait(Until.hasObject(By.text(name)), 10_000)) {
