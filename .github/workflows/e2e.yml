@@ -1,15 +1,13 @@
 # Tier 4 of the spec's Testing section: print through the real system print dialog on an
-# emulator. Nightly and on demand only, because emulators on CI runners are slow; it doesn't
-# block pull requests.
+# emulator. Manual only (Actions tab → End-to-end (emulator) → Run workflow) until the test
+# passes on CI emulators; see docs/TESTING.md, "Tier 4 status". Each run uses about
+# 40 runner-minutes. Once it passes reliably, add a nightly schedule:
+#   schedule:
+#     - cron: "23 7 * * *" # 2:23 Toronto time (EST)
 name: End-to-end (emulator)
 
 on:
-  schedule:
-    - cron: "23 7 * * *" # 2:23 Toronto time (EST)
   workflow_dispatch:
-  # TEMPORARY: lets the workflow run from this branch before it exists on main. Remove before merge.
-  push:
-    branches: [m3-tests-ci]
 
 # One emulator run at a time; a newer request waits instead of cancelling the running one.
 concurrency:

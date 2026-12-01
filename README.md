@@ -48,7 +48,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2 is complete too: scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all. Next: pinned direct-send printers in M3. See the specification for the full plan.
+Milestone M1 is complete: the Share… printer, PDF to cache, notification, and share sheet, tested on Android 17. M2 is complete too: scheduled cleanup so files don't outlive the retention period, a retention setting, and Clear all. M3 has started: GitHub Actions now builds the app, runs lint and unit tests, and checks that the release APK asks for no permission other than notifications and ships no library outside an allowlist. Next: pinned direct-send printers. See the specification for the full plan, and `docs/TESTING.md` for running the tests.
 
 ## Build and run (Windows)
 

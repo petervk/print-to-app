@@ -120,23 +120,6 @@ class PrintToShareEndToEndTest {
         assertTrue("the file stays until the notification is dismissed or it expires", pdf.exists())
     }
 
-    /**
-     * TEMPORARY control experiment: the same flow through Android's own Save as PDF printer, which
-     * after Print opens the system file picker. Tells apart a stall caused by our printer from one
-     * caused by the emulator or test setup. Remove once tier 4 passes.
-     */
-    @Test
-    fun controlSaveAsPdfReachesFilePicker() {
-        startPrint()
-        choosePrinter("Save as PDF")
-        Log.i(TAG, "control: Save as PDF selected")
-        tapPrint()
-        val picker = device.wait(Until.hasObject(By.pkg(Pattern.compile(".*documentsui"))), 60_000)
-        Log.i(TAG, "control: file picker shown = $picker")
-        if (!picker) captureDiagnostics("control")
-        assertTrue("Save as PDF should open the file picker after Print", picker)
-    }
-
     private fun startPrint() {
         val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val started = instrumentation.startActivitySync(intent)
