@@ -32,7 +32,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Status
 
-M1 (the Share… printer) and M2 (scheduled cleanup, retention setting, Clear all) are done and tested on Android 17. M3 (automated tests and CI) is in review: GitHub Actions builds the app, runs lint and the unit tests, and checks that the release APK asks for no permission other than notifications and ships no library outside an allowlist. Next: pinned printers that send straight to one app (M4). See the [milestones](https://github.com/petervk/print-to-share/milestones), the [spec](docs/SPEC.md), and `docs/TESTING.md` for running the tests.
+Progress is tracked in the [milestones](https://github.com/petervk/print-to-share/milestones). Design and decisions are in the [spec](docs/SPEC.md).
 
 ## Build it
 
