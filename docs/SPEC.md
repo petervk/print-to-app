@@ -93,7 +93,7 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 
 ## Technical design
 
-Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release). No third-party dependencies beyond AndroidX.
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release). No third-party dependencies beyond AndroidX. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
 
 | Component | Responsibility |
 | --- | --- |
@@ -189,4 +189,4 @@ The MVP is milestone M1 alone: the Share… printer, job to cache, notification 
 3. **M3 — Polish:** retention settings, cleanup worker, first-run screen, icons.
 4. **M4 — Open source:** public GitHub repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy, signed APKs on GitHub Releases.
 5. **M5 — Google Play:** Play Console account and verification, 14-day closed test with at least 12 testers, store listing, Data safety form, production review.
-6. **M6 — F-Droid:** submit metadata for a reproducible build from the public source; add donation links there.
+6. **M6 — F-Droid:** submit metadata for a reproducible build from the public source (check that the pinned JDK 21 daemon toolchain works on F-Droid's offline build server, or provide JDK 21 there); add donation links there.
