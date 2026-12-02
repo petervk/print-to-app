@@ -45,7 +45,7 @@ class AboutActivity : Activity() {
     }
 
     private companion object {
-        const val REPO_URL = "https://github.com/petervk/print-to-share"
+        const val REPO_URL = "https://github.com/petervk/print-to-app"
         const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
         const val APACHE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
     }

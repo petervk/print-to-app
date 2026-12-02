@@ -1,4 +1,4 @@
-# Print to Share — Android App Specification
+# Print to App — Android App Specification
 
 Dec 1, 2026 · Peter Vander Klippe
 
@@ -6,7 +6,7 @@ Dec 1, 2026 · Peter Vander Klippe
 
 ## Overview
 
-Print to Share is an Android print service that turns any app's Print button into a Share button. It registers virtual printers; each print job arrives as a PDF and is handed to another app instead of paper.
+Print to App is an Android print service that turns any app's Print button into a Share button. It registers virtual printers; each print job arrives as a PDF and is handed to another app instead of paper.
 
 **Problem.** On Android, a lot of content can be printed but not shared as a file:
 
@@ -33,7 +33,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 
 1. Install the app from Google Play or F-Droid (free).
 2. App opens a one-screen intro with a button to Android's Print services settings.
-3. User enables **Print to Share**. The **Share…** printer is available immediately.
+3. User enables **Print to App**. The **Share…** printer is available immediately.
 4. Optional: add pinned printers (below).
 
 **Default: Share… printer**
@@ -71,7 +71,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 **Job handling**
 
 - FR-7: On job queued, copy the PDF to app cache, mark the job complete, and post a notification. Never hold the job open waiting on the user.
-- FR-8: File name = local timestamp + `-print-to-share`, e.g. `2026-11-30-161814-print-to-share.pdf`; pinned printers add the target app, e.g. `2026-11-30-161814-print-to-share-claude.pdf`. De-duplicate with `-2`, `-3`. The print job title is never used in the file name, because it often contains account names or email addresses; it appears only in the local notification.
+- FR-8: File name = local timestamp + `-print-to-app`, e.g. `2026-11-30-161814-print-to-app.pdf`; pinned printers add the target app, e.g. `2026-11-30-161814-print-to-app-claude.pdf`. De-duplicate with `-2`, `-3`. The print job title is never used in the file name, because it often contains account names or email addresses; it appears only in the local notification.
 - FR-9: Multiple jobs in a row each get their own notification.
 
 **Hand-off**
@@ -185,13 +185,16 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 - Per-printer default action (open vs share) and per-printer retention.
 - Pinned-printer reordering (dropped from FR-2: the print dialog sorts printers by recent use).
 
-## Open question
+## Naming (decided Dec 1, 2026)
 
-Final app name and package name. Decide before M5: the package name is permanent from the first signed public APK (GitHub Releases, F-Droid or Play), not just from Play.
+- App name: **Print to App**. It avoids the "shared network printer" reading of "share" and the PrinterShare cluster of Play results.
+- applicationId: `com.spaceklippe.printtoapp` (permanent from the first signed APK). The Kotlin `namespace` and source folders stay `com.petervk.printtoshare` to keep the change small; they are invisible to users and can be migrated later without affecting upgrades.
+- The default virtual printer is still called **Share…**. PDF file names end in `-print-to-app`.
+- Planned repo name: `print-to-app` (Peter renames it in GitHub settings; then update the repo URLs in README, AGENTS.md, SPEC and `AboutActivity.REPO_URL`). Website: `printtoapp.spaceklippe.com`.
 
 ## Milestones
 
-The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-share/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
+The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-app/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
 
 Plan (M1 to M4 are done and closed; M5 onward is next):
 

@@ -12,8 +12,8 @@ object PrintFiles {
     fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
 
     /**
-     * A new, unused file named by time, e.g. "2026-11-30-161814-print-to-share.pdf".
-     * Pinned printers (M4) pass the target app's name: "...-print-to-share-claude.pdf".
+     * A new, unused file named by time, e.g. "2026-11-30-161814-print-to-app.pdf".
+     * Pinned printers (M4) pass the target app's name: "...-print-to-app-claude.pdf".
      * Naming rules live in [FileNames].
      * The print job title is not used: it often contains account names or email addresses.
      */

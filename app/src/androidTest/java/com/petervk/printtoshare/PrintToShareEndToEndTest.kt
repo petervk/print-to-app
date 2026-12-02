@@ -116,7 +116,7 @@ class PrintToShareEndToEndTest {
 
         val pdf = waitForPdf()
         assertTrue("${pdf.name} should look like a PDF", pdf.readBytes().copyOfRange(0, 5).decodeToString() == "%PDF-")
-        assertTrue(pdf.name, pdf.name.matches(Regex("""\d{4}-\d{2}-\d{2}-\d{6}-print-to-share\.pdf""")))
+        assertTrue(pdf.name, pdf.name.matches(Regex("""\d{4}-\d{2}-\d{2}-\d{6}-print-to-app\.pdf""")))
         assertEquals(listOf(pdf), PrintFiles.files(context))
 
         device.openNotification()

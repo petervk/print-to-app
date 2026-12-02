@@ -71,19 +71,19 @@ The print flow can only be tested on a real phone: a PrintService needs a real s
 
 ```powershell
 # List the cached PDFs
-adb shell run-as com.petervk.printtoshare ls -l cache/prints
+adb shell run-as com.spaceklippe.printtoapp ls -l cache/prints
 
 # Make every cached PDF look old, so it counts as expired
-adb shell "run-as com.petervk.printtoshare sh -c 'touch -t 202001010000 cache/prints/*'"
+adb shell "run-as com.spaceklippe.printtoapp sh -c 'touch -t 202001010000 cache/prints/*'"
 
 # Is the cleanup job scheduled? "Could not find job 1" means no.
-adb shell cmd jobscheduler get-job-state com.petervk.printtoshare 1
+adb shell cmd jobscheduler get-job-state com.spaceklippe.printtoapp 1
 
 # The job's check interval (only while it is scheduled)
-adb shell "dumpsys jobscheduler | grep -m 1 -A 4 'JOB #.*printtoshare'"
+adb shell "dumpsys jobscheduler | grep -m 1 -A 4 'JOB #.*printtoapp'"
 
 # Run the cleanup job now instead of waiting for its interval
-adb shell cmd jobscheduler run -f com.petervk.printtoshare 1
+adb shell cmd jobscheduler run -f com.spaceklippe.printtoapp 1
 ```
 
 Notes:
@@ -121,11 +121,11 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 1. Open the app. **Pinned printers** says "No pinned printers yet." Tap **Add printer**: the list shows installed apps that accept a PDF, with icons. Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
 2. Print from Chrome. The print dialog's printer list now has **Claude** as well as **Share…**. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
-3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. Check the file name (`ls` above): `...-print-to-share-claude.pdf`.
+3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. Check the file name (`ls` above): `...-print-to-app-claude.pdf`.
 4. Print to **Share…** again: the share sheet still appears, and the name has no app suffix.
 5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
 6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
-7. Android print settings → Print to Share → **Add printers** (the three-dot menu in some versions) opens the same picker.
+7. Android print settings → Print to App → **Add printers** (the three-dot menu in some versions) opens the same picker.
 8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Share…** still works. Reinstall it: the printer works again.
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
@@ -135,8 +135,8 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 1. Open the app and tap **About** at the bottom. The version, version code and build id show; the build id matches `git rev-parse --short=7 HEAD` for a local build.
 2. While the repo is private, there is no **Source code** section. Once `REPO_PUBLIC` is true, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
-4. Back returns to the setup screen. In `adb shell dumpsys package com.petervk.printtoshare | grep -i permission`, only POST_NOTIFICATIONS appears.
+4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
 
 **Release build**
 
-Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.petervk.printtoshare 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
+Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.spaceklippe.printtoapp 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.

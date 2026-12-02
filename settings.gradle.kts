@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PrintToShare"
+rootProject.name = "PrintToApp"
 include(":app")

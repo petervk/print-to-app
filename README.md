@@ -1,4 +1,4 @@
-# Print to Share
+# Print to App
 
 Turn any app's **Print** button into a **Share** button on Android.
 
@@ -12,11 +12,11 @@ That's 4 taps instead of the 8 it takes to print to PDF, save it, find it in Fil
 
 ## When to use it
 
-Print to Share is for content you can see on your phone but can't share as a file. On Android that usually means one of three things.
+Print to App is for content you can see on your phone but can't share as a file. On Android that usually means one of three things.
 
 **Web pages in a mobile browser.** Sharing from Chrome, Firefox or any other browser sends the link, not the page. Whoever opens that link, whether a person or an AI app, loads the page again from scratch. They get nothing if the page is behind a sign-in, a different version if it has changed, and an error if it has been taken down. Printing to **Share…** captures what's on your screen as a PDF, so the content itself is what gets sent.
 
-**Email.** Mail apps such as Gmail let you forward a message or print it, but not share it to another app. Print to Share turns the message into a PDF that you can send to Claude, a notes app or Drive, without forwarding the email to anyone.
+**Email.** Mail apps such as Gmail let you forward a message or print it, but not share it to another app. Print to App turns the message into a PDF that you can send to Claude, a notes app or Drive, without forwarding the email to anyone.
 
 **Web apps behind an account.** Progressive web apps and similar services, such as [Plan to Eat](https://www.plantoeat.com), often have a Print button, but their Share produces a URL that only opens for someone signed in to the same account. Printing gives you the recipe, list or record itself.
 
@@ -26,9 +26,9 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Install
 
-Download the signed APK from [GitHub Releases](https://github.com/petervk/print-to-share/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to Share**.
+Download the signed APK from [GitHub Releases](https://github.com/petervk/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to App**.
 
-**Play Protect note.** Because the APK doesn't come from the Play Store, Google Play Protect may say it doesn't recognise the developer or ask to scan the app. That's the standard prompt for any sideloaded app, not a finding about this one. Choose **More details → Install anyway** (wording varies by Android version), or let Play Protect scan it first. The source is public, so you can read it or build the APK yourself ([docs/BUILDING.md](docs/BUILDING.md)). Check the permissions at any time under **Settings → Apps → Print to Share**; you'll see only notifications.
+**Play Protect note.** Because the APK doesn't come from the Play Store, Google Play Protect may say it doesn't recognise the developer or ask to scan the app. That's the standard prompt for any sideloaded app, not a finding about this one. Choose **More details → Install anyway** (wording varies by Android version), or let Play Protect scan it first. The source is public, so you can read it or build the APK yourself ([docs/BUILDING.md](docs/BUILDING.md)). Check the permissions at any time under **Settings → Apps → Print to App**; you'll see only notifications.
 
 ## Privacy
 
@@ -39,7 +39,7 @@ Download the signed APK from [GitHub Releases](https://github.com/petervk/print-
 
 ## Status
 
-Progress is tracked in the [milestones](https://github.com/petervk/print-to-share/milestones). Design and decisions are in the [spec](docs/SPEC.md).
+Progress is tracked in the [milestones](https://github.com/petervk/print-to-app/milestones). Design and decisions are in the [spec](docs/SPEC.md).
 
 ## Build it
 

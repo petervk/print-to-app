@@ -25,8 +25,8 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Cloud sessions (Claude Code on the web)
 
-- The cloud sandbox can't compile: it has no Google Maven or Android SDK. CI is the only build check. After pushing, poll `gh api repos/petervk/print-to-share/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
-- `gh pr create` fails (GraphQL is blocked). Open PRs with `gh api repos/petervk/print-to-share/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/petervk/print-to-share/pulls/N/merge`.
+- The cloud sandbox can't compile: it has no Google Maven or Android SDK. CI is the only build check. After pushing, poll `gh api repos/petervk/print-to-app/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
+- `gh pr create` fails (GraphQL is blocked). Open PRs with `gh api repos/petervk/print-to-app/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/petervk/print-to-app/pulls/N/merge`.
 - Repository settings can't be read or written (403). Give Peter the click path instead of trying.
 - The repo may need attaching each session (`add_repo` with push access). Don't pre-check with curl or `gh repo view`.
 - Branch from `main`. Fetch and merge `main` before opening or updating a PR. Merged branches delete automatically (`delete_branch_on_merge` is on).
@@ -37,7 +37,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - Run the tier 4 emulator test (`connectedDebugAndroidTest`) on an emulator only, never on a personal phone. It clears the system's disabled print services list, and `testOptions.animationsDisabled` turns the device's animation scales off. The test refuses to run on a non-emulator. Peter has one phone, so test there only by hand.
 - Any new instrumented test must restore every system setting it changes.
-- Peter's shell is PowerShell on Windows: use `.\gradlew.bat`. `adb` is on his PATH. The package is `com.petervk.printtoshare`.
+- Peter's shell is PowerShell on Windows: use `.\gradlew.bat`. `adb` is on his PATH. The applicationId is `com.spaceklippe.printtoapp`; the Kotlin namespace and source folders are still `com.petervk.printtoshare` (see the spec's Naming section).
 
 ## Code map
 

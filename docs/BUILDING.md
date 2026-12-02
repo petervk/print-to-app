@@ -20,7 +20,7 @@ winget install --id Git.Git -e
 
    To test a shrunk release build, run `.\gradlew.bat installRelease -PdebugSignRelease`. That signs it with your local debug key, so use it only for testing.
 
-5. Open the app, tap **Open print settings**, and turn on **Print to Share**. Allow notifications.
+5. Open the app, tap **Open print settings**, and turn on **Print to App**. Allow notifications.
 6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
 
 ## Setting up the emulator (Windows)
@@ -46,7 +46,7 @@ Run the emulator test (`.\gradlew.bat connectedDebugAndroidTest`) on an emulator
 - Android drops plain double quotes from string resources, so use typographic quotes.
 - Keep the clone outside OneDrive: it locks files during builds.
 - Git Credential Manager is enough for GitHub pull and push.
-- Inspect the print cache on a debug build: `adb shell run-as com.petervk.printtoshare ls -l cache/prints`. On a release build `run-as` fails with "package not debuggable", which tells you which build is installed.
+- Inspect the print cache on a debug build: `adb shell run-as com.spaceklippe.printtoapp ls -l cache/prints`. On a release build `run-as` fails with "package not debuggable", which tells you which build is installed.
 - After merging on GitHub: in Studio, check out `origin/main` if there's no local `main`, then delete the old local branch.
 
 See [TESTING.md](TESTING.md) for the device checklist and [SPEC.md](SPEC.md) for what the app does and why.

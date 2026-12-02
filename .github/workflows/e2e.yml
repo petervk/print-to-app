@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   e2e:
-    name: Print to Share… on an API ${{ matrix.api-level }} emulator
+    name: Print to App… on an API ${{ matrix.api-level }} emulator
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
