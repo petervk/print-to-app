@@ -67,7 +67,7 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `about_version` | Version %1$s (%2$d) | (no change) | Already clear. |
 | `about_build` | Build %1$s | (no change) | Already clear. |
 | `section_source` | Source code | (no change) | Already clear. |
-| `about_source_body` | Print to App is open source. Report problems or suggest changes on the issue tracker. | Anyone can read the code for Print to App. Report a problem or share an idea on GitHub. | Says what open source means. (3.9→3.0) |
+| `about_source_body` | Print to App is open source. Report problems or suggest changes on the issue tracker. | Print to App is open source. Anyone can read the code. Report a problem or share an idea on GitHub. | Keeps the term "open source" and explains it in plain words. (3.9→2.4) |
 | `button_repo` | Source repository | See the code | Plain verb. |
 | `button_issues` | Issue tracker | Report a problem | Says what the button is for. |
 | `section_licence` | Licence | (no change) | Already clear. |
