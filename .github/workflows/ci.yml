@@ -1,15 +1,32 @@
-# Tiers 1–3 of the spec's Testing section. Runs on every pull request and every push to main;
-# a PR can't merge unless this passes.
+# Tiers 1–3 of the spec's Testing section. Runs on every pull request and every push to main that
+# touches anything other than documentation (see paths-ignore below); a PR can't merge unless this
+# passes.
 #
 # Three independent jobs run in parallel, so a failure can be fixed and re-run on its own ("Re-run
 # failed jobs"). Lint and the unit tests compile on their own and need nothing from the build job.
 # Checks that do need another step's output stay in the same job as that step.
 name: CI
 
+# A change that only touches the files below can't affect the build, lint or tests, so it skips CI.
+# A PR that touches any other file runs everything. Run it by hand from the Actions tab if needed.
+#
+# If a required status check is ever added to the main ruleset, a docs-only PR would wait forever
+# for a check that never starts; at that point, replace paths-ignore with a path filter inside the
+# workflow (for example dorny/paths-filter) so the jobs still report as skipped.
 on:
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - ".gitignore"
   workflow_dispatch:
 
 concurrency:
