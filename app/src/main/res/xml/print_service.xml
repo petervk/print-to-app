@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <print-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:addPrintersActivity="com.petervk.printtoshare.AddPrinterActivity"
-    android:settingsActivity="com.petervk.printtoshare.MainActivity" />
+    android:addPrintersActivity="com.spaceklippe.printtoapp.AddPrinterActivity"
+    android:settingsActivity="com.spaceklippe.printtoapp.MainActivity" />

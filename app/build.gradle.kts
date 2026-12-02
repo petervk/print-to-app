@@ -16,8 +16,8 @@ val buildId: Provider<String> = providers.environmentVariable("GITHUB_SHA").map 
 )
 
 android {
-    // Package name is permanent once published on Google Play; confirm before the first release.
-    namespace = "com.petervk.printtoshare"
+    // Matches applicationId and the source folders.
+    namespace = "com.spaceklippe.printtoapp"
     // Compile against the newest stable SDK; targetSdk is raised separately, after device testing.
     compileSdk = 37
 

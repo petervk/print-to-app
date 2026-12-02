@@ -37,7 +37,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - Run the tier 4 emulator test (`connectedDebugAndroidTest`) on an emulator only, never on a personal phone. It clears the system's disabled print services list, and `testOptions.animationsDisabled` turns the device's animation scales off. The test refuses to run on a non-emulator. Peter has one phone, so test there only by hand.
 - Any new instrumented test must restore every system setting it changes.
-- Peter's shell is PowerShell on Windows: use `.\gradlew.bat`. `adb` is on his PATH. The applicationId is `com.spaceklippe.printtoapp`; the Kotlin namespace and source folders are still `com.petervk.printtoshare` (see the spec's Naming section).
+- Peter's shell is PowerShell on Windows: use `.\gradlew.bat`. `adb` is on his PATH. The applicationId, Kotlin namespace and source folders are all `com.spaceklippe.printtoapp`.
 
 ## Code map
 
