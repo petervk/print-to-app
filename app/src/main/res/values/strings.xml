@@ -58,4 +58,23 @@
         <item quantity="other">%1$d PDFs, %2$s</item>
     </plurals>
     <string name="button_clear_all">Clear all</string>
+
+    <string name="button_about">About</string>
+    <string name="title_about">About Print to Share</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_build">Build %1$s</string>
+    <string name="section_source">Source code</string>
+    <string name="about_source_body">Print to Share is open source. Report problems or suggest changes on the issue tracker.</string>
+    <string name="button_repo">Source repository</string>
+    <string name="button_issues">Issue tracker</string>
+    <string name="section_licence">Licence</string>
+    <string name="about_copyright">© 2026 Peter Vander Klippe</string>
+    <string name="about_licence_body">Print to Share is free software, released under the GNU General Public License, version 3 only. You may use, study, share and change it under that licence. It comes with no warranty.</string>
+    <string name="button_gpl">Read the GPL-3.0</string>
+    <string name="section_notices">Open-source notices</string>
+    <string name="about_notices_body">This app includes code from the AndroidX Core library and its supporting AndroidX libraries (© The Android Open Source Project), and from the Kotlin standard library and kotlinx.coroutines (© JetBrains s.r.o. and contributors). All are licensed under the Apache License, version 2.0.</string>
+    <string name="button_apache">Read the Apache 2.0 licence</string>
+    <string name="section_privacy">Privacy</string>
+    <string name="about_privacy_body">This app has no internet permission, so it cannot send anything anywhere itself. It has no analytics, ads or crash reporting. Printed PDFs stay in the app’s private storage and are deleted when you dismiss the notification or the retention time passes. Notifications are the only permission it asks for.</string>
+    <string name="error_no_browser">No app installed can open this link.</string>
 </resources>

@@ -44,6 +44,10 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AddPrinterActivity::class.java))
         }
 
+        findViewById<Button>(R.id.button_about).setOnClickListener {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
+
         setUpRetention()
         cacheSize = findViewById(R.id.text_cache_size)
         clearAllButton = findViewById(R.id.button_clear_all)

@@ -6,6 +6,15 @@ plugins {
     id("com.android.application")
 }
 
+// Short git commit id shown on the About screen. CI passes GITHUB_SHA; local builds ask git.
+// Issue #15 replaces this with the tag-derived version plumbing; keep the BUILD_ID field name.
+val buildId: Provider<String> = providers.environmentVariable("GITHUB_SHA").map { it.take(7) }.orElse(
+    providers.exec {
+        commandLine("git", "rev-parse", "--short=7", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.map { it.trim().ifEmpty { "unknown" } },
+)
+
 android {
     // Package name is permanent once published on Google Play; confirm before the first release.
     namespace = "com.petervk.printtoshare"
@@ -18,8 +27,16 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "BUILD_ID", "\"${buildId.get()}\"")
+        // Flip to true when the repository goes public (M6): the About screen then shows the repo and
+        // issue tracker links. While the repo is private they would only lead to a 404.
+        buildConfigField("boolean", "REPO_PUBLIC", "false")
         // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

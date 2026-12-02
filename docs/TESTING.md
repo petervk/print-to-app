@@ -130,6 +130,13 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
 
+**About screen (M5)**
+
+1. Open the app and tap **About** at the bottom. The version, version code and build id show; the build id matches `git rev-parse --short=7 HEAD` for a local build.
+2. While the repo is private, there is no **Source code** section. Once `REPO_PUBLIC` is true, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
+3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
+4. Back returns to the setup screen. In `adb shell dumpsys package com.petervk.printtoshare | grep -i permission`, only POST_NOTIFICATIONS appears.
+
 **Release build**
 
 Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.petervk.printtoshare 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
