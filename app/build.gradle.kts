@@ -28,7 +28,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "BUILD_ID", "\"${buildId.get()}\"")
-        // Flip to true when the repository goes public (M6): the About screen then shows the repo and
+        // Flip to true when the repository goes public (M9): the About screen then shows the repo and
         // issue tracker links. While the repo is private they would only lead to a 404.
         buildConfigField("boolean", "REPO_PUBLIC", "false")
         // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
