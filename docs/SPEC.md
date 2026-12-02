@@ -194,7 +194,7 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 
 ## Milestones
 
-The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-share/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
+The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-app/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
 
 Plan (M1 to M4 are done and closed; M5 onward is next):
 
