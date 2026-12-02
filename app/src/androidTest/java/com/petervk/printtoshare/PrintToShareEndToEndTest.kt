@@ -120,7 +120,7 @@ class PrintToShareEndToEndTest {
         assertEquals(listOf(pdf), PrintFiles.files(context))
 
         device.openNotification()
-        val title = waitFor(By.text("$JOB_NAME ready"), 20_000, "the ready notification")
+        val title = waitFor(By.text("$JOB_NAME is ready"), 20_000, "the ready notification")
         // The notification's Share action and its body both open the chooser; prefer the action.
         val shareAction = By.text(Pattern.compile("Share", Pattern.CASE_INSENSITIVE)).clickable(true)
         if (device.hasObject(shareAction)) click(shareAction, 5_000, "the Share action") else title.click()
