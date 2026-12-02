@@ -55,6 +55,12 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - `DismissReceiver` — deletes the file on notification dismiss.
 - `MainActivity` — setup screen, retention setting, Clear all.
 
+## Working practices
+
+- Every bug fix gets a regression test, or a device checklist step in `docs/TESTING.md` if it can't be automated.
+- One issue per PR, unless issues must change together (for example #44 and #42).
+- At the end of each milestone, review the code with a fresh model that didn't write it, and file the findings as issues.
+
 ## Commits
 
 Plain-English commit messages: a short summary line, then what changed and why.
