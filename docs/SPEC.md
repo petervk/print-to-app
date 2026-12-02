@@ -186,15 +186,16 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 
 ## Open question
 
-Final app name and package name. Decide before M5: the package name is permanent from the first public APK (GitHub Releases, F-Droid or Play), not just from Play.
+Final app name and package name. Decide before M5: the package name is permanent from the first signed public APK (GitHub Releases, F-Droid or Play), not just from Play.
 
 ## Milestones
 
 The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-share/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features.
 
-Plan (M4 onward; M1 to M3 are done and closed):
+Plan (M1 to M4 are done and closed; M5 onward is next):
 
 - **M4 — Pinned printers.** With tests for each piece as it's written: target picker, `PrinterStore`, add/rename/delete, explicit intents with chooser fallback, uninstall handling. Saves the share-sheet step only: the notification tap stays, and a pinned printer can't target a specific conversation (Direct Share shortcuts appear only in the share sheet). **Status (Dec 1, 2026):** implemented in PR #7; phone checks are in `docs/TESTING.md`. Decisions: the printer list is stored as URL-encoded text in `SharedPreferences` (no JSON library needed); a pinned printer's file name uses the target app's label, not the printer's own name; an uninstalled target stays in the list, published as unavailable and flagged in the app, until the user deletes it; and a deleted printer is removed from an open print dialog when the dialog validates it.
-- **M5 — Ready to publish and open source.** See the milestone for the full list; the decisions behind it are the final package name (permanent from the first public APK), the release signing key (backed up outside the repo; losing it blocks updates), and a `main` ruleset (block force push and deletion; require PRs and the CI checks; owner may bypass).
-- **M6 — Google Play.** 14-day closed test with at least 12 testers.
-- **M7 — F-Droid.** Reproducible build from public source.
+- **M5 — Signed APK releases.** Pulled forward so installable builds exist before the public launch, Play and F-Droid. Final app and package name (permanent from the first signed APK, because changing the applicationId or signing key later breaks upgrades), release signing key (backed up outside the repo; losing it blocks updates), and a tag-triggered (`v*`) GitHub Actions workflow that builds a signed `assembleRelease` APK and attaches it to a GitHub Release. The keystore is a base64 GitHub secret with its passwords; the Gradle signing config reads environment variables. Releases are downloadable by others only once the repo is public (M6), so M5 either makes the repo public or accepts private-only releases until then.
+- **M6 — Ready to publish and open source.** See the milestone for the full list: adaptive and 512 px icons, a `main` ruleset (block force push and deletion; require PRs and the CI checks; owner may bypass), public repo under GPL-3.0, README with privacy statement, GitHub Pages site and privacy policy.
+- **M7 — Google Play.** 14-day closed test with at least 12 testers.
+- **M8 — F-Droid.** Reproducible build from public source.
