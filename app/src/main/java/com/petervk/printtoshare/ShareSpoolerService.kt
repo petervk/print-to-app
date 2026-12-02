@@ -16,7 +16,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The print service. It publishes the "Share…" printer plus one printer per pinned target.
+ * The print service. It publishes the "Print to App" printer plus one printer per pinned target.
  * Each job arrives as a PDF, which is copied to the app cache, after which a notification
  * offers to share it (or, for a pinned printer, send it straight to its app).
  */
@@ -79,10 +79,10 @@ class ShareSpoolerService : PrintService() {
         super.onDestroy()
     }
 
-    /** The printers the discovery session publishes: Share… first, then the pinned printers. */
+    /** The printers the discovery session publishes: Print to App first, then the pinned printers. */
     internal fun printers(): List<PrinterInfo> = listOf(sharePrinter()) + PrinterStore.all(this).map(::pinnedPrinter)
 
-    /** The pinned printer a job was sent to, or null for Share… (and for a printer deleted since). */
+    /** The pinned printer a job was sent to, or null for Print to App (and for a printer deleted since). */
     internal fun pinnedFor(printerId: PrinterId?): PinnedPrinter? =
         PinnedPrinter.idFromLocal(printerId?.localId)?.let { PrinterStore.get(this, it) }
 

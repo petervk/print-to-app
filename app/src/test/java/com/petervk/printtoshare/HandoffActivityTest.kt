@@ -54,7 +54,7 @@ class HandoffActivityTest {
         assertEquals(expectedUri(file), send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertEquals(expectedUri(file), send.clipData!!.getItemAt(0).uri)
-        assertNull("Share… uses the chooser, not a fixed target", send.component)
+        assertNull("Print to App uses the chooser, not a fixed target", send.component)
     }
 
     @Test

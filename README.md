@@ -6,7 +6,7 @@ Turn any app's **Print** button into a **Share** button on Android.
 
 ## How it works
 
-Print from any app, pick the **Share…** printer, tap the notification, and the PDF opens in the Android share sheet. Send it to Claude, email, Drive, or any app that accepts PDFs.
+Print from any app, pick the **Print to App** printer, tap the notification, and the PDF opens in the Android share sheet. Send it to Claude, email, Drive, or any app that accepts PDFs.
 
 That's 4 taps instead of the 8 it takes to print to PDF, save it, find it in Files and share it from there. Nothing is left in your Downloads folder either.
 
@@ -14,7 +14,7 @@ That's 4 taps instead of the 8 it takes to print to PDF, save it, find it in Fil
 
 Print to App is for content you can see on your phone but can't share as a file. On Android that usually means one of three things.
 
-**Web pages in a mobile browser.** Sharing from Chrome, Firefox or any other browser sends the link, not the page. Whoever opens that link, whether a person or an AI app, loads the page again from scratch. They get nothing if the page is behind a sign-in, a different version if it has changed, and an error if it has been taken down. Printing to **Share…** captures what's on your screen as a PDF, so the content itself is what gets sent.
+**Web pages in a mobile browser.** Sharing from Chrome, Firefox or any other browser sends the link, not the page. Whoever opens that link, whether a person or an AI app, loads the page again from scratch. They get nothing if the page is behind a sign-in, a different version if it has changed, and an error if it has been taken down. Printing to **Print to App** captures what's on your screen as a PDF, so the content itself is what gets sent.
 
 **Email.** Mail apps such as Gmail let you forward a message or print it, but not share it to another app. Print to App turns the message into a PDF that you can send to Claude, a notes app or Drive, without forwarding the email to anyone.
 
@@ -33,7 +33,7 @@ Download the signed APK from [GitHub Releases](https://github.com/petervk/print-
 ## Privacy
 
 - No internet permission. The only permission is notifications. No analytics, crash reporting or ads.
-- PDFs live in the app's private cache and are deleted when you swipe the notification away, or after the time you choose: 1 hour, 24 hours (default) or 7 days. **Clear all** in the app deletes them at once.
+- PDFs live in the app's private cache and are deleted when you swipe the notification away, or after the time you choose: 1 hour, 24 hours (default) or 7 days. **Delete all** in the app deletes them at once.
 - The app doesn't ask to start when the phone boots. After a restart, leftover PDFs are deleted the next time you print or open the app. Uninstalling deletes them too.
 - The print job's title (which can include account names or email addresses) is shown only in the local notification and is never used in the file name.
 

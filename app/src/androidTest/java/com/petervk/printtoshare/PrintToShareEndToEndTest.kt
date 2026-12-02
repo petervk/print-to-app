@@ -41,7 +41,7 @@ import java.util.regex.Pattern
 /**
  * Tier 4 (spec, Testing): prints through the real system print dialog on an emulator.
  * The app's own MainActivity calls PrintManager.print() with a one-page document, UI Automator
- * picks the Share… printer and taps print, then the test checks that the PDF reached
+ * picks the Print to App printer and taps print, then the test checks that the PDF reached
  * cache/prints, that the "ready" notification appears, and that tapping Share opens the chooser.
  *
  * Runs from .github/workflows/e2e.yml by hand for now (not on PRs, not scheduled): see docs/TESTING.md, "Tier 4 status".
@@ -120,7 +120,7 @@ class PrintToShareEndToEndTest {
         assertEquals(listOf(pdf), PrintFiles.files(context))
 
         device.openNotification()
-        val title = waitFor(By.text("$JOB_NAME ready"), 20_000, "the ready notification")
+        val title = waitFor(By.text("$JOB_NAME is ready"), 20_000, "the ready notification")
         // The notification's Share action and its body both open the chooser; prefer the action.
         val shareAction = By.text(Pattern.compile("Share", Pattern.CASE_INSENSITIVE)).clickable(true)
         if (device.hasObject(shareAction)) click(shareAction, 5_000, "the Share action") else title.click()
@@ -281,7 +281,7 @@ class PrintToShareEndToEndTest {
     private companion object {
         const val TAG = "PrintToShareE2E"
         const val SPOOLER = "com.android.printspooler"
-        const val SHARE = "Share…"
+        const val SHARE = "Print to App"
         const val JOB_NAME = "e2e-test"
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
         const val PRINT_TAP_ATTEMPTS = 3

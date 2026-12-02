@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import java.util.UUID
 
-/** The pinned printer list, in SharedPreferences (FR-2). Share… is not stored: it always exists (FR-1). */
+/** The pinned printer list, in SharedPreferences (FR-2). Print to App is not stored: it always exists (FR-1). */
 internal object PrinterStore {
     private const val PREFS = "printers"
     private const val KEY_PINNED = "pinned"

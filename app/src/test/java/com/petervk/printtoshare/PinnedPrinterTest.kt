@@ -16,7 +16,7 @@ class PinnedPrinterTest {
     @Test
     fun idFromLocalIdentifiesPinnedPrintersOnly() {
         assertEquals("11111111-aaaa", PinnedPrinter.idFromLocal("pin:11111111-aaaa"))
-        assertNull("Share… is not a pinned printer", PinnedPrinter.idFromLocal(PrinterConfig.SHARE_ID))
+        assertNull("Print to App is not a pinned printer", PinnedPrinter.idFromLocal(PrinterConfig.SHARE_ID))
         assertNull(PinnedPrinter.idFromLocal("pin:"))
         assertNull(PinnedPrinter.idFromLocal(null))
     }

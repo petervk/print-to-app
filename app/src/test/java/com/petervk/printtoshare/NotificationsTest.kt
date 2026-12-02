@@ -27,11 +27,11 @@ class NotificationsTest {
     fun titleIsJobTitleAndFileNameIsOnlyAFallback() {
         val file = TestPrints.add()
         Notifications.showReady(context, file, "  Bank statement  ")
-        assertEquals("Bank statement ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("Bank statement is ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
 
         Notifications.cancelAll(context)
         Notifications.showReady(context, file, " ")
-        assertEquals("${file.name} ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("${file.name} is ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
     }
 
     @Test
@@ -86,7 +86,7 @@ class NotificationsTest {
 
         assertEquals(listOf("Send to Work Claude", "Open"), notification.actions.map { it.title.toString() })
         assertEquals("Tap to send the PDF to Work Claude", notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
-        assertEquals("Page ready", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("Page is ready", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
     }
 
     @Test

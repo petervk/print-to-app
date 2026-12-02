@@ -25,7 +25,7 @@ internal data class PinnedPrinter(
         const val ID_PREFIX = "pin:"
         private const val MAX_NAME = 40
 
-        /** The UUID inside a printer's local ID, or null for Share… and anything else. */
+        /** The UUID inside a printer's local ID, or null for Print to App and anything else. */
         fun idFromLocal(localId: String?): String? =
             localId
                 ?.takeIf { it.startsWith(ID_PREFIX) }

@@ -55,7 +55,7 @@ class AboutActivityTest {
     @Test
     fun aboutNamesTheLicenceAndPrivacyFacts() {
         assertTrue(context.getString(R.string.about_licence_body).contains("GPL") || context.getString(R.string.about_licence_body).contains("General Public License"))
-        assertTrue(context.getString(R.string.about_privacy_body).contains("no internet permission"))
+        assertTrue(context.getString(R.string.about_privacy_body).contains("cannot use the internet"))
         assertTrue(context.getString(R.string.about_notices_body).contains("AndroidX"))
     }
 }

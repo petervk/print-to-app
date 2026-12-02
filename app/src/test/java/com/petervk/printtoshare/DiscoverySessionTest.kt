@@ -14,7 +14,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
 
-/** FR-1 to FR-6: the discovery session publishes Share… and the pinned printers with the right capabilities. */
+/** FR-1 to FR-6: the discovery session publishes Print to App and the pinned printers with the right capabilities. */
 @RunWith(RobolectricTestRunner::class)
 class DiscoverySessionTest {
     private val defaultLocale = Locale.getDefault()
@@ -42,7 +42,7 @@ class DiscoverySessionTest {
 
         val printer = published.single().single()
         assertEquals(PrinterConfig.SHARE_ID, printer.id.localId)
-        assertEquals("Share…", printer.name)
+        assertEquals("Print to App", printer.name)
         assertEquals(PrinterInfo.STATUS_IDLE, printer.status)
     }
 
@@ -101,7 +101,7 @@ class DiscoverySessionTest {
         session.onStartPrinterDiscovery(emptyList())
 
         val printers = published.single()
-        assertEquals(listOf("Share…", "Claude", "Drive"), printers.map { it.name })
+        assertEquals(listOf("Print to App", "Claude", "Drive"), printers.map { it.name })
         assertEquals(listOf(PrinterConfig.SHARE_ID, claude.localId, drive.localId), printers.map { it.id.localId })
         assertTrue(printers.all { it.status == PrinterInfo.STATUS_IDLE })
         assertEquals("Send straight to Claude", printers[1].description)
@@ -135,8 +135,8 @@ class DiscoverySessionTest {
 
         val pinned = service.printers()[1]
         assertEquals(PrinterInfo.STATUS_UNAVAILABLE, pinned.status)
-        assertEquals("Claude is not installed", pinned.description)
-        assertEquals("Share… stays available", PrinterInfo.STATUS_IDLE, service.printers()[0].status)
+        assertEquals("Claude is not on this phone", pinned.description)
+        assertEquals("Print to App stays available", PrinterInfo.STATUS_IDLE, service.printers()[0].status)
     }
 
     @Test
@@ -163,10 +163,10 @@ class DiscoverySessionTest {
         val claude = pin()
 
         assertEquals(claude, service.pinnedFor(service.generatePrinterId(claude.localId)))
-        assertNull("Share… has no pinned printer", service.pinnedFor(shareId()))
+        assertNull("Print to App has no pinned printer", service.pinnedFor(shareId()))
         assertNull(service.pinnedFor(null))
 
         PrinterStore.delete(TestPrints.context, claude.id)
-        assertNull("deleted while the job was queued: treated like Share…", service.pinnedFor(service.generatePrinterId(claude.localId)))
+        assertNull("deleted while the job was queued: treated like Print to App", service.pinnedFor(service.generatePrinterId(claude.localId)))
     }
 }
