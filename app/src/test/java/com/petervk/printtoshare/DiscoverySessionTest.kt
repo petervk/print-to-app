@@ -135,7 +135,7 @@ class DiscoverySessionTest {
 
         val pinned = service.printers()[1]
         assertEquals(PrinterInfo.STATUS_UNAVAILABLE, pinned.status)
-        assertEquals("Claude is not installed", pinned.description)
+        assertEquals("Claude is not on this phone", pinned.description)
         assertEquals("Print to App stays available", PrinterInfo.STATUS_IDLE, service.printers()[0].status)
     }
 

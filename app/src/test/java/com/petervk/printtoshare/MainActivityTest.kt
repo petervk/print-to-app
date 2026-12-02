@@ -144,7 +144,7 @@ class MainActivityTest {
         TestPrints.uninstall("com.example.claude")
         val activity = open()
 
-        assertEquals("Claude is not installed. Install it again or delete this printer.", activity.rowText(0, R.id.text_pinned_status))
+        assertEquals("Claude is not on this phone. Install it again, or delete this printer.", activity.rowText(0, R.id.text_pinned_status))
     }
 
     @Test
