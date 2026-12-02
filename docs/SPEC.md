@@ -188,7 +188,7 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 ## Naming (decided Dec 1, 2026)
 
 - App name: **Print to App**. It avoids the "shared network printer" reading of "share" and the PrinterShare cluster of Play results.
-- applicationId: `com.spaceklippe.printtoapp` (permanent from the first signed APK). The Kotlin `namespace` and source folders stay `com.petervk.printtoshare` to keep the change small; they are invisible to users and can be migrated later without affecting upgrades.
+- applicationId: `com.spaceklippe.printtoapp` (permanent from the first signed APK). The Kotlin `namespace` and source folders use the same name.
 - The default virtual printer is also called **Print to App**, so the name is the same in the app, in Android's print settings and in the print dialog. PDF file names end in `-print-to-app`.
 - Plain-language copy (grade 5 target, decided Dec 1, 2026): see `docs/UI-TEXT.md`. In the app, pinned printers are called **quick printers**; the spec and code keep the term "pinned".
 - Planned repo name: `print-to-app` (Peter renames it in GitHub settings; then update the repo URLs in README, AGENTS.md, SPEC and `AboutActivity.REPO_URL`). Website: `printtoapp.spaceklippe.com`.
