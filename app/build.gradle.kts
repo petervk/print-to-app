@@ -7,13 +7,54 @@ plugins {
 }
 
 // Short git commit id shown on the About screen. CI passes GITHUB_SHA; local builds ask git.
-// Issue #15 replaces this with the tag-derived version plumbing; keep the BUILD_ID field name.
 val buildId: Provider<String> = providers.environmentVariable("GITHUB_SHA").map { it.take(7) }.orElse(
     providers.exec {
         commandLine("git", "rev-parse", "--short=7", "HEAD")
         isIgnoreExitValue = true
     }.standardOutput.asText.map { it.trim().ifEmpty { "unknown" } },
 )
+
+// Release version, from a vMAJOR.MINOR.PATCH tag (spec, Versioning and signing).
+// versionCode = major * 1,000,000 + minor * 1,000 + patch, so it rises with the version and the same
+// tag always gives the same number, which reproducible builds need.
+fun versionCodeFor(tag: String): Int? {
+    val match = Regex("""v(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})""").matchEntire(tag) ?: return null
+    val (major, minor, patch) = match.destructured.toList().map { it.toInt() }
+    // Android and Play cap versionCode at 2,100,000,000.
+    if (major >= 2100) return null
+    return (major * 1_000_000 + minor * 1_000 + patch).takeIf { it > 0 }
+}
+
+// RELEASE_TAG wins; otherwise a version tag on the checked-out commit (how F-Droid builds); otherwise
+// this is a development build.
+val releaseTag: String? =
+    providers.environmentVariable("RELEASE_TAG").orNull?.takeIf { it.isNotBlank() }?.also {
+        if (versionCodeFor(it) == null) throw GradleException("RELEASE_TAG '$it' is not vMAJOR.MINOR.PATCH.")
+    } ?: providers.exec {
+        commandLine("git", "tag", "--points-at", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().lines()
+        .map { it.trim() }
+        .filter { versionCodeFor(it) != null }
+        .maxByOrNull { versionCodeFor(it)!! }
+
+// Release signing comes from the environment, so no key or password is ever in the repo. With none of
+// these set, the release APK is simply unsigned. Setting only some of them is a mistake, so it fails.
+val signingEnv: Map<String, String> = listOf(
+    "RELEASE_KEYSTORE_FILE",
+    "RELEASE_KEYSTORE_PASSWORD",
+    "RELEASE_KEY_ALIAS",
+    "RELEASE_KEY_PASSWORD",
+).associateWith { providers.environmentVariable(it).orNull.orEmpty() }
+val missingSigningEnv = signingEnv.filterValues { it.isEmpty() }.keys
+val hasReleaseKey = missingSigningEnv.isEmpty()
+if (!hasReleaseKey && missingSigningEnv.size < signingEnv.size) {
+    throw GradleException("Release signing is half set up. Missing: ${missingSigningEnv.joinToString()}.")
+}
+val debugSignRelease = providers.gradleProperty("debugSignRelease").isPresent
+if (hasReleaseKey && debugSignRelease) {
+    throw GradleException("-PdebugSignRelease can't be used while the release signing variables are set.")
+}
 
 android {
     // Matches applicationId and the source folders.
@@ -25,8 +66,8 @@ android {
         applicationId = "com.spaceklippe.printtoapp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = releaseTag?.let { versionCodeFor(it) } ?: 1
+        versionName = releaseTag?.removePrefix("v") ?: "dev"
         buildConfigField("String", "BUILD_ID", "\"${buildId.get()}\"")
         // Flip to true when the repository goes public (M9): the About screen then shows the repo and
         // issue tracker links. While the repo is private they would only lead to a 404.
@@ -39,6 +80,17 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(signingEnv.getValue("RELEASE_KEYSTORE_FILE"))
+                storePassword = signingEnv.getValue("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = signingEnv.getValue("RELEASE_KEY_ALIAS")
+                keyPassword = signingEnv.getValue("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -47,8 +99,10 @@ android {
             // Local testing only: `installRelease -PdebugSignRelease` signs the shrunk release build
             // with the debug key so it can be installed on a phone. Off by default; never publish
             // a build made this way.
-            if (providers.gradleProperty("debugSignRelease").isPresent) {
+            if (debugSignRelease) {
                 signingConfig = signingConfigs.getByName("debug")
+            } else if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
