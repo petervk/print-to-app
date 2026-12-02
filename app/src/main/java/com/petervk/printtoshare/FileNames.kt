@@ -10,13 +10,13 @@ import java.util.TimeZone
  * covered by plain JVM tests; [PrintFiles] applies it to the cache folder.
  */
 internal object FileNames {
-    private const val APP_SUFFIX = "print-to-share"
+    private const val APP_SUFFIX = "print-to-app"
     private const val EXTENSION = ".pdf"
     private val NON_SLUG = Regex("[^a-z0-9]+")
 
     /**
-     * Base name without extension or de-duplication, e.g. "2026-11-30-161814-print-to-share",
-     * or "2026-11-30-161814-print-to-share-claude" for a pinned printer whose target is "Claude".
+     * Base name without extension or de-duplication, e.g. "2026-11-30-161814-print-to-app",
+     * or "2026-11-30-161814-print-to-app-claude" for a pinned printer whose target is "Claude".
      * The print job title is never used: it often contains account names or email addresses.
      */
     fun base(timeMillis: Long, target: String? = null, timeZone: TimeZone = TimeZone.getDefault()): String {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Print to Share</string>
+    <string name="app_name">Print to App</string>
     <string name="printer_share">Share…</string>
     <string name="printer_share_description">Send the printed PDF to any app</string>
 
@@ -22,7 +22,7 @@
     <string name="error_print_failed">Could not save the print job</string>
 
     <string name="intro_title">Turn Print into Share</string>
-    <string name="intro_body">Print to Share adds a virtual printer called “Share…”. Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted automatically after the time you choose below.</string>
+    <string name="intro_body">Print to App adds a virtual printer called “Share…”. Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted automatically after the time you choose below.</string>
     <string name="step_enable">1. Turn on the print service</string>
     <string name="button_print_settings">Open print settings</string>
     <string name="step_notifications">2. Allow notifications</string>
@@ -60,16 +60,16 @@
     <string name="button_clear_all">Clear all</string>
 
     <string name="button_about">About</string>
-    <string name="title_about">About Print to Share</string>
+    <string name="title_about">About Print to App</string>
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_build">Build %1$s</string>
     <string name="section_source">Source code</string>
-    <string name="about_source_body">Print to Share is open source. Report problems or suggest changes on the issue tracker.</string>
+    <string name="about_source_body">Print to App is open source. Report problems or suggest changes on the issue tracker.</string>
     <string name="button_repo">Source repository</string>
     <string name="button_issues">Issue tracker</string>
     <string name="section_licence">Licence</string>
     <string name="about_copyright">© 2026 Peter Vander Klippe</string>
-    <string name="about_licence_body">Print to Share is free software, released under the GNU General Public License, version 3 only. You may use, study, share and change it under that licence. It comes with no warranty.</string>
+    <string name="about_licence_body">Print to App is free software, released under the GNU General Public License, version 3 only. You may use, study, share and change it under that licence. It comes with no warranty.</string>
     <string name="button_gpl">Read the GPL-3.0</string>
     <string name="section_notices">Open-source notices</string>
     <string name="about_notices_body">This app includes code from the AndroidX Core library and its supporting AndroidX libraries (© The Android Open Source Project), and from the Kotlin standard library and kotlinx.coroutines (© JetBrains s.r.o. and contributors). All are licensed under the Apache License, version 2.0.</string>

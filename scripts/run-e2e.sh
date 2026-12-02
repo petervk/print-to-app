@@ -17,7 +17,7 @@ adb shell rm -f "$flag" || true
   while true; do
     if adb shell "[ -e $flag ]" 2>/dev/null; then
       # Every print spooler process (dialog, renderer, PDF tools) plus the app.
-      adb shell ps -A -o PID,NAME | grep -E "printspooler|printtoshare" > "$out/processes.txt"
+      adb shell ps -A -o PID,NAME | grep -E "printspooler|printtoapp" > "$out/processes.txt"
       while read -r pid name; do
         adb shell debuggerd -j "$pid" < /dev/null > "$out/threads-$name.txt" 2>&1
       done < <(tr -d '\r' < "$out/processes.txt")
@@ -43,7 +43,7 @@ if [[ $status -ne 0 ]]; then
   cat app/build/outputs/androidTest-results/connected/debug/*.xml 2>/dev/null || true
   echo "::endgroup::"
   echo "::group::Failure: test log and UI tree (logcat)"
-  grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoshare|[Pp]rint[Ss]pooler|PrintActivity|PrintManager" "$out/logcat.txt" | cut -c1-4000 || true
+  grep -E "PrintToShareE2E|TestRunner|AndroidRuntime|printtoapp|[Pp]rint[Ss]pooler|PrintActivity|PrintManager" "$out/logcat.txt" | cut -c1-4000 || true
   echo "::endgroup::"
   echo "::group::Failure: print processes"
   cat "$out/processes.txt" 2>/dev/null || true

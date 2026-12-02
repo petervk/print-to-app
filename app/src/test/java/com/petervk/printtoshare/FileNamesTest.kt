@@ -16,25 +16,25 @@ class FileNamesTest {
 
     @Test
     fun baseIsLocalTimestampPlusAppName() {
-        assertEquals("2026-11-30-161814-print-to-share", FileNames.base(time, timeZone = utc))
+        assertEquals("2026-11-30-161814-print-to-app", FileNames.base(time, timeZone = utc))
     }
 
     @Test
     fun baseUsesTheGivenTimeZone() {
         val toronto = TimeZone.getTimeZone("America/Toronto")
-        assertEquals("2026-11-30-111814-print-to-share", FileNames.base(time, timeZone = toronto))
+        assertEquals("2026-11-30-111814-print-to-app", FileNames.base(time, timeZone = toronto))
     }
 
     @Test
     fun pinnedTargetIsSlugged() {
-        assertEquals("2026-11-30-161814-print-to-share-claude", FileNames.base(time, "Claude", utc))
-        assertEquals("2026-11-30-161814-print-to-share-google-drive", FileNames.base(time, "Google Drive", utc))
+        assertEquals("2026-11-30-161814-print-to-app-claude", FileNames.base(time, "Claude", utc))
+        assertEquals("2026-11-30-161814-print-to-app-google-drive", FileNames.base(time, "Google Drive", utc))
     }
 
     @Test
     fun unusableTargetIsLeftOut() {
-        assertEquals("2026-11-30-161814-print-to-share", FileNames.base(time, "", utc))
-        assertEquals("2026-11-30-161814-print-to-share", FileNames.base(time, "???", utc))
+        assertEquals("2026-11-30-161814-print-to-app", FileNames.base(time, "", utc))
+        assertEquals("2026-11-30-161814-print-to-app", FileNames.base(time, "???", utc))
     }
 
     @Test
@@ -68,7 +68,7 @@ class FileNamesTest {
 
     @Test
     fun onlyBareNamesAreSafe() {
-        assertTrue(FileNames.isSafe("2026-11-30-161814-print-to-share.pdf"))
+        assertTrue(FileNames.isSafe("2026-11-30-161814-print-to-app.pdf"))
         assertFalse(FileNames.isSafe(""))
         assertFalse(FileNames.isSafe("../secret"))
         assertFalse(FileNames.isSafe("a/b.pdf"))

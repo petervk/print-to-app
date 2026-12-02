@@ -31,7 +31,7 @@ class PrintFilesTest {
         val second = PrintFiles.newFile(context, now = now).apply { writeText("2") }
         val pinned = PrintFiles.newFile(context, "Claude", now)
 
-        assertTrue(first.name.matches(Regex("""\d{4}-\d{2}-\d{2}-\d{6}-print-to-share\.pdf""")))
+        assertTrue(first.name.matches(Regex("""\d{4}-\d{2}-\d{2}-\d{6}-print-to-app\.pdf""")))
         assertEquals(first.name.removeSuffix(".pdf") + "-2.pdf", second.name)
         assertEquals(first.name.removeSuffix(".pdf") + "-claude.pdf", pinned.name)
     }
