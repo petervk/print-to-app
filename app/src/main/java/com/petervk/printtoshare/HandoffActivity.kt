@@ -49,7 +49,7 @@ class HandoffActivity : Activity() {
                 send.clipData = ClipData.newRawUri(file.name, uri)
                 val pinned = intent.getStringExtra(EXTRA_PRINTER)?.let { PrinterStore.get(this, it) }
                 if (pinned != null && sendDirect(send, pinned)) return
-                // Share…, or a pinned printer whose target is gone: the chooser still works (FR-11).
+                // Print to App, or a pinned printer whose target is gone: the chooser still works (FR-11).
                 startActivity(Intent.createChooser(send, getString(R.string.share_chooser_title, file.name)))
             }
         }
@@ -78,7 +78,7 @@ class HandoffActivity : Activity() {
         private const val EXTRA_PRINTER = "printer"
         private const val MIME_PDF = "application/pdf"
 
-        /** [printerId] is a pinned printer's ID (not its local ID); null for Share… and Open. */
+        /** [printerId] is a pinned printer's ID (not its local ID); null for Print to App and Open. */
         fun intent(context: Context, fileName: String, mode: String, printerId: String? = null): Intent =
             Intent(context, HandoffActivity::class.java)
                 .putExtra(EXTRA_FILE, fileName)

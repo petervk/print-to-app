@@ -21,7 +21,7 @@ winget install --id Git.Git -e
    To test a shrunk release build, run `.\gradlew.bat installRelease -PdebugSignRelease`. That signs it with your local debug key, so use it only for testing.
 
 5. Open the app, tap **Open print settings**, and turn on **Print to App**. Allow notifications.
-6. In Chrome, print a page, choose **Share…** as the printer, tap the download/print button, then tap the notification.
+6. In Chrome, print a page, choose **Print to App** as the printer, tap the download/print button, then tap the notification.
 
 ## Setting up the emulator (Windows)
 

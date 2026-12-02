@@ -1,5 +1,7 @@
 # App text review
 
+Status: applied in `strings.xml` on Dec 1, 2026. The "Now" column shows the old text.
+
 Every piece of text a person sees in the app, from `app/src/main/res/values/strings.xml` (the layouts and code have no text of their own). Target: grade 5 reading level or lower. Grades are rough Flesch-Kincaid estimates for strings of 10 words or more. `%1$s` and `%2$d` are filled in by the app.
 
 ## Decisions needed

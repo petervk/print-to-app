@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Print to App</string>
-    <string name="printer_share">Share…</string>
-    <string name="printer_share_description">Send the printed PDF to any app</string>
+    <string name="printer_share">Print to App</string>
+    <string name="printer_share_description">Send the PDF to any app</string>
 
     <string name="printer_pinned_description">Send straight to %1$s</string>
-    <string name="printer_unavailable_description">%1$s is not installed</string>
+    <string name="printer_unavailable_description">%1$s is not on this phone</string>
 
-    <string name="channel_prints">Printed documents</string>
-    <string name="channel_prints_description">Shown when a print job is ready to share</string>
-    <string name="notification_ready">%1$s ready</string>
+    <string name="channel_prints">Print jobs</string>
+    <string name="channel_prints_description">Tells you when a PDF is ready to share</string>
+    <string name="notification_ready">%1$s is ready</string>
     <string name="notification_tap_to_share">Tap to share the PDF</string>
     <string name="notification_tap_to_send">Tap to send the PDF to %1$s</string>
     <string name="action_share">Share</string>
@@ -17,33 +17,33 @@
     <string name="action_open">Open</string>
     <string name="share_chooser_title">Share %1$s</string>
 
-    <string name="error_file_missing">That PDF has expired. Print it again.</string>
-    <string name="error_no_viewer">No app installed can open PDFs.</string>
-    <string name="error_print_failed">Could not save the print job</string>
+    <string name="error_file_missing">That PDF was deleted. Print it again.</string>
+    <string name="error_no_viewer">You have no app that can open PDFs.</string>
+    <string name="error_print_failed">The PDF could not be saved. Try again.</string>
 
-    <string name="intro_title">Turn Print into Share</string>
-    <string name="intro_body">Print to App adds a virtual printer called “Share…”. Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted automatically after the time you choose below.</string>
-    <string name="step_enable">1. Turn on the print service</string>
+    <string name="intro_title">Print to any app</string>
+    <string name="intro_body">Print to App adds a new printer to your phone. When you print from any app, pick Print to App. Then tap the notification to send the PDF to Claude, email, Drive or another app.\n\nYour PDF goes only where you send it. This app cannot use the internet. It deletes your PDFs after the time you pick below.</string>
+    <string name="step_enable">1. Turn on Print to App in your print settings</string>
     <string name="button_print_settings">Open print settings</string>
     <string name="step_notifications">2. Allow notifications</string>
     <string name="button_notifications">Allow notifications</string>
     <string name="notifications_on">Notifications are on.</string>
-    <string name="step_try">3. Try it: print a web page from Chrome and choose “Share…” as the printer.</string>
+    <string name="step_try">3. Try it. Open a web page in Chrome. Tap the menu (three dots), then Share, then Print. Pick Print to App.</string>
 
-    <string name="section_pinned">Pinned printers</string>
-    <string name="pinned_body">A pinned printer sends the PDF straight to one app, so you skip the share sheet. You still tap the notification after printing.</string>
-    <string name="pinned_none">No pinned printers yet.</string>
-    <string name="pinned_app_missing">%1$s is not installed. Install it again or delete this printer.</string>
+    <string name="section_pinned">Quick printers</string>
+    <string name="pinned_body">A quick printer sends the PDF to one app. You skip the app list. You still tap the notification after you print.</string>
+    <string name="pinned_none">No quick printers yet.</string>
+    <string name="pinned_app_missing">%1$s is not on this phone. Install it again, or delete this printer.</string>
     <string name="pinned_sends_to">Sends to %1$s</string>
-    <string name="button_add_printer">Add printer</string>
+    <string name="button_add_printer">Add quick printer</string>
     <string name="button_rename">Rename</string>
     <string name="button_delete">Delete</string>
     <string name="button_save">Save</string>
-    <string name="title_add_printer">Add a printer</string>
+    <string name="title_add_printer">Add a quick printer</string>
     <string name="title_name_printer">Printer name</string>
-    <string name="title_rename_printer">Rename printer</string>
+    <string name="title_rename_printer">Rename quick printer</string>
     <string name="title_delete_printer">Delete %1$s?</string>
-    <string name="no_targets">No installed app accepts PDFs from Share.</string>
+    <string name="no_targets">No app on this phone can take PDFs.</string>
     <string name="printer_added">Added %1$s</string>
 
     <string name="section_retention">Keep PDFs for</string>
@@ -51,30 +51,30 @@
     <string name="retention_24h">24 hours</string>
     <string name="retention_7d">7 days</string>
 
-    <string name="section_storage">Stored PDFs</string>
-    <string name="cache_empty">No PDFs stored.</string>
+    <string name="section_storage">Saved PDFs</string>
+    <string name="cache_empty">No PDFs saved.</string>
     <plurals name="cache_summary">
         <item quantity="one">%1$d PDF, %2$s</item>
         <item quantity="other">%1$d PDFs, %2$s</item>
     </plurals>
-    <string name="button_clear_all">Clear all</string>
+    <string name="button_clear_all">Delete all</string>
 
     <string name="button_about">About</string>
     <string name="title_about">About Print to App</string>
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_build">Build %1$s</string>
     <string name="section_source">Source code</string>
-    <string name="about_source_body">Print to App is open source. Report problems or suggest changes on the issue tracker.</string>
-    <string name="button_repo">Source repository</string>
-    <string name="button_issues">Issue tracker</string>
+    <string name="about_source_body">Print to App is open source. Anyone can read the code. Report a problem or share an idea on GitHub.</string>
+    <string name="button_repo">See the code</string>
+    <string name="button_issues">Report a problem</string>
     <string name="section_licence">Licence</string>
     <string name="about_copyright">© 2026 Peter Vander Klippe</string>
-    <string name="about_licence_body">Print to App is free software, released under the GNU General Public License, version 3 only. You may use, study, share and change it under that licence. It comes with no warranty.</string>
-    <string name="button_gpl">Read the GPL-3.0</string>
+    <string name="about_licence_body">Print to App is free software. It uses the GNU General Public License, version 3 only. You can use it, study it, share it and change it. It comes with no warranty.</string>
+    <string name="button_gpl">Read the GPL-3.0 licence</string>
     <string name="section_notices">Open-source notices</string>
-    <string name="about_notices_body">This app includes code from the AndroidX Core library and its supporting AndroidX libraries (© The Android Open Source Project), and from the Kotlin standard library and kotlinx.coroutines (© JetBrains s.r.o. and contributors). All are licensed under the Apache License, version 2.0.</string>
+    <string name="about_notices_body">Print to App uses free code from other people: the AndroidX libraries (© The Android Open Source Project) and the Kotlin libraries (© JetBrains s.r.o. and contributors). They use the Apache License, version 2.0.</string>
     <string name="button_apache">Read the Apache 2.0 licence</string>
     <string name="section_privacy">Privacy</string>
-    <string name="about_privacy_body">This app has no internet permission, so it cannot send anything anywhere itself. It has no analytics, ads or crash reporting. Printed PDFs stay in the app’s private storage and are deleted when you dismiss the notification or the retention time passes. Notifications are the only permission it asks for.</string>
-    <string name="error_no_browser">No app installed can open this link.</string>
+    <string name="about_privacy_body">This app cannot use the internet. It cannot send anything by itself. It has no ads, no tracking and no crash reports. PDFs stay in the app’s private storage. They are deleted when you swipe away the notification, or when the time you chose is up. The only permission it asks for is notifications.</string>
+    <string name="error_no_browser">You have no app that can open this link.</string>
 </resources>
