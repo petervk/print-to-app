@@ -125,5 +125,11 @@
             android:id="@+id/button_clear_all"
             style="@style/ActionButton"
             android:text="@string/button_clear_all" />
+
+        <Button
+            android:id="@+id/button_about"
+            style="@style/ActionButton"
+            android:layout_marginTop="40dp"
+            android:text="@string/button_about" />
     </LinearLayout>
 </ScrollView>

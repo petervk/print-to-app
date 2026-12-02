@@ -39,6 +39,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Version, licences and privacy statement; opened from the setup screen. -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
         <!-- Target picker. Exported because Android's print settings open it as the service's "add printers" screen. -->
         <activity
             android:name=".AddPrinterActivity"

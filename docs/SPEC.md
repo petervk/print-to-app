@@ -114,6 +114,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
 | `MainActivity` | First-run screen: links to Print services settings and notification permission, retention setting and Clear all |
+| `AboutActivity` (M5) | Opened from the setup screen's **About** button. Shows version name and code and the git short SHA build id (`BuildConfig`), copyright, GPL-3.0 notice, Apache-2.0 notices for the bundled AndroidX and Kotlin libraries, and the privacy statement. Links open in the user's browser. The repo and issue-tracker links show only when `BuildConfig.REPO_PUBLIC` is true; flip it in `app/build.gradle.kts` when the repo goes public (M6) |
 | `PrinterStore` (M4) | Pinned printer list and preferences in `SharedPreferences` |
 
 **Manifest**
