@@ -97,6 +97,12 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 - **Donations:** links on the GitHub repo, the website and the F-Droid build only. The Play build contains no donation links or prompts, since Play's payments policy bars them for non-charities.
 - **Website and privacy policy:** GitHub Pages from the public repo; a custom domain is optional.
 
+**Versioning and signing (M5).**
+
+- A release is a `vMAJOR.MINOR.PATCH` tag. `versionName` is the tag without the `v`; `versionCode` is major × 1,000,000 + minor × 1,000 + patch (minor and patch 0–999). Pre-release suffixes such as `-rc1` aren't allowed, since they would share a code with the final release.
+- The build reads the tag from `RELEASE_TAG`, or else from a version tag on the checked-out commit, so a build from a tag gets the same version without CI. Any other build is version `dev`, code 1.
+- The release key comes only from `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. With none set the release APK is unsigned; with only some set the build fails.
+
 ## Technical design
 
 Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable. compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.

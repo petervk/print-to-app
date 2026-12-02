@@ -132,7 +132,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **About screen (M5)**
 
-1. Open the app and tap **About** at the bottom. The version, version code and build id show; the build id matches `git rev-parse --short=7 HEAD` for a local build.
+1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
 2. While the repo is private, there is no **Source code** section. Once `REPO_PUBLIC` is true, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
 4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
