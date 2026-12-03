@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the tier 4 end-to-end test on a booted emulator, then collects diagnostics into build/e2e/.
-# Used by .github/workflows/e2e.yml; also works locally with one emulator or phone attached.
+# Used by .github/workflows/e2e.yml; also works locally with one emulator and no other device attached.
+# Never run it against a phone: it changes system settings.
 set -u
 out=build/e2e
 mkdir -p "$out"
