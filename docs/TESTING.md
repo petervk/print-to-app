@@ -57,9 +57,9 @@ What the CI runs established:
 - Nothing crashes. Thread dumps of the spooler, its PDF renderer (`PdfManipulationService`) and the app show all three idle, waiting.
 - API 34's dialog took more than 90 seconds to open, so the CI matrix is API 35 and 36.
 
-Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. So the app and the test are fine, and the stall is specific to GitHub's CI emulators (API 35 and 36, google_apis x86_64). Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
+Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. That shows the flow works on that one emulator; the stall was seen on GitHub's CI emulators (API 34 to 36, google_apis x86_64), and its cause isn't known. Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
 
-Next options if CI coverage is wanted: try another system image (for example `default` or API 37), or wait until the repo is public, when runner minutes are free. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
+Next options if CI coverage is wanted: try another system image (for example `default` or API 37), which costs no runner minutes now that the repo is public. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
 
 # Device testing
 
@@ -133,7 +133,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 **About screen (M5)**
 
 1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
-2. While the repo is private, there is no **Source code** section. Once `REPO_PUBLIC` is true, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
+2. Under **Source code**, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
 4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
 

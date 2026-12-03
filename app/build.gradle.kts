@@ -69,9 +69,8 @@ android {
         versionCode = releaseTag?.let { versionCodeFor(it) } ?: 1
         versionName = releaseTag?.removePrefix("v") ?: "dev"
         buildConfigField("String", "BUILD_ID", "\"${buildId.get()}\"")
-        // Flip to true when the repository goes public (M9): the About screen then shows the repo and
-        // issue tracker links. While the repo is private they would only lead to a 404.
-        buildConfigField("boolean", "REPO_PUBLIC", "false")
+        // Shows the repo and issue tracker links on the About screen. The repo is public.
+        buildConfigField("boolean", "REPO_PUBLIC", "true")
         // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

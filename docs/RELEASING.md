@@ -32,4 +32,36 @@ For GitHub, the keystore is stored as base64 text. This copies it to the clipboa
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\print-to-app-release.jks")) | Set-Clipboard
 ```
 
-Where the secrets go is decided with the release workflow (#16, #58), which isn't written yet.
+## Restore from backup
+
+Do this once before the first release, to prove the backup works. Copy the `.jks` file from the backup (not the original) to a temporary folder, then run this with the password from the backup:
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore "$env:TEMP\print-to-app-release.jks" -alias printtoapp
+```
+
+The SHA256 fingerprint must match the original's. Delete the temporary copy.
+
+## GitHub setup (once)
+
+1. **Settings → Environments → New environment**, named `release`.
+2. Under **Deployment branches and tags**, choose selected, and add a **tag** rule `v*`.
+3. Add these environment secrets: `RELEASE_KEYSTORE_BASE64` (the base64 text above), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`.
+
+## Make a release
+
+1. Tag a commit on `main` and push the tag:
+
+   ```powershell
+   git switch main
+   git pull
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+2. The **Release** workflow runs the CI checks, builds and signs the APK, and creates a **draft** release.
+3. Download the APK from the draft and install it with `adb install print-to-app-0.1.0.apk`. A debug build on the phone must be uninstalled first (`adb uninstall com.spaceklippe.printtoapp`), which also removes its quick printers.
+4. Run the device checklist in [TESTING.md](TESTING.md) on that APK. `run-as` steps don't work on a release build.
+5. Only if it passes, edit the draft: replace the first line with the date, phone and Android version, then **Publish release**.
+
+If it fails, delete the draft, fix the problem and release the next patch version. Don't move or reuse a tag.
