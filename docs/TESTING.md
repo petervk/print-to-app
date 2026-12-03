@@ -23,7 +23,8 @@ Run them locally from the repo root (PowerShell):
 # Needs Git Bash or WSL for the script; or read the output of: aapt2 dump permissions <apk>
 bash scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
 
-# Tier 4 on a connected emulator or phone (prints a test page through the system dialog)
+# Tier 4: EMULATOR ONLY, never a phone, since it changes system settings.
+# Have no other device connected. Prints a test page through the system dialog.
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
