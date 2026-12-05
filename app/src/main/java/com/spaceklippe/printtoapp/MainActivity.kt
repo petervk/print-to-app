@@ -125,6 +125,13 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun delete(file: File) {
+        file.delete()
+        Notifications.cancel(this, file.name)
+        CleanupJobService.sync(this)
+        updateCacheState()
+    }
+
     private fun clearAll() {
         PrintFiles.clearAll(this)
         CleanupJobService.sync(this)
@@ -138,6 +145,14 @@ class MainActivity : Activity() {
         files.sortedByDescending { it.lastModified() }.forEach { file ->
             val row = inflater.inflate(R.layout.item_saved, savedList, false)
             row.findViewById<TextView>(R.id.text_saved_name).text = file.name
+            // Same hand-off as the notification. No printer is passed, so Share opens the app list.
+            row.findViewById<Button>(R.id.button_saved_share).setOnClickListener {
+                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_SHARE))
+            }
+            row.findViewById<Button>(R.id.button_saved_open).setOnClickListener {
+                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_OPEN))
+            }
+            row.findViewById<Button>(R.id.button_saved_delete).setOnClickListener { delete(file) }
             savedList.addView(row)
         }
     }
