@@ -159,6 +159,13 @@ class PrintFilesTest {
         assertEquals("%PDF-1.4 test", PrintFiles.save(context, input).readText())
     }
 
+    @Test
+    fun anEmptyDocumentIsAFailedSave() {
+        assertThrows(IOException::class.java) { PrintFiles.save(context, "".byteInputStream()) }
+
+        assertEquals(emptyList<String>(), PrintFiles.dir(context).list().orEmpty().toList())
+    }
+
     /** Gives a few bytes, then fails, like a copy that is cut off. */
     private fun failingPartWay(): InputStream = object : InputStream() {
         private var sent = 0
