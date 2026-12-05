@@ -23,8 +23,8 @@ class HandoffActivity : Activity() {
     private fun handOff() {
         val name = intent.getStringExtra(EXTRA_FILE) ?: return
         val file = PrintFiles.resolve(this, name)
-        Notifications.cancel(this, name)
         if (file == null) {
+            Notifications.cancel(this, name)
             toast(R.string.error_file_missing)
             return
         }
@@ -35,11 +35,7 @@ class HandoffActivity : Activity() {
                 val view = Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, MIME_PDF)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                try {
-                    startActivity(view)
-                } catch (e: ActivityNotFoundException) {
-                    toast(R.string.error_no_viewer)
-                }
+                launch(name, view, R.string.error_no_viewer)
             }
             else -> {
                 val send = Intent(Intent.ACTION_SEND)
@@ -48,10 +44,25 @@ class HandoffActivity : Activity() {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 send.clipData = ClipData.newRawUri(file.name, uri)
                 val pinned = intent.getStringExtra(EXTRA_PRINTER)?.let { PrinterStore.get(this, it) }
-                if (pinned != null && sendDirect(send, pinned)) return
+                if (pinned != null && sendDirect(send, pinned)) {
+                    Notifications.cancel(this, name)
+                    return
+                }
                 // Print to App, or a pinned printer whose target is gone: the chooser still works (FR-11).
-                startActivity(Intent.createChooser(send, getString(R.string.share_chooser_title, file.name)))
+                launch(name, Intent.createChooser(send, getString(R.string.share_chooser_title, file.name)), R.string.error_open_failed)
             }
+        }
+    }
+
+    /** The notification goes only once something has started, so a failed launch loses nothing (#44). */
+    private fun launch(name: String, target: Intent, notFound: Int) {
+        try {
+            startActivity(target)
+            Notifications.cancel(this, name)
+        } catch (e: ActivityNotFoundException) {
+            toast(notFound)
+        } catch (e: SecurityException) {
+            toast(R.string.error_open_failed)
         }
     }
 
