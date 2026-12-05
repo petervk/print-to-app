@@ -44,11 +44,9 @@ class ShareSpoolerService : PrintService() {
         io.execute {
             val result: Result<File> = runCatching {
                 PrintFiles.deleteExpired(this)
-                val file = PrintFiles.newFile(this, pinned?.app)
                 ParcelFileDescriptor.AutoCloseInputStream(data).use { input ->
-                    file.outputStream().use { output -> input.copyTo(output) }
+                    PrintFiles.save(this, input, pinned?.app)
                 }
-                file
             }
             // Make sure the cleanup job is running now that the cache has a file (FR-16).
             runCatching { CleanupJobService.sync(this) }

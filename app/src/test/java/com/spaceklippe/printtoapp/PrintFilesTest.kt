@@ -5,12 +5,15 @@ import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 
 /** The cache folder: naming on disk, expiry (FR-16), Clear all (FR-15) and path safety. */
 @RunWith(RobolectricTestRunner::class)
@@ -98,5 +101,26 @@ class PrintFilesTest {
         assertEquals("content", uri.scheme)
         assertEquals("${context.packageName}.files", uri.authority)
         assertEquals("/prints/${file.name}", uri.path)
+    }
+
+    @Test
+    fun saveWritesTheDocumentToANewPdf() {
+        val file = PrintFiles.save(context, "%PDF-1.4 test".byteInputStream())
+
+        assertEquals("%PDF-1.4 test", file.readText())
+        assertEquals(listOf(file), PrintFiles.files(context))
+    }
+
+    @Test
+    fun aFailedSaveLeavesNoFile() {
+        assertThrows(IOException::class.java) { PrintFiles.save(context, failingPartWay()) }
+
+        assertEquals(emptyList<String>(), PrintFiles.dir(context).list().orEmpty().toList())
+    }
+
+    /** Gives a few bytes, then fails, like a copy that is cut off. */
+    private fun failingPartWay(): InputStream = object : InputStream() {
+        private var sent = 0
+        override fun read(): Int = if (sent++ < 4) 'x'.code else throw IOException("cut off")
     }
 }

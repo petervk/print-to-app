@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.InputStream
 
 /** Where printed PDFs live: the app's private cache, under prints/. Nothing is written anywhere else. */
 object PrintFiles {
@@ -20,6 +21,13 @@ object PrintFiles {
     fun newFile(context: Context, target: String? = null, now: Long = System.currentTimeMillis()): File {
         val dir = dir(context)
         return File(dir, FileNames.unique(FileNames.base(now, target)) { File(dir, it).exists() })
+    }
+
+    /** Saves a print job's document as a new PDF in the cache. */
+    fun save(context: Context, input: InputStream, target: String? = null): File {
+        val file = newFile(context, target)
+        file.outputStream().use { output -> input.copyTo(output) }
+        return file
     }
 
     /** Looks up a file by bare name; rejects anything that could escape the prints folder. */
