@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
+import java.io.File
 
 /**
  * One-screen setup: enable the print service and allow notifications, then the retention
@@ -28,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var cacheSize: TextView
     private lateinit var clearAllButton: Button
     private lateinit var pinnedList: LinearLayout
+    private lateinit var savedList: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +52,7 @@ class MainActivity : Activity() {
 
         setUpRetention()
         cacheSize = findViewById(R.id.text_cache_size)
+        savedList = findViewById(R.id.list_saved)
         clearAllButton = findViewById(R.id.button_clear_all)
         clearAllButton.setOnClickListener { clearAll() }
     }
@@ -122,13 +125,40 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun delete(file: File) {
+        file.delete()
+        Notifications.cancel(this, file.name)
+        CleanupJobService.sync(this)
+        updateCacheState()
+    }
+
     private fun clearAll() {
         PrintFiles.clearAll(this)
         CleanupJobService.sync(this)
         updateCacheState()
     }
 
+    /** Rebuilds the saved PDF rows, newest first: the way back to a PDF without its notification (FR-17). */
+    private fun updateSaved(files: List<File>) {
+        savedList.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        files.sortedByDescending { it.lastModified() }.forEach { file ->
+            val row = inflater.inflate(R.layout.item_saved, savedList, false)
+            row.findViewById<TextView>(R.id.text_saved_name).text = file.name
+            // Same hand-off as the notification. No printer is passed, so Share opens the app list.
+            row.findViewById<Button>(R.id.button_saved_share).setOnClickListener {
+                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_SHARE))
+            }
+            row.findViewById<Button>(R.id.button_saved_open).setOnClickListener {
+                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_OPEN))
+            }
+            row.findViewById<Button>(R.id.button_saved_delete).setOnClickListener { delete(file) }
+            savedList.addView(row)
+        }
+    }
+
     private fun updateCacheState() {
+        updateSaved(PrintFiles.files(this))
         val count = PrintFiles.files(this).size
         if (count == 0) {
             cacheSize.text = getString(R.string.cache_empty)
@@ -178,6 +208,7 @@ class MainActivity : Activity() {
         val enabled = notificationsEnabled()
         notificationsButton.visibility = if (enabled) View.GONE else View.VISIBLE
         notificationsOn.visibility = if (enabled) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.text_notifications_off).visibility = if (enabled) View.GONE else View.VISIBLE
     }
 
     private companion object {

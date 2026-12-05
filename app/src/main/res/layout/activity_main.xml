@@ -56,6 +56,16 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/text_notifications_off"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/notifications_off"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <TextView
             style="@style/Step"
             android:text="@string/step_try" />
 
@@ -120,6 +130,12 @@
             android:layout_marginTop="10dp"
             android:textColor="@color/text_secondary"
             android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/list_saved"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/button_clear_all"

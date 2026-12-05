@@ -1,6 +1,9 @@
 package com.spaceklippe.printtoapp
 
+import android.Manifest
 import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.pm.PackageManager
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Button
@@ -107,6 +110,93 @@ class MainActivityTest {
         assertNull(cleanupJob())
         assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
         assertEquals(View.GONE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
+    }
+
+    private fun MainActivity.savedRows(): LinearLayout = findViewById(R.id.list_saved)
+
+    private fun MainActivity.savedNames(): List<String> = (0 until savedRows().childCount).map {
+        savedRows().getChildAt(it).findViewById<TextView>(R.id.text_saved_name).text.toString()
+    }
+
+    @Test
+    fun savedPdfsAreListedNewestFirst() {
+        TestPrints.add(ageMs = 2 * HOUR, name = "older.pdf")
+        TestPrints.add(ageMs = HOUR, name = "newer.pdf")
+
+        assertEquals(listOf("newer.pdf", "older.pdf"), open().savedNames())
+    }
+
+    private fun MainActivity.tapSaved(button: Int) {
+        savedRows().getChildAt(0).findViewById<Button>(button).performClick()
+    }
+
+    @Test
+    fun savedPdfCanBeSharedOrOpenedAgain() {
+        TestPrints.add(name = "kept.pdf")
+        val activity = open()
+
+        listOf(R.id.button_saved_share to "share", R.id.button_saved_open to "open").forEach { (button, mode) ->
+            activity.tapSaved(button)
+
+            val started = shadowOf(activity).nextStartedActivity
+            assertEquals(HandoffActivity::class.java.name, started?.component?.className)
+            assertEquals("kept.pdf", started.getStringExtra("file"))
+            assertEquals(mode, started.getStringExtra("mode"))
+        }
+    }
+
+    @Test
+    fun deletingASavedPdfRemovesItsFileNotificationAndJob() {
+        val file = TestPrints.print()
+        val activity = open()
+
+        activity.tapSaved(R.id.button_saved_delete)
+
+        assertFalse(file.exists())
+        assertEquals(0, TestPrints.notificationCount())
+        assertNull(cleanupJob())
+        assertEquals(emptyList<String>(), activity.savedNames())
+        assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
+    }
+
+    private fun setNotifications(on: Boolean) =
+        shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(on)
+
+    private fun MainActivity.visibility(id: Int): Int = findViewById<View>(id).visibility
+
+    @Test
+    fun notificationsOnShowsNoButtonOrWarning() {
+        setNotifications(true)
+        val activity = open()
+
+        assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_on))
+        assertEquals(View.GONE, activity.visibility(R.id.button_notifications))
+        assertEquals(View.GONE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    @Test
+    fun notificationsOffShowsTheButtonAndSaysPrintingWillFail() {
+        setNotifications(false)
+        val activity = open()
+
+        assertEquals(View.GONE, activity.visibility(R.id.text_notifications_on))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    @Test
+    fun aDeniedRequestOpensTheNotificationSettings() {
+        setNotifications(false)
+        val activity = open()
+
+        activity.onRequestPermissionsResult(
+            1,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            intArrayOf(PackageManager.PERMISSION_DENIED),
+        )
+
+        assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
     }
 
     private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)

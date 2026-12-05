@@ -86,6 +86,11 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 - FR-15: **Delete all** button showing current cache size.
 - FR-16: Files are deleted once they pass the retention period even if no further print arrives and the app is never opened, so the "deleted after 24 hours" privacy promise holds. Cleanup also runs on each new job and when the app opens.
 
+**Recovery and notifications (decided Dec 5, 2026)**
+
+- FR-17: The setup screen lists saved PDFs, newest first, each with **Share**, **Open** and **Delete**. This is the way back after a cancelled share, a missing viewer, a dismissed hand-off or a reboot. Share from the list always uses the app list, even for a pinned printer's file. A notification is removed only once its hand-off has started something; a launch that fails keeps it and shows a message. Reposting notifications was rejected: it doesn't help while notifications are off.
+- FR-18: While notifications are off, a print job fails with a message to turn them on and nothing is saved. The setup screen says so.
+
 ## Distribution and licensing
 
 The app is free, with no paid tier, ads or in-app purchases, and is open source under GPL-3.0. Every feature in this spec is available to everyone.

@@ -1,5 +1,6 @@
 package com.spaceklippe.printtoapp
 
+import android.app.NotificationManager
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -31,6 +32,12 @@ class ShareSpoolerService : PrintService() {
     override fun onPrintJobQueued(job: PrintJob) {
         if (!job.isQueued) return
         job.start()
+
+        // Without a notification the user wouldn't know the PDF was saved, so say so instead (FR-18).
+        if (!getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+            job.fail(getString(R.string.error_notifications_off))
+            return
+        }
 
         val label = job.info.label
         val pinned = pinnedFor(job.info.printerId)

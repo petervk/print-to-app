@@ -151,6 +151,19 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
 
+**Recovery and notifications off (M6)**
+
+1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: the PDF is listed under **Saved PDFs**. **Share** and **Open** work; **Delete** removes the row.
+2. Print, reboot, open the app: the PDF is still listed.
+3. Turn notifications off:
+
+   ```powershell
+   adb shell pm revoke com.spaceklippe.printtoapp android.permission.POST_NOTIFICATIONS
+   ```
+
+   Print from Chrome: the job fails with "Turn on notifications for Print to App, then print again." (check where Android shows it) and no new file is saved.
+4. Open the app: it says notifications are off. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
+
 **About screen (M5)**
 
 1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
