@@ -84,7 +84,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 
 - FR-13: Retention period for cached PDFs (default 24 h; options 1 h, 24 h, 7 days).
 - FR-15: **Delete all** button showing current cache size.
-- FR-16: Files are deleted once they pass the retention period even if no further print arrives and the app is never opened, so the "deleted after 24 hours" privacy promise holds. Cleanup also runs on each new job and when the app opens.
+- FR-16: A scheduled job deletes files that have passed the retention period, even if no further print arrives and the app is never opened. Deletion can be late, and after a reboot it waits for the next print or app open (see Cleanup), so the app never promises deletion at an exact time. Cleanup also runs on each new job and when the app opens. Share and Open treat a file past its time as deleted: they delete it and say so (decided Dec 5, 2026).
 
 **Recovery and notifications (decided Dec 5, 2026)**
 
@@ -154,7 +154,7 @@ PrinterCapabilitiesInfo.Builder(id)
 
 **Job flow.** `job.start()` → on a background thread, stream `job.document.data` to `cache/prints/<name>.pdf.part` and rename it to `<name>.pdf` once complete → `job.complete()` (or `job.fail(reason)` on I/O error or an empty document, leaving no file) → notification with a `PendingIntent` to `HandoffActivity` carrying the file name (M4: and printer ID).
 
-**Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M4) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
+**Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M4) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves. A file past the retention period is deleted instead of handed off, with the same message as a missing file (FR-16).
 
 **Temporary files (decided Dec 5, 2026).** A `.part` file is not a stored PDF: it isn't counted under Saved PDFs, handed off or removed by **Delete all**, so a save in progress finishes and notifies. One left by a process that died is removed at the next cleanup (each print, app open or cleanup job run). An empty (0-byte) document fails the job instead of being reported as ready.
 
@@ -173,7 +173,7 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 
 ## Privacy and constraints
 
-**Privacy.** Users will print bank statements and medical portals through this, so the app requests no network permission (the public source lets anyone verify this), keeps files only in its private cache, and deletes them on dismiss or expiry. No analytics, no crash reporting SDKs. State this on the store listing. One documented exception to on-time expiry: the app does not ask for the boot permission, so if the phone restarts, files still in the cache are deleted at the next print or app open rather than on schedule.
+**Privacy.** Users will print bank statements and medical portals through this, so the app requests no network permission (the public source lets anyone verify this), keeps files only in its private cache, and deletes them on dismiss or expiry. No analytics, no crash reporting SDKs. State this on the store listing. Expiry is not exact, and copy must say so: Doze and app standby can delay the cleanup job, and since the app does not ask for the boot permission, after a restart files still in the cache are deleted at the next print or app open.
 
 **Constraints**
 

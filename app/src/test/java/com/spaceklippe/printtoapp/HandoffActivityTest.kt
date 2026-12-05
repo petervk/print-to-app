@@ -103,6 +103,17 @@ class HandoffActivityTest {
     }
 
     @Test
+    fun openOnAPdfPastItsTimeDeletesItAndStartsNothing() {
+        TestPrints.assumeFileProviderPaths()
+        val file = TestPrints.print(ageMs = 25 * TestPrints.HOUR)
+
+        assertNull(handOff(file.name, HandoffActivity.MODE_OPEN))
+        assertFalse("the expired PDF is deleted", file.exists())
+        assertEquals(context.getString(R.string.error_file_missing), ShadowToast.getTextOfLatestToast())
+        assertEquals(0, TestPrints.notificationCount())
+    }
+
+    @Test
     fun tappingRemovesTheNotificationButKeepsTheFile() {
         TestPrints.assumeFileProviderPaths()
         val file = TestPrints.print()
