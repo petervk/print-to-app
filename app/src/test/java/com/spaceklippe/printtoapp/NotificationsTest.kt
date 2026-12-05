@@ -80,6 +80,31 @@ class NotificationsTest {
         assertEquals(2, TestPrints.notificationCount())
     }
 
+    /** "file mode" for each of Share, Open and dismiss, as the system would deliver them. */
+    private fun targets(notification: Notification): List<String> =
+        listOf(notification.contentIntent, notification.actions[1].actionIntent, notification.deleteIntent)
+            .map { shadowOf(it).savedIntent }
+            .map { "${it.getStringExtra("file")} ${it.getStringExtra("mode") ?: "dismiss"}" }
+
+    private fun assertOwnIntents(first: String, second: String) {
+        listOf(first, second).forEach { Notifications.showReady(context, TestPrints.add(name = it), "Page") }
+        assertEquals(
+            setOf(first, second).map { listOf("$it share", "$it open", "$it dismiss") }.toSet(),
+            shadowOf(manager).allNotifications.map { targets(it) }.toSet(),
+        )
+    }
+
+    @Test
+    fun namesWithTheSameHashKeepTheirOwnIntents() {
+        assertOwnIntents("2026-12-10-182207-print-to-app.pdf", "2026-12-10-182231-print-to-app-claude.pdf")
+    }
+
+    /** Adjacent hashes: with request codes id and id + 1, one file's Open was the other's Share. */
+    @Test
+    fun namesWithAdjacentHashesKeepTheirOwnIntents() {
+        assertOwnIntents("2026-12-12-024636-print-to-app.pdf", "2026-12-12-024511-print-to-app-drive.pdf")
+    }
+
     private fun pinned(): PinnedPrinter {
         TestPrints.installShareTarget("com.example.claude", "Claude")
         return PrinterStore.add(context, "Work Claude", TestPrints.target("com.example.claude"))

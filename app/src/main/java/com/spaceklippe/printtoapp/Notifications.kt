@@ -76,14 +76,14 @@ internal object Notifications {
         val manager = notificationManager(context)
         if (!manager.areNotificationsEnabled()) return
         try {
-            manager.notify(id, notification)
+            manager.notify(file.name, id, notification)
         } catch (e: SecurityException) {
             // Notification permission revoked between the check and the post; nothing to show.
         }
     }
 
     fun cancel(context: Context, fileName: String) {
-        notificationManager(context).cancel(idFor(fileName))
+        notificationManager(context).cancel(fileName, idFor(fileName))
     }
 
     /** Removes every notification this app has posted; all of them are "ready" notifications. */
