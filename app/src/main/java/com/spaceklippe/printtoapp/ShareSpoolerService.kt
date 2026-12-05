@@ -58,7 +58,8 @@ class ShareSpoolerService : PrintService() {
                 result.fold(
                     onSuccess = { file ->
                         job.complete()
-                        Notifications.showReady(this, file, label, pinned)
+                        // Delete all may have removed it since it was saved.
+                        if (file.isFile) Notifications.showReady(this, file, label, pinned)
                     },
                     onFailure = { error ->
                         job.fail(error.message ?: getString(R.string.error_print_failed))

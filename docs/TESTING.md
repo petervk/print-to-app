@@ -127,6 +127,15 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
 
+**Safe saving (M6)**
+
+1. Print a long page from Chrome, then run the `ls` command above: there is one `.pdf` and no `.part` file.
+2. Leave a fake orphan, then open the app: `ls` no longer shows it.
+
+   ```powershell
+   adb shell run-as com.spaceklippe.printtoapp touch cache/prints/orphan.pdf.part
+   ```
+
 **Pinned printers (M4)**
 
 Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).

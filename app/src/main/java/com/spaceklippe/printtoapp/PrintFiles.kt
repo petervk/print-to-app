@@ -40,7 +40,8 @@ object PrintFiles {
         val temp = File(file.path + TEMP_SUFFIX)
         writing.add(temp.name)
         try {
-            temp.outputStream().use { output -> input.copyTo(output) }
+            val bytes = temp.outputStream().use { output -> input.copyTo(output) }
+            if (bytes == 0L) throw IOException(context.getString(R.string.error_print_failed))
             if (!temp.renameTo(file)) throw IOException("Could not rename ${temp.name}")
         } finally {
             // Does nothing after a successful rename.
