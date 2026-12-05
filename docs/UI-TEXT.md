@@ -82,3 +82,6 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `section_privacy` | Privacy | (no change) | Already clear. |
 | `about_privacy_body` | This app has no internet permission, so it cannot send anything anywhere itself. It has no analytics, ads or crash reporting. Printed PDFs stay in the app’s private storage and are deleted when you dismiss the notification or the retention time passes. Notifications are the only permission it asks for. | This app cannot use the internet. It cannot send anything by itself. It has no ads, no tracking and no crash reports. PDFs stay in the app's private storage. They are deleted when you swipe away the notification, or when the time you chose is up. The only permission it asks for is notifications. | Shorter sentences. "Dismiss" became "swipe away". (9.3→5.2) |
 | `error_no_browser` | No app installed can open this link. | You have no app that can open this link. | Matches the PDF message. |
+| `error_open_failed` | (new) | That did not work. The PDF is still saved. | Says nothing was lost. |
+| `error_notifications_off` | (new) | Turn on notifications for Print to App, then print again. | Says what to do. |
+| `notifications_off` | (new) | Notifications are off. You cannot print until you turn them on. | Warns before a print fails. |

@@ -19,6 +19,7 @@
 
     <string name="error_file_missing">That PDF was deleted. Print it again.</string>
     <string name="error_no_viewer">You have no app that can open PDFs.</string>
+    <string name="error_notifications_off">Turn on notifications for Print to App, then print again.</string>
     <string name="error_open_failed">That did not work. The PDF is still saved.</string>
     <string name="error_print_failed">The PDF could not be saved. Try again.</string>
 

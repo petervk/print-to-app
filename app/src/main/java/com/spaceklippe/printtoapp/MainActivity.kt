@@ -208,6 +208,7 @@ class MainActivity : Activity() {
         val enabled = notificationsEnabled()
         notificationsButton.visibility = if (enabled) View.GONE else View.VISIBLE
         notificationsOn.visibility = if (enabled) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.text_notifications_off).visibility = if (enabled) View.GONE else View.VISIBLE
     }
 
     private companion object {
