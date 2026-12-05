@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 
@@ -116,6 +117,25 @@ class PrintFilesTest {
         assertThrows(IOException::class.java) { PrintFiles.save(context, failingPartWay()) }
 
         assertEquals(emptyList<String>(), PrintFiles.dir(context).list().orEmpty().toList())
+    }
+
+    @Test
+    fun deleteAllDuringASaveDoesNotLoseTheNewPdf() {
+        var countedWhileSaving = -1
+        val input = object : FilterInputStream("%PDF-1.4 test".byteInputStream()) {
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (countedWhileSaving < 0) {
+                    countedWhileSaving = PrintFiles.files(context).size
+                    PrintFiles.clearAll(context)
+                }
+                return super.read(b, off, len)
+            }
+        }
+
+        val file = PrintFiles.save(context, input)
+
+        assertEquals(0, countedWhileSaving)
+        assertEquals("%PDF-1.4 test", file.readText())
     }
 
     /** Gives a few bytes, then fails, like a copy that is cut off. */
