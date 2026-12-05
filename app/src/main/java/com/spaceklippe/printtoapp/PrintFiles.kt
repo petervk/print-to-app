@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 
 /** Where printed PDFs live: the app's private cache, under prints/. Nothing is written anywhere else. */
 object PrintFiles {
@@ -13,6 +14,9 @@ object PrintFiles {
 
     /** Marks a file still being written. Such files aren't stored PDFs yet. */
     private const val TEMP_SUFFIX = ".part"
+
+    /** Temporary files of saves running in this process; any other temporary file is an orphan. */
+    private val writing: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
 
@@ -34,12 +38,14 @@ object PrintFiles {
     fun save(context: Context, input: InputStream, target: String? = null): File {
         val file = newFile(context, target)
         val temp = File(file.path + TEMP_SUFFIX)
+        writing.add(temp.name)
         try {
             temp.outputStream().use { output -> input.copyTo(output) }
             if (!temp.renameTo(file)) throw IOException("Could not rename ${temp.name}")
         } finally {
             // Does nothing after a successful rename.
             temp.delete()
+            writing.remove(temp.name)
         }
         return file
     }
@@ -62,8 +68,14 @@ object PrintFiles {
     /** Total size of stored PDFs, in bytes. */
     fun cacheSize(context: Context): Long = files(context).sumOf { it.length() }
 
-    /** Deletes files older than the retention setting, and their notifications if still showing. */
+    /**
+     * Deletes files older than the retention setting, and their notifications if still showing.
+     * Also removes temporary files left behind by a process that died while saving.
+     */
     fun deleteExpired(context: Context) {
+        dir(context).listFiles()
+            ?.filter { it.name.endsWith(TEMP_SUFFIX) && it.name !in writing }
+            ?.forEach { it.delete() }
         val retention = Settings.retention(context)
         val now = System.currentTimeMillis()
         files(context).forEach {
