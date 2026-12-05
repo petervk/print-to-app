@@ -99,6 +99,17 @@ class HandoffActivityTest {
     }
 
     @Test
+    fun aFailedLaunchKeepsTheNotification() {
+        TestPrints.assumeFileProviderPaths()
+        val file = TestPrints.print()
+        shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true)
+
+        handOff(file.name, HandoffActivity.MODE_OPEN)
+
+        assertEquals(1, TestPrints.notificationCount())
+    }
+
+    @Test
     fun unsafeNameStartsNothing() {
         TestPrints.add(name = "real.pdf")
         assertNull(handOff("../prints/real.pdf", HandoffActivity.MODE_SHARE))
