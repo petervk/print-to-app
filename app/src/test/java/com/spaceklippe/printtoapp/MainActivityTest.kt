@@ -123,6 +123,39 @@ class MainActivityTest {
         assertEquals(listOf("newer.pdf", "older.pdf"), open().savedNames())
     }
 
+    private fun MainActivity.tapSaved(button: Int) {
+        savedRows().getChildAt(0).findViewById<Button>(button).performClick()
+    }
+
+    @Test
+    fun savedPdfCanBeSharedOrOpenedAgain() {
+        TestPrints.add(name = "kept.pdf")
+        val activity = open()
+
+        listOf(R.id.button_saved_share to "share", R.id.button_saved_open to "open").forEach { (button, mode) ->
+            activity.tapSaved(button)
+
+            val started = shadowOf(activity).nextStartedActivity
+            assertEquals(HandoffActivity::class.java.name, started?.component?.className)
+            assertEquals("kept.pdf", started.getStringExtra("file"))
+            assertEquals(mode, started.getStringExtra("mode"))
+        }
+    }
+
+    @Test
+    fun deletingASavedPdfRemovesItsFileNotificationAndJob() {
+        val file = TestPrints.print()
+        val activity = open()
+
+        activity.tapSaved(R.id.button_saved_delete)
+
+        assertFalse(file.exists())
+        assertEquals(0, TestPrints.notificationCount())
+        assertNull(cleanupJob())
+        assertEquals(emptyList<String>(), activity.savedNames())
+        assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
+    }
+
     private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)
 
     private fun MainActivity.rowText(index: Int, id: Int): String =
