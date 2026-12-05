@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -87,6 +88,18 @@ class HandoffActivityTest {
         assertNull(handOff(file.name, HandoffActivity.MODE_SHARE))
         assertEquals(context.getString(R.string.error_file_missing), ShadowToast.getTextOfLatestToast())
         assertEquals("the stale notification is removed", 0, TestPrints.notificationCount())
+    }
+
+    /** The cleanup job can run late, so hand-off checks the age itself. The default period is 24 hours. */
+    @Test
+    fun shareOnAPdfPastItsTimeDeletesItAndStartsNothing() {
+        TestPrints.assumeFileProviderPaths()
+        val file = TestPrints.print(ageMs = 25 * TestPrints.HOUR)
+
+        assertNull(handOff(file.name, HandoffActivity.MODE_SHARE))
+        assertFalse("the expired PDF is deleted", file.exists())
+        assertEquals(context.getString(R.string.error_file_missing), ShadowToast.getTextOfLatestToast())
+        assertEquals(0, TestPrints.notificationCount())
     }
 
     @Test
