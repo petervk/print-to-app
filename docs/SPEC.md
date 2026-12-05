@@ -147,9 +147,11 @@ PrinterCapabilitiesInfo.Builder(id)
     .build()
 ```
 
-**Job flow.** `job.start()` → stream `job.document.data` to `cache/prints/<name>.pdf` on a background thread → `job.complete()` (or `job.fail(reason)` on I/O error) → notification with a `PendingIntent` to `HandoffActivity` carrying the file name (M4: and printer ID).
+**Job flow.** `job.start()` → on a background thread, stream `job.document.data` to `cache/prints/<name>.pdf.part` and rename it to `<name>.pdf` once complete → `job.complete()` (or `job.fail(reason)` on I/O error or an empty document, leaving no file) → notification with a `PendingIntent` to `HandoffActivity` carrying the file name (M4: and printer ID).
 
 **Hand-off.** `HandoffActivity` builds a `content://` URI via `FileProvider`, sets `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, then starts either `Intent.createChooser(send, title)` or (M4) `send.setComponent(target)`. Pinned targets fall back to the chooser if the component no longer resolves.
+
+**Temporary files (decided Dec 5, 2026).** A `.part` file is not a stored PDF: it isn't counted under Saved PDFs, handed off or removed by **Delete all**, so a save in progress finishes and notifies. One left by a process that died is removed at the next cleanup (each print, app open or cleanup job run). An empty (0-byte) document fails the job instead of being reported as ready.
 
 **Cleanup.** A platform `JobScheduler` periodic job (no WorkManager) applies the retention setting (FR-16), scheduled whenever a file is written or the app opens, and **Delete all** deletes immediately. The job's check interval follows the retention setting: 15 minutes for 1 h (Android's minimum), 1 hour for 24 h, 6 hours for 7 days. A periodic job can run anywhere within its interval, so a file is deleted within about one to two intervals of expiry (for 1 h, roughly 15–30 minutes late). Rescheduling is skipped when a job with the right interval is already pending, so a run of prints doesn't keep pushing it back. Changing the retention setting deletes newly expired files at once and reschedules the job. The job cancels itself when the cache is empty, as do dismiss and Clear all. Doze and app standby buckets can delay it further on an idle phone or for an app rarely opened; that's accepted. The job is not persisted across reboots (see Manifest): after a restart, files wait for the next print or app open.
 
