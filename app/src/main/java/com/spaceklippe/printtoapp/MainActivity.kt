@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
+import java.io.File
 
 /**
  * One-screen setup: enable the print service and allow notifications, then the retention
@@ -28,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var cacheSize: TextView
     private lateinit var clearAllButton: Button
     private lateinit var pinnedList: LinearLayout
+    private lateinit var savedList: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +52,7 @@ class MainActivity : Activity() {
 
         setUpRetention()
         cacheSize = findViewById(R.id.text_cache_size)
+        savedList = findViewById(R.id.list_saved)
         clearAllButton = findViewById(R.id.button_clear_all)
         clearAllButton.setOnClickListener { clearAll() }
     }
@@ -128,7 +131,19 @@ class MainActivity : Activity() {
         updateCacheState()
     }
 
+    /** Rebuilds the saved PDF rows, newest first: the way back to a PDF without its notification (FR-17). */
+    private fun updateSaved(files: List<File>) {
+        savedList.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        files.sortedByDescending { it.lastModified() }.forEach { file ->
+            val row = inflater.inflate(R.layout.item_saved, savedList, false)
+            row.findViewById<TextView>(R.id.text_saved_name).text = file.name
+            savedList.addView(row)
+        }
+    }
+
     private fun updateCacheState() {
+        updateSaved(PrintFiles.files(this))
         val count = PrintFiles.files(this).size
         if (count == 0) {
             cacheSize.text = getString(R.string.cache_empty)
