@@ -26,7 +26,12 @@ object PrintFiles {
     /** Saves a print job's document as a new PDF in the cache. */
     fun save(context: Context, input: InputStream, target: String? = null): File {
         val file = newFile(context, target)
-        file.outputStream().use { output -> input.copyTo(output) }
+        try {
+            file.outputStream().use { output -> input.copyTo(output) }
+        } catch (e: Throwable) {
+            file.delete()
+            throw e
+        }
         return file
     }
 
