@@ -8,10 +8,13 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.net.Uri
 import java.io.File
 
 internal object Notifications {
     private const val CHANNEL_PRINTS = "prints"
+    /** One ID for every "ready" notification; the file name, used as the tag, tells them apart. */
+    private const val ID_READY = 1
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     fun ensureChannel(context: Context) {
@@ -35,19 +38,20 @@ internal object Notifications {
     @SuppressLint("MissingPermission")
     fun showReady(context: Context, file: File, jobTitle: String?, pinned: PinnedPrinter? = null) {
         ensureChannel(context)
-        val id = idFor(file.name)
-
+        // Request codes can all be 0: each intent's data names its file (see [intentData]).
         val share = PendingIntent.getActivity(
-            context, id,
+            context, 0,
             HandoffActivity.intent(context, file.name, HandoffActivity.MODE_SHARE, pinned?.id), FLAGS,
         )
         val open = PendingIntent.getActivity(
-            context, id + 1,
+            context, 0,
             HandoffActivity.intent(context, file.name, HandoffActivity.MODE_OPEN), FLAGS,
         )
         val dismissed = PendingIntent.getBroadcast(
-            context, id,
-            Intent(context, DismissReceiver::class.java).putExtra(DismissReceiver.EXTRA_FILE, file.name),
+            context, 0,
+            Intent(context, DismissReceiver::class.java)
+                .setData(intentData("dismiss", file.name))
+                .putExtra(DismissReceiver.EXTRA_FILE, file.name),
             FLAGS,
         )
 
@@ -76,14 +80,14 @@ internal object Notifications {
         val manager = notificationManager(context)
         if (!manager.areNotificationsEnabled()) return
         try {
-            manager.notify(file.name, id, notification)
+            manager.notify(file.name, ID_READY, notification)
         } catch (e: SecurityException) {
             // Notification permission revoked between the check and the post; nothing to show.
         }
     }
 
     fun cancel(context: Context, fileName: String) {
-        notificationManager(context).cancel(fileName, idFor(fileName))
+        notificationManager(context).cancel(fileName, ID_READY)
     }
 
     /** Removes every notification this app has posted; all of them are "ready" notifications. */
@@ -98,6 +102,10 @@ internal object Notifications {
     private fun action(title: String, intent: PendingIntent): Notification.Action =
         Notification.Action.Builder(null as Icon?, title, intent).build()
 
-    /** Stable notification ID per file; non-negative, leaving room for the Open action's request code (+1). */
-    internal fun idFor(fileName: String): Int = fileName.hashCode() and 0x3fffffff
+    /**
+     * Makes each file's intents distinct. PendingIntents are matched without their extras, so the file
+     * must be in the data. Never opened as a URI; the receiving component reads the extras.
+     */
+    fun intentData(action: String, fileName: String): Uri =
+        Uri.Builder().scheme("printtoapp").authority(action).appendPath(fileName).build()
 }

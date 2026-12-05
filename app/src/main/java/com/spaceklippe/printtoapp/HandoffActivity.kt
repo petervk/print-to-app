@@ -92,6 +92,7 @@ class HandoffActivity : Activity() {
         /** [printerId] is a pinned printer's ID (not its local ID); null for Print to App and Open. */
         fun intent(context: Context, fileName: String, mode: String, printerId: String? = null): Intent =
             Intent(context, HandoffActivity::class.java)
+                .setData(Notifications.intentData(mode, fileName))
                 .putExtra(EXTRA_FILE, fileName)
                 .putExtra(EXTRA_MODE, mode)
                 .apply { if (printerId != null) putExtra(EXTRA_PRINTER, printerId) }
