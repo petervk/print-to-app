@@ -138,6 +138,27 @@ class PrintFilesTest {
         assertEquals("%PDF-1.4 test", file.readText())
     }
 
+    @Test
+    fun deleteExpiredRemovesATemporaryFileLeftByADeadProcess() {
+        val orphan = TestPrints.add(name = "2026-11-30-161814-print-to-app.pdf.part")
+
+        PrintFiles.deleteExpired(context)
+
+        assertFalse(orphan.exists())
+    }
+
+    @Test
+    fun deleteExpiredKeepsTheTemporaryFileOfASaveInProgress() {
+        val input = object : FilterInputStream("%PDF-1.4 test".byteInputStream()) {
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                PrintFiles.deleteExpired(context)
+                return super.read(b, off, len)
+            }
+        }
+
+        assertEquals("%PDF-1.4 test", PrintFiles.save(context, input).readText())
+    }
+
     /** Gives a few bytes, then fails, like a copy that is cut off. */
     private fun failingPartWay(): InputStream = object : InputStream() {
         private var sent = 0
