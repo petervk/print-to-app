@@ -4,11 +4,15 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 
 /** Where printed PDFs live: the app's private cache, under prints/. Nothing is written anywhere else. */
 object PrintFiles {
     private const val DIR = "prints"
+
+    /** Marks a file still being written. Such files aren't stored PDFs yet. */
+    private const val TEMP_SUFFIX = ".part"
 
     fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
 
@@ -23,21 +27,26 @@ object PrintFiles {
         return File(dir, FileNames.unique(FileNames.base(now, target)) { File(dir, it).exists() })
     }
 
-    /** Saves a print job's document as a new PDF in the cache. */
+    /**
+     * Saves a print job's document as a new PDF in the cache. It is written under a temporary name
+     * and renamed once complete, so a half-written PDF is never counted, shared or deleted.
+     */
     fun save(context: Context, input: InputStream, target: String? = null): File {
         val file = newFile(context, target)
+        val temp = File(file.path + TEMP_SUFFIX)
         try {
-            file.outputStream().use { output -> input.copyTo(output) }
-        } catch (e: Throwable) {
-            file.delete()
-            throw e
+            temp.outputStream().use { output -> input.copyTo(output) }
+            if (!temp.renameTo(file)) throw IOException("Could not rename ${temp.name}")
+        } finally {
+            // Does nothing after a successful rename.
+            temp.delete()
         }
         return file
     }
 
     /** Looks up a file by bare name; rejects anything that could escape the prints folder. */
     fun resolve(context: Context, name: String): File? {
-        if (!FileNames.isSafe(name)) return null
+        if (!FileNames.isSafe(name) || name.endsWith(TEMP_SUFFIX)) return null
         return File(dir(context), name).takeIf { it.isFile }
     }
 
@@ -45,7 +54,8 @@ object PrintFiles {
         FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
     /** All stored PDFs. */
-    fun files(context: Context): List<File> = dir(context).listFiles()?.filter { it.isFile } ?: emptyList()
+    fun files(context: Context): List<File> =
+        dir(context).listFiles()?.filter { it.isFile && !it.name.endsWith(TEMP_SUFFIX) } ?: emptyList()
 
     fun hasFiles(context: Context): Boolean = files(context).isNotEmpty()
 
