@@ -1,6 +1,9 @@
 package com.spaceklippe.printtoapp
 
+import android.Manifest
 import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.pm.PackageManager
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Button
@@ -154,6 +157,46 @@ class MainActivityTest {
         assertNull(cleanupJob())
         assertEquals(emptyList<String>(), activity.savedNames())
         assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
+    }
+
+    private fun setNotifications(on: Boolean) =
+        shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(on)
+
+    private fun MainActivity.visibility(id: Int): Int = findViewById<View>(id).visibility
+
+    @Test
+    fun notificationsOnShowsNoButtonOrWarning() {
+        setNotifications(true)
+        val activity = open()
+
+        assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_on))
+        assertEquals(View.GONE, activity.visibility(R.id.button_notifications))
+        assertEquals(View.GONE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    @Test
+    fun notificationsOffShowsTheButtonAndSaysPrintingWillFail() {
+        setNotifications(false)
+        val activity = open()
+
+        assertEquals(View.GONE, activity.visibility(R.id.text_notifications_on))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    @Test
+    fun aDeniedRequestOpensTheNotificationSettings() {
+        setNotifications(false)
+        val activity = open()
+
+        activity.onRequestPermissionsResult(
+            1,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            intArrayOf(PackageManager.PERMISSION_DENIED),
+        )
+
+        assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(activity).nextStartedActivity.action)
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
     }
 
     private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)
