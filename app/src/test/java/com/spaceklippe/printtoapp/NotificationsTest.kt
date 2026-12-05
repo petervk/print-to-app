@@ -72,6 +72,14 @@ class NotificationsTest {
         assertEquals(1, TestPrints.notificationCount())
     }
 
+    /** These two names have the same String.hashCode() in its low 30 bits (#45). */
+    @Test
+    fun namesWithCollidingHashesGetTwoNotifications() {
+        listOf("2026-12-10-182207-print-to-app.pdf", "2026-12-10-182231-print-to-app-claude.pdf")
+            .forEach { Notifications.showReady(context, TestPrints.add(name = it), "Page") }
+        assertEquals(2, TestPrints.notificationCount())
+    }
+
     private fun pinned(): PinnedPrinter {
         TestPrints.installShareTarget("com.example.claude", "Claude")
         return PrinterStore.add(context, "Work Claude", TestPrints.target("com.example.claude"))
