@@ -126,6 +126,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 5. Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
+8. Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**.
 
 **Safe saving (M6)**
 

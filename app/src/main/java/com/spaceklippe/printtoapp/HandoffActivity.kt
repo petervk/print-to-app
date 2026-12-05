@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import java.io.File
 
 /**
  * Invisible activity started from the notification. It hands the PDF to the share sheet
@@ -22,7 +23,7 @@ class HandoffActivity : Activity() {
 
     private fun handOff() {
         val name = intent.getStringExtra(EXTRA_FILE) ?: return
-        val file = PrintFiles.resolve(this, name)
+        val file = PrintFiles.resolve(this, name)?.let { unlessExpired(it) }
         if (file == null) {
             Notifications.cancel(this, name)
             toast(R.string.error_file_missing)
@@ -52,6 +53,14 @@ class HandoffActivity : Activity() {
                 launch(name, Intent.createChooser(send, getString(R.string.share_chooser_title, file.name)), R.string.error_open_failed)
             }
         }
+    }
+
+    /** The cleanup job can run late (#46): a file past its time is deleted here and reported as gone. */
+    private fun unlessExpired(file: File): File? {
+        if (!Settings.retention(this).isExpired(file.lastModified(), System.currentTimeMillis())) return file
+        file.delete()
+        CleanupJobService.sync(this)
+        return null
     }
 
     /** The notification goes only once something has started, so a failed launch loses nothing (#44). */

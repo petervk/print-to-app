@@ -24,7 +24,7 @@
     <string name="error_print_failed">The PDF could not be saved. Try again.</string>
 
     <string name="intro_title">Print to any app</string>
-    <string name="intro_body">Print to App adds a new printer to your phone. When you print from any app, pick Print to App. Then tap the notification to send the PDF to Claude, email, Drive or another app.\n\nYour PDF goes only where you send it. This app cannot use the internet. It deletes your PDFs after the time you pick below.</string>
+    <string name="intro_body">Print to App adds a new printer to your phone. When you print from any app, pick Print to App. Then tap the notification to send the PDF to Claude, email, Drive or another app.\n\nYour PDF goes only where you send it. This app cannot use the internet. It deletes old PDFs after the time you pick below, but this can be late.</string>
     <string name="step_enable">1. Turn on Print to App in your print settings</string>
     <string name="button_print_settings">Open print settings</string>
     <string name="step_notifications">2. Allow notifications</string>
@@ -78,6 +78,6 @@
     <string name="about_notices_body">Print to App uses free code from other people: the AndroidX libraries (© The Android Open Source Project) and the Kotlin libraries (© JetBrains s.r.o. and contributors). They use the Apache License, version 2.0.</string>
     <string name="button_apache">Read the Apache 2.0 licence</string>
     <string name="section_privacy">Privacy</string>
-    <string name="about_privacy_body">This app cannot use the internet. It cannot send anything by itself. It has no ads, no tracking and no crash reports. PDFs stay in the app’s private storage. They are deleted when you swipe away the notification, or when the time you chose is up. The only permission it asks for is notifications.</string>
+    <string name="about_privacy_body">This app cannot use the internet. It cannot send anything by itself. It has no ads, no tracking and no crash reports. PDFs stay in the app’s private storage. They are deleted when you swipe away the notification. They are also deleted after the time you chose, but this can be late. If your phone restarts, they stay until you print or open this app. The only permission it asks for is notifications.</string>
     <string name="error_no_browser">You have no app that can open this link.</string>
 </resources>

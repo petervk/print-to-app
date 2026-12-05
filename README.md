@@ -2,7 +2,7 @@
 
 Turn any app's **Print** button into a **Share** button on Android.
 
-**Only permission: notifications. No internet access, no analytics, no ads.** Your PDFs never leave your phone unless you share them, and they're deleted automatically.
+**Only permission: notifications. No internet access, no analytics, no ads.** Your PDFs never leave your phone unless you share them, and old ones are deleted automatically.
 
 ## How it works
 
@@ -33,7 +33,7 @@ Download the signed APK from [GitHub Releases](https://github.com/petervk/print-
 ## Privacy
 
 - No internet permission. The only permission is notifications. No analytics, crash reporting or ads.
-- PDFs live in the app's private cache and are deleted when you swipe the notification away, or after the time you choose: 1 hour, 24 hours (default) or 7 days. **Delete all** in the app deletes them at once.
+- PDFs live in the app's private cache and are deleted when you swipe the notification away, or after the time you choose: 1 hour, 24 hours (default) or 7 days. Android can delay that cleanup, especially on an idle phone, but **Share** and **Open** won't hand over a PDF that is past its time. **Delete all** in the app deletes them at once.
 - The app doesn't ask to start when the phone boots. After a restart, leftover PDFs are deleted the next time you print or open the app. Uninstalling deletes them too.
 - The print job's title (which can include account names or email addresses) is shown only in the local notification and is never used in the file name.
 
