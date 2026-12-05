@@ -109,6 +109,20 @@ class MainActivityTest {
         assertEquals(View.GONE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
     }
 
+    private fun MainActivity.savedRows(): LinearLayout = findViewById(R.id.list_saved)
+
+    private fun MainActivity.savedNames(): List<String> = (0 until savedRows().childCount).map {
+        savedRows().getChildAt(it).findViewById<TextView>(R.id.text_saved_name).text.toString()
+    }
+
+    @Test
+    fun savedPdfsAreListedNewestFirst() {
+        TestPrints.add(ageMs = 2 * HOUR, name = "older.pdf")
+        TestPrints.add(ageMs = HOUR, name = "newer.pdf")
+
+        assertEquals(listOf("newer.pdf", "older.pdf"), open().savedNames())
+    }
+
     private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)
 
     private fun MainActivity.rowText(index: Int, id: Int): String =
