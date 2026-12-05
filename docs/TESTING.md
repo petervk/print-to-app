@@ -47,6 +47,17 @@ Notes:
 - On Windows, 5 tests that build `content://` URIs are reported as skipped. `FileProvider` only understands `/` in file paths, so it can't build URIs from Windows paths under Robolectric. Phones are unaffected, and CI runs those tests on Linux.
 - `mergeDebugUnitTestManifest` warns that the `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` removal has "no other declaration present". That's expected: the unit-test manifest merge doesn't include androidx.core's manifest. The app and release merges do, and the CI permission check confirms the release APK.
 
+### Test seams
+
+Where tests attach (see `AGENTS.md`, "Test-driven development").
+
+| Seam | Catches | Misses |
+| --- | --- | --- |
+| Pure objects (`FileNames`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
+| `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
+| Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
+| `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
+
 ### Tier 4 status (Dec 1, 2026): not passing on CI emulators
 
 `PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. The emulator workflow is therefore manual-only (Actions tab → **End-to-end (emulator)** → **Run workflow**), and it is not scheduled, so it doesn't use Actions minutes unattended. Each run uses about 40 runner-minutes.

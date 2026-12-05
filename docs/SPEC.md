@@ -155,7 +155,7 @@ PrinterCapabilitiesInfo.Builder(id)
 
 ## Testing
 
-Automate everything that can be automated; keep the manual device checklist (`docs/TESTING.md`) for what can't, mainly printing from a real source app. GitHub Actions runs tiers 1–3 on every pull request and again on a tagged commit before a release is built. Nothing blocks a merge on them until the `main` ruleset exists (M9).
+Automate everything that can be automated; keep the manual device checklist (`docs/TESTING.md`) for what can't, mainly printing from a real source app. GitHub Actions runs tiers 1–3 on every pull request and again on a tagged commit before a release is built. Nothing blocks a merge on them until the `main` ruleset exists (M9). Features and fixes are written test-first where they can be automated (see `AGENTS.md`).
 
 1. **Build and policy checks (no new libraries).** Build debug and release (R8) APKs. Run Android lint with errors failing the build. Fail if the release APK's permissions (`aapt2 dump permissions`) are anything other than `POST_NOTIFICATIONS`, so the no-network rule is enforced rather than remembered. Fail if the release runtime classpath contains anything outside an allowlist (`androidx.core` and its transitive dependencies), so a test library can never ship in the APK.
 2. **JVM unit tests (JUnit 4).** Pure logic, moved out of `Context`-dependent code where needed: file naming and de-duplication, slugs, retention options and check intervals, which files count as expired, printer IDs, and `PrinterStore` serialisation.

@@ -57,9 +57,20 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Working practices
 
-- Every bug fix gets a regression test, or a device checklist step in `docs/TESTING.md` if it can't be automated.
 - One issue per PR, unless issues must change together (for example #44 and #42).
 - At the end of each milestone, review the code with a fresh model that didn't write it, and file the findings as issues.
+
+## Test-driven development
+
+Use for every feature and bug fix that can be tested automatically.
+
+- Test only at the seams in `docs/TESTING.md`, "Test seams". Ask Peter before adding one, saying what it catches and misses.
+- One slice at a time: one failing test, then just enough code to pass it. Don't write all the tests first.
+- Red must be an assertion failure for the expected reason, not a compile error. In cloud sessions, push the test (with stubs if needed) to a draft PR, confirm CI fails, then push the fix.
+- Test behaviour, not implementation. Expected values are literals or come from the spec, never recomputed the way the code does it.
+- Fake only Android or system boundaries, not our own classes.
+- Refactor after green, in a review pass before the PR is marked ready.
+- If it can't be automated, add a device checklist step in `docs/TESTING.md`.
 
 ## Commits
 
