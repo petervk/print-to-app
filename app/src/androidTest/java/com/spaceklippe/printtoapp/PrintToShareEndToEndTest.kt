@@ -163,6 +163,7 @@ class PrintToShareEndToEndTest {
         waitFor(By.res(SPOOLER, "preview_page"), 60_000, "the print preview")
         device.waitForIdle()
         click(By.res(SPOOLER, "print_button").enabled(true), 30_000, "an enabled print button")
+        approveServiceIfAsked()
         if (printConfirmed()) {
             Log.i(TAG, "print dialog confirmed the job after a tap")
             return
@@ -170,6 +171,7 @@ class PrintToShareEndToEndTest {
         repeat(PRINT_TAP_ATTEMPTS) { attempt ->
             Log.w(TAG, "FALLBACK: print button still showing; accessibility click ${attempt + 1}")
             accessibilityClick("$SPOOLER:id/print_button")
+            approveServiceIfAsked()
             if (printConfirmed()) {
                 Log.i(TAG, "print dialog confirmed the job after accessibility click ${attempt + 1}")
                 return
@@ -179,12 +181,29 @@ class PrintToShareEndToEndTest {
         fail("the print dialog didn't confirm the job after a tap and $PRINT_TAP_ATTEMPTS accessibility clicks")
     }
 
-    /** True once the Print button is gone, checked twice to ride out a momentarily stale UI tree. */
+    /**
+     * Until a print service is approved, the spooler asks "Use Print to App? Your document may pass
+     * through one or more servers…" after Print is tapped, and holds the job in CREATED until OK is
+     * tapped. The approval is lost when the app is reinstalled, so every fresh install (every CI run)
+     * sees it; some Android versions (the local API 37 image) don't ask. Taps OK if the dialog shows.
+     */
+    private fun approveServiceIfAsked() {
+        if (!device.wait(Until.hasObject(APPROVAL_TITLE), APPROVAL_WAIT_MS)) return
+        Log.i(TAG, "APPROVAL: tapped OK on the print service warning")
+        click(APPROVAL_OK, 5_000, "OK on the print service warning")
+        device.wait(Until.gone(APPROVAL_TITLE), 10_000)
+    }
+
+    /**
+     * True once the Print button is gone and no approval dialog is showing, checked twice to ride
+     * out a momentarily stale UI tree. The approval dialog also hides the button, so the button
+     * alone can't tell a confirmed job from one waiting on that dialog.
+     */
     private fun printConfirmed(): Boolean {
         val gone = Until.gone(By.res(SPOOLER, "print_button"))
         if (!device.wait(gone, 15_000)) return false
         Thread.sleep(1_000)
-        return device.wait(gone, 1_000)
+        return device.wait(gone, 1_000) && !device.hasObject(APPROVAL_TITLE)
     }
 
     private fun accessibilityClick(resourceId: String): Boolean {
@@ -287,5 +306,8 @@ class PrintToShareEndToEndTest {
         const val PRINT_TAP_ATTEMPTS = 3
         const val STALE_ATTEMPTS = 3
         const val PDF_TIMEOUT_MS = 60_000L
+        const val APPROVAL_WAIT_MS = 10_000L
+        val APPROVAL_TITLE: BySelector = By.pkg(SPOOLER).res("android", "alertTitle").textContains(SHARE)
+        val APPROVAL_OK: BySelector = By.pkg(SPOOLER).res("android", "button1")
     }
 }

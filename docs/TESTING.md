@@ -58,7 +58,9 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
 
-### Tier 4 status (Dec 1, 2026): not passing on CI emulators
+### Tier 4 status (Dec 6, 2026): cause found, fix awaiting CI
+
+Cause (#43, found Dec 6, 2026 on a local `google_apis` x86_64 API 36 emulator with the `pixel_6` profile, which failed 3 of 3 runs like CI): after Print is tapped, the spooler shows Android's print service warning, *"Use Print to App? Your document may pass through one or more servers…"*, and holds the job in `CREATED` until **OK** is tapped. The test didn't tap it, and since the dialog hides the Print button, the test wrongly logged the job as confirmed. The approval is lost when the app is reinstalled, so every CI run sees the warning. The local Play Store API 37 image doesn't show it. The test now taps **OK** when the warning appears (logged as `APPROVAL`) and only counts the job as confirmed once the warning is gone; with that, the API 36 run passed in 33 s. The findings below are from before the cause was known.
 
 `PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. The emulator workflow is therefore manual-only (Actions tab → **End-to-end (emulator)** → **Run workflow**), and it is not scheduled, so it doesn't use Actions minutes unattended. Each run uses about 40 runner-minutes.
 
@@ -69,9 +71,9 @@ What the CI runs established:
 - Nothing crashes. Thread dumps of the spooler, its PDF renderer (`PdfManipulationService`) and the app show all three idle, waiting.
 - API 34's dialog took more than 90 seconds to open, so the CI matrix is API 35 and 36.
 
-Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. That shows the flow works on that one emulator; the stall was seen on GitHub's CI emulators (API 34 to 36, google_apis x86_64), and its cause isn't known. Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
+Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. That shows the flow works on that one emulator; the stall was seen on GitHub's CI emulators (API 34 to 36, google_apis x86_64), and its cause was found on Dec 6 (above). Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
 
-Next options if CI coverage is wanted: try another system image (for example `default` or API 37), which costs no runner minutes now that the repo is public. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
+Next: re-enable the nightly schedule in `e2e.yml` once the fixed test passes reliably on CI.
 
 # Device testing
 
