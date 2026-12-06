@@ -50,6 +50,8 @@ The SHA256 fingerprint must match the original's. Delete the temporary copy.
 
 ## Make a release
 
+Open a **Publish a release** issue in the milestone first (New issue → Publish a release) and tick it off as you go.
+
 1. Tag a commit on `main` and push the tag:
 
    ```powershell
