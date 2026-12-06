@@ -214,10 +214,19 @@ class PrintToShareEndToEndTest {
 
     private fun waitForPdf(): File {
         val start = System.currentTimeMillis()
+        var loggedSlow = false
         while (System.currentTimeMillis() - start < PDF_TIMEOUT_MS) {
             PrintFiles.files(context).firstOrNull { it.length() > 0 }?.let {
                 Log.i(TAG, "PDF arrived after ${System.currentTimeMillis() - start} ms")
                 return it
+            }
+            // A passing run gets the PDF within a few seconds. Log the job state early, while the
+            // spooler is still active: Android can freeze an idle spooler process, which hides
+            // where a stalled job stopped by the time the timeout's diagnostics run.
+            if (!loggedSlow && System.currentTimeMillis() - start > SLOW_PDF_MS) {
+                loggedSlow = true
+                Log.w(TAG, "SLOW: no PDF ${SLOW_PDF_MS / 1000} s after confirm")
+                device.executeShellCommand("dumpsys print").lines().forEach { Log.i(TAG, "print-slow: $it") }
             }
             Thread.sleep(250)
         }
@@ -306,6 +315,7 @@ class PrintToShareEndToEndTest {
         const val PRINT_TAP_ATTEMPTS = 3
         const val STALE_ATTEMPTS = 3
         const val PDF_TIMEOUT_MS = 60_000L
+        const val SLOW_PDF_MS = 8_000L
         const val APPROVAL_WAIT_MS = 10_000L
         val APPROVAL_TITLE: BySelector = By.pkg(SPOOLER).res("android", "alertTitle").textContains(SHARE)
         val APPROVAL_OK: BySelector = By.pkg(SPOOLER).res("android", "button1")
