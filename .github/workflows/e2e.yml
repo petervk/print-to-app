@@ -1,12 +1,12 @@
 # Tier 4 of the spec's Testing section: print through the real system print dialog on an
-# emulator. Manual only (Actions tab → End-to-end (emulator) → Run workflow) until the test
-# passes on CI emulators; see docs/TESTING.md, "Tier 4 status". Each run uses about
-# 40 runner-minutes. Once it passes reliably, add a nightly schedule:
-#   schedule:
-#     - cron: "23 7 * * *" # 2:23 Toronto time (EST)
+# emulator. Runs nightly on main and by hand (Actions tab → End-to-end (emulator) → Run
+# workflow); see docs/TESTING.md, "Tier 4 status". Not on PRs: each run uses about
+# 40 runner-minutes and emulators can be flaky, so it never blocks a merge.
 name: End-to-end (emulator)
 
 on:
+  schedule:
+    - cron: "23 7 * * *" # 2:23 Toronto time (EST)
   workflow_dispatch:
 
 # One emulator run at a time; a newer request waits instead of cancelling the running one.
