@@ -124,7 +124,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 1. Retention shows **24 hours** on a fresh install, in light and dark mode.
 2. Print a page. `get-job-state` shows the job; the interval is 1 h.
 3. Age the file and force a run: the file and its notification are gone. With no files left, `get-job-state` says "Could not find job 1".
-4. Print, open the app, pick **1 hour**: the interval changes to 15 min. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs stored."
+4. Print, open the app, pick **1 hour**: the interval changes to 15 min. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
 5. Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
 6. Print once and dismiss the notification: `ls` is empty, no job.
 7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
@@ -149,7 +149,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 4. Print to **Print to App** again: the share sheet still appears, and the name has no app suffix.
 5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
 6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
-7. Android print settings → Print to App → **Add printers** (the three-dot menu in some versions) opens the same picker.
+7. Android print settings → Print to App → **Add printer** (the three-dot menu in some versions) opens the same picker.
 8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again.
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
@@ -170,7 +170,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 **About screen (M5)**
 
 1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
-2. Under **Source code**, **Source repository** and **Issue tracker** open the GitHub pages in the browser.
+2. Under **Source code**, **See the code** and **Report a problem** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
 4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
 
