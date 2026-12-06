@@ -33,7 +33,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 
 1. Install the app from Google Play or F-Droid (free).
 2. App opens a one-screen intro with a button to Android's Print services settings.
-3. User enables **Print to App**. The **Print to App** printer is available immediately.
+3. User enables **Print to App**. The **Print to App** printer is available immediately. Android may first show its standard warning for third-party print services (*"Your document may pass through one or more servers on its way to the printer"*), either here or the first time the printer is picked. The app can't change or hide it, and it doesn't apply because the app has no network access; the README explains this so it doesn't put users off.
 4. Optional: add pinned printers (below).
 
 **Default: Print to App printer**
@@ -181,6 +181,7 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 - Output quality depends on the source app: some apps rasterise pages into large image-only PDFs, and some ignore zero margins.
 - Target apps decide what happens after hand-off (for example, whether Claude asks which chat).
 - Users must enable the service once in system settings; some OEM skins bury the Print services screen.
+- Android warns that documents "may pass through one or more servers" when a third-party print service is turned on or first used. It's system text, so the README explains it instead.
 
 ## Non-goals (v1)
 

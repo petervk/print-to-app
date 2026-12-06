@@ -28,6 +28,8 @@ If the content is already a PDF, or the app can export one, share or export that
 
 Download the signed APK from [GitHub Releases](https://github.com/petervk/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to App**.
 
+**About Android's "servers" warning.** When you turn on Print to App, or pick it the first time you print, Android may ask: *"Use Print to App? Your document may pass through one or more servers on its way to the printer."* Android shows this for every print app. Print to App can't change it or hide it. It doesn't apply here: Print to App can't use the internet, so your document stays on your phone. Tap **OK**.
+
 **Play Protect note.** Because the APK doesn't come from the Play Store, Google Play Protect may say it doesn't recognise the developer or ask to scan the app. That's the standard prompt for any sideloaded app, not a finding about this one. Choose **More details → Install anyway** (wording varies by Android version), or let Play Protect scan it first. The source is public, so you can read it or build the APK yourself ([docs/BUILDING.md](docs/BUILDING.md)). Check the permissions at any time under **Settings → Apps → Print to App**; you'll see only notifications.
 
 ## Privacy
