@@ -58,5 +58,5 @@ if [[ $status -ne 0 ]]; then
   done
 fi
 # Always show how many print taps were needed, so hidden retries are visible.
-grep -E "PrintToShareE2E: (print dialog (closed|confirmed)|RETRY|FALLBACK|PDF arrived)" "$out/logcat.txt" || true
+grep -E "PrintToShareE2E: (print dialog (closed|confirmed)|APPROVAL|SLOW|RETRY|FALLBACK|PDF arrived)" "$out/logcat.txt" || true
 exit $status

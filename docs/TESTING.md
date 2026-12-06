@@ -2,14 +2,14 @@
 
 ## Automated tests
 
-The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions (`.github/workflows/ci.yml`) on every pull request and every push to `main`. Tier 4 (`.github/workflows/e2e.yml`) runs only when started by hand for now; see "Tier 4 status" below.
+The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions (`.github/workflows/ci.yml`) on every pull request and every push to `main`. Tier 4 (`.github/workflows/e2e.yml`) runs nightly on `main` and when started by hand; see "Tier 4 status" below.
 
 | Tier | What | Where |
 | --- | --- | --- |
 | 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`) | CI, every PR |
 | 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, `PinnedPrinter` and its stored text form | `app/src/test`, CI |
 | 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session, `PrinterStore`, target picker | `app/src/test`, CI |
-| 4 | Emulator end-to-end: print through the system print dialog with UI Automator | `app/src/androidTest`, manual |
+| 4 | Emulator end-to-end: print through the system print dialog with UI Automator | `app/src/androidTest`, nightly |
 
 Run them locally from the repo root (PowerShell):
 
@@ -58,9 +58,11 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
 
-### Tier 4 status (Dec 1, 2026): not passing on CI emulators
+### Tier 4 status (Dec 6, 2026): passing on CI emulators
 
-`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. The emulator workflow is therefore manual-only (Actions tab → **End-to-end (emulator)** → **Run workflow**), and it is not scheduled, so it doesn't use Actions minutes unattended. Each run uses about 40 runner-minutes.
+Cause (#43, found Dec 6, 2026 on a local `google_apis` x86_64 API 36 emulator with the `pixel_6` profile, which failed 3 of 3 runs like CI): after Print is tapped, the spooler shows Android's print service warning, *"Use Print to App? Your document may pass through one or more servers…"*, and holds the job in `CREATED` until **OK** is tapped. The test didn't tap it, and since the dialog hides the Print button, the test wrongly logged the job as confirmed. The approval is lost when the app is reinstalled, so every CI run sees the warning. The local Play Store API 37 image doesn't show it. The test now taps **OK** when the warning appears (logged as `APPROVAL`) and only counts the job as confirmed once the warning is gone; with that, the API 36 run passed in 33 s, and the first CI run with the fix passed on API 35 and 36 (Dec 6, 2026). A second, rarer failure remains: in 1 of 3 local API 36 runs the job reached `QUEUED` but Android never bound the print service, and the idle spooler was frozen until the timeout (not yet understood). The test now logs `dumpsys print` as `SLOW` when no PDF has arrived 8 s after confirm, so the nightly runs show where such a job stops. The findings below are from before the cause was known.
+
+`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. Until the fix, the emulator workflow was manual-only. Each run uses about 40 runner-minutes, which are free on a public repo.
 
 What the CI runs established:
 
@@ -69,9 +71,9 @@ What the CI runs established:
 - Nothing crashes. Thread dumps of the spooler, its PDF renderer (`PdfManipulationService`) and the app show all three idle, waiting.
 - API 34's dialog took more than 90 seconds to open, so the CI matrix is API 35 and 36.
 
-Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. That shows the flow works on that one emulator; the stall was seen on GitHub's CI emulators (API 34 to 36, google_apis x86_64), and its cause isn't known. Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
+Local result (Dec 1, 2026): the test **passes** on an Android Studio emulator (`Medium_Phone_API_37.0`, Android 17) with `.\gradlew.bat connectedDebugAndroidTest`, in about 40 seconds. That shows the flow works on that one emulator; the stall was seen on GitHub's CI emulators (API 34 to 36, google_apis x86_64), and its cause was found on Dec 6 (above). Run it on an emulator only, never on a personal phone: its setup clears the system's list of disabled print services and grants permissions, and it failed on the Pixel 6 Pro (not diagnosed, and not worth chasing). Run with one device connected: with two, Gradle runs the tests on both at once.
 
-Next options if CI coverage is wanted: try another system image (for example `default` or API 37), which costs no runner minutes now that the repo is public. Re-enable the nightly schedule in `e2e.yml` only once the test passes reliably on CI.
+The nightly schedule in `e2e.yml` is back on (Dec 6, 2026; 2:23 Toronto time, `main` only). A failed nightly run shows in the Actions tab and in GitHub's failed-workflow email; start a run by hand from Actions → **End-to-end (emulator)** → **Run workflow**.
 
 # Device testing
 
