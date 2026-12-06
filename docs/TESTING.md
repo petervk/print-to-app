@@ -107,7 +107,7 @@ Notes:
 
 ## Checklist
 
-Install with `.\gradlew.bat installDebug`. Enable the service under Settings → Connected devices → Printing, and allow notifications.
+Install with `.\gradlew.bat installDebug`. Enable the service under Settings → Connected devices → Printing, and allow notifications. Android may show its "Your document may pass through one or more servers" warning when you enable the service or first pick the printer: tap **OK**. Check that the README's wording still matches what the device shows.
 
 **Printing and hand-off (M1)**
 
