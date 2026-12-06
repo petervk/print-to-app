@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Plain Material rather than DeviceDefault, so OEM and wallpaper tints can't wash out the text. -->
-    <style name="AppTheme.Base" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <!-- Plain Material rather than DeviceDefault, so OEM and wallpaper tints can't wash out the text.
+         The platform parents are light here and dark in values-night, so system parts (dialogs,
+         text fields) match the app's colours in both modes (#100). -->
+    <style name="AppTheme.Platform" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="AppTheme.DialogPlatform" parent="@android:style/Theme.Material.Light.Dialog.Alert" />
+
+    <style name="AppTheme.Base" parent="AppTheme.Platform">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
@@ -9,6 +14,20 @@
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorPrimary">@color/accent</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:alertDialogTheme">@style/AppTheme.Dialog</item>
+    </style>
+
+    <!-- Dialogs set every colour from the app's palette, so none falls back to a platform
+         colour from the other mode. -->
+    <style name="AppTheme.Dialog" parent="AppTheme.DialogPlatform">
+        <item name="android:colorBackground">@color/dialog_background</item>
+        <item name="android:colorBackgroundFloating">@color/dialog_background</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorControlActivated">@color/accent</item>
     </style>
 
     <style name="AppTheme" parent="AppTheme.Base" />

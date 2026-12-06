@@ -4,6 +4,7 @@
     <color name="background">#FFFFFF</color>
     <color name="text_primary">#1C1B1F</color>
     <color name="text_secondary">#45464F</color>
+    <color name="dialog_background">#FFFFFF</color>
     <color name="accent">#0B57D0</color>
     <color name="on_accent">#FFFFFF</color>
 </resources>

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Dark platform parents, so dialogs and other system parts are dark too (#100). -->
+    <style name="AppTheme.Platform" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="AppTheme.DialogPlatform" parent="@android:style/Theme.Material.Dialog.Alert" />
+
     <style name="AppTheme" parent="AppTheme.Base">
         <item name="android:windowLightStatusBar">false</item>
     </style>

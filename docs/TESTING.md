@@ -153,6 +153,11 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again.
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
+11. Dialogs in both modes (#100). Switch dark mode on, then off, and in each mode open the **Printer name** dialog (pick an app on **Add a quick printer**), **Rename**, and **Delete**. Each dialog's background matches the mode, and the title, name, message and buttons are easy to read.
+
+    ```powershell
+    adb shell cmd uimode night yes   # dark mode; "night no" for light
+    ```
 
 **Recovery and notifications off (M6)**
 
