@@ -205,6 +205,13 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 - Per-printer default action (open vs share) and per-printer retention.
 - Pinned-printer reordering (dropped from FR-2: the print dialog sorts printers by recent use).
 
+## App icon (decided Dec 7, 2026, #19)
+
+- One flat mark in a single colour on white, in the style of Home Assistant's Material icons: a box with an arrow leaving its top right corner. It is deliberately abstract (not a literal printer) and stays readable at notification size.
+- Geometry: a 60 x 60 square on the 108 x 108 adaptive-icon canvas, inside the 66 x 66 safe zone. Box and arrow share the top and right edges, both strokes are 7, both gaps are 6 between the visible ends, and the arrow is symmetrical about the bottom-left to upper-right diagonal. The source is `docs/branding/icon.svg`; `docs/branding/play-icon-512.png` is its 512 px Play Store render.
+- Colour: teal `#0F6E78` (`@color/brand`, 6:1 on white) on a white background. Not tied to spaceklippe.com yet; change `brand` and re-render the Play icon if that changes.
+- Where it appears: adaptive launcher icon (`mipmap-anydpi/ic_launcher.xml`, with a monochrome layer for themed icons on Android 13+); the white notification silhouette (`ic_notification`); and `drawable/ic_launcher`, the same mark in white on a teal circle, which is Print to App's own icon in the print dialog and on setup screen rows.
+
 ## Naming (decided Dec 1, 2026)
 
 - App name: **Print to App**. It avoids the "shared network printer" reading of "share" and the PrinterShare cluster of Play results.
