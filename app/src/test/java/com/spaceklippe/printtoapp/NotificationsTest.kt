@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.NotificationManager
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +34,37 @@ class NotificationsTest {
         Notifications.cancelAll(context)
         Notifications.showReady(context, file, " ")
         assertEquals("${file.name} is ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+    }
+
+    /** #51: the title is cleaned before it is shown; a title with nothing printable falls back to the file name. */
+    @Test
+    fun titleIsCleanedOfLineBreaksAndControlCharacters() {
+        val file = TestPrints.add()
+        Notifications.showReady(context, file, "Bank\nstatement\u0007")
+        assertEquals("Bank statement is ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+
+        Notifications.cancelAll(context)
+        Notifications.showReady(context, file, "\u0000\n")
+        assertEquals("${file.name} is ready", only().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+    }
+
+    /** #50: the lock screen shows a generic version unless the user allows sensitive content. */
+    @Test
+    fun lockScreenVersionHidesJobTitleAndPrinterName() {
+        val file = TestPrints.add()
+        Notifications.showReady(context, file, "Bank statement", pinned())
+        val notification = only()
+
+        assertEquals(Notification.VISIBILITY_PRIVATE, notification.visibility)
+        val lockScreen = notification.publicVersion
+        assertNotNull(lockScreen)
+        assertEquals("PDF ready", lockScreen.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        val shown = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT, Notification.EXTRA_SUB_TEXT)
+            .mapNotNull { lockScreen.extras.getCharSequence(it)?.toString() }
+            .joinToString(" ")
+        assertFalse(shown, shown.contains("Bank statement"))
+        assertFalse(shown, shown.contains("Work Claude"))
+        assertFalse(shown, shown.contains(file.name))
     }
 
     @Test

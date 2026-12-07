@@ -72,7 +72,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 
 - FR-7: On job queued, copy the PDF to app cache, mark the job complete, and post a notification. Never hold the job open waiting on the user.
 - FR-8: File name = local timestamp + `-print-to-app`, e.g. `2026-11-30-161814-print-to-app.pdf`; pinned printers add the target app, e.g. `2026-11-30-161814-print-to-app-claude.pdf`. De-duplicate with `-2`, `-3`. The print job title is never used in the file name, because it often contains account names or email addresses; it appears only in the local notification.
-- FR-9: Multiple jobs in a row each get their own notification. Notifications are tagged with the file name, and each action's intent carries it in its data, so no two files can share either.
+- FR-9: Multiple jobs in a row each get their own notification. Notifications are tagged with the file name, and each action's intent carries it in its data, so no two files can share either. The title is the job title with line breaks and other whitespace collapsed to one space, control characters removed, and anything past 80 characters cut with an ellipsis; the file name stands in when nothing is left (#51). The job title can hold account names, so the notification is private and a secure lock screen shows a generic "PDF ready" with no title, printer name or file name; a user who allows sensitive lock-screen content still sees the full notification (#50, decided Dec 7, 2026).
 
 **Hand-off**
 
@@ -122,7 +122,8 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `PrinterConfig` | Printer ID and the Letter/A4 default by country |
 | `CleanupJobService` | Platform `JobService` scheduled with `JobScheduler`; deletes expired files periodically (FR-16); `sync()` schedules it while files exist and cancels it when the cache is empty |
 | `Settings` | Retention period (`Retention` enum: hours and job check interval) in `SharedPreferences` |
-| `Notifications` | Notification channel; "ready" notification with Share/Open actions and a delete intent |
+| `Notifications` | Notification channel; "ready" notification with Share/Open actions, a delete intent and a generic lock-screen version |
+| `JobTitles` | Pure: cleans the job title shown in the notification (whitespace, control characters, length) |
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
 | `MainActivity` | First-run screen: links to Print services settings and notification permission, quick printers, and Saved PDFs (count, **Share all**, **Delete all** with confirmation); buttons to Settings and About |

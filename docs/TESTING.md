@@ -63,7 +63,7 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 
 | Seam | Catches | Misses |
 | --- | --- | --- |
-| Pure objects (`FileNames`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
+| Pure objects (`FileNames`, `JobTitles`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
 | `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
@@ -132,6 +132,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 3. Print again, tap **Open**: the PDF opens in the default viewer. **(automated up to the viewer launch)**
 4. **(debug only)** Print again and swipe the notification away: `ls` no longer shows that file. **(automated)**
 5. Also print from Gmail and from a web app such as Plan to Eat.
+6. With a PIN or pattern lock set, go to Settings → Notifications → Notifications on lock screen (wording varies by OEM) and choose to hide sensitive content. Print, then lock the phone: the lock screen shows "PDF ready" with no job title, printer name or file name. Unlock: the notification shows the full title. Switch back to showing all content and lock again: the full title shows on the lock screen. (#50)
 
 **Cleanup and settings (M2)**
 

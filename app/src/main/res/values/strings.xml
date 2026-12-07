@@ -10,6 +10,7 @@
     <string name="channel_prints">Print jobs</string>
     <string name="channel_prints_description">Tells you when a PDF is ready to share</string>
     <string name="notification_ready">%1$s is ready</string>
+    <string name="notification_ready_public">PDF ready</string>
     <string name="notification_tap_to_share">Tap to share the PDF</string>
     <string name="notification_tap_to_send">Tap to send the PDF to %1$s</string>
     <string name="action_share">Share</string>
