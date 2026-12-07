@@ -66,6 +66,7 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | Pure objects (`FileNames`, `JobTitles`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
 | `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
+| `AddPrinterActivity.loader`: tests swap in an executor they step by hand (approved Dec 7, 2026, #63) | The loading state, the list filling in, a result after the screen closes | Real thread timing, how slow the query is on a phone |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
 | Instrumented tests on an emulator (`app/src/androidTest`): print through the real dialog with `PrintDriver`, then check notifications (by tag), the shade's actions, the share sheet, the setup screen and `cache/prints` (approved Dec 6, 2026, #85) | The real spooler, job failures, notification actions, hand-off, expiry at hand-off, orphan cleanup | Real source apps (Chrome, Gmail), the share target receiving the file, OEM behaviour, reboots |
 
@@ -159,7 +160,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 
 Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
-1. Open the app. **Quick printers** says "No quick printers yet." Tap **Add quick printer**: the list shows installed apps that accept a PDF, with icons. Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
+1. Open the app. **Quick printers** says "No quick printers yet." Tap **Add quick printer**: the screen opens at once, may show "Looking for apps…" briefly, then lists installed apps that accept a PDF, with icons (#63). Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
 2. Print from Chrome. The print dialog's printer list now has **Claude** as well as **Print to App**. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
 3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. On a debug build, check the file name (`ls` above): `...-print-to-app-claude.pdf`.
 4. Print to **Print to App** again: the share sheet still appears, and the name has no app suffix.

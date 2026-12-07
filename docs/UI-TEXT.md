@@ -55,6 +55,7 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `title_name_printer` | Printer name | (no change) | Already clear. |
 | `title_rename_printer` | Rename printer | Rename quick printer | Follows the new section name. |
 | `title_delete_printer` | Delete %1$s? | Delete %1$s? | (no change) |
+| `loading_targets` | (new, #63) | Looking for apps… | Shown while the list loads. |
 | `no_targets` | No installed app accepts PDFs from Share. | No app on this phone can take PDFs. | "Targets" and "accepts" are jargon. |
 | `printer_added` | Added %1$s | (no change) | Already clear. |
 | `section_retention` | Keep PDFs for | (no change) | Already clear. |
