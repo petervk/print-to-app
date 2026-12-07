@@ -111,13 +111,18 @@ class MainActivity : Activity() {
                 },
                 printer.app,
             )
-            row.findViewById<Button>(R.id.button_pinned_rename).setOnClickListener {
+            // TalkBack reads the printer name with the action (#56).
+            val renameButton = row.findViewById<Button>(R.id.button_pinned_rename)
+            renameButton.contentDescription = getString(R.string.button_rename_named, printer.name)
+            renameButton.setOnClickListener {
                 NameDialog.show(this, R.string.title_rename_printer, printer.name) { name ->
                     PrinterStore.rename(this, printer.id, name)
                     updatePinned()
                 }
             }
-            row.findViewById<Button>(R.id.button_pinned_delete).setOnClickListener {
+            val deleteButton = row.findViewById<Button>(R.id.button_pinned_delete)
+            deleteButton.contentDescription = getString(R.string.button_delete_named, printer.name)
+            deleteButton.setOnClickListener {
                 AlertDialog.Builder(this)
                     .setTitle(getString(R.string.title_delete_printer, printer.name))
                     .setPositiveButton(R.string.button_delete) { _, _ ->
