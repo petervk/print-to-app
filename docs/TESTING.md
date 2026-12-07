@@ -171,6 +171,13 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
    Print from Chrome: the job fails with "Turn on notifications for Print to App, then print again." (check where Android shows it) and no new file is saved.
 4. Open the app: it says notifications are off. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
+5. Block only the channel: in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
+
+   ```powershell
+   adb shell run-as com.spaceklippe.printtoapp ls cache/prints
+   ```
+
+   Tap **Allow notifications**: the **Print jobs** channel settings open. Turn it on and return: the screen says notifications are on, and printing works.
 
 **About screen (M5)**
 

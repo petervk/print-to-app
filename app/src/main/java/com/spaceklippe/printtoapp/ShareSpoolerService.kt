@@ -1,6 +1,5 @@
 package com.spaceklippe.printtoapp
 
-import android.app.NotificationManager
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -34,7 +33,7 @@ class ShareSpoolerService : PrintService() {
         job.start()
 
         // Without a notification the user wouldn't know the PDF was saved, so say so instead (FR-18).
-        if (!getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+        if (!Notifications.canShow(this)) {
             job.fail(getString(R.string.error_notifications_off))
             return
         }

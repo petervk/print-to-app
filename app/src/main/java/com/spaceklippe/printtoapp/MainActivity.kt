@@ -188,7 +188,11 @@ class MainActivity : Activity() {
     }
 
     private fun requestNotifications() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+            // The button shows only when printing can't notify. With the app's notifications on, the Print jobs
+            // channel is what's off, and asking for the permission again would do nothing (#47).
+            startActivity(Notifications.channelSettingsIntent(this))
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         } else {
             openNotificationSettings()
@@ -202,7 +206,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun notificationsEnabled() = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    private fun notificationsEnabled() = Notifications.canShow(this)
 
     private fun updateNotificationState() {
         val enabled = notificationsEnabled()
