@@ -14,9 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.RadioGroup
 import android.widget.TextView
-import java.io.File
 
 /**
  * One-screen setup: enable the print service and allow notifications, then the retention
@@ -29,7 +27,6 @@ class MainActivity : Activity() {
     private lateinit var cacheSize: TextView
     private lateinit var clearAllButton: Button
     private lateinit var pinnedList: LinearLayout
-    private lateinit var savedList: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,9 +47,7 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AboutActivity::class.java))
         }
 
-        setUpRetention()
         cacheSize = findViewById(R.id.text_cache_size)
-        savedList = findViewById(R.id.list_saved)
         clearAllButton = findViewById(R.id.button_clear_all)
         clearAllButton.setOnClickListener { clearAll() }
     }
@@ -110,55 +105,13 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun setUpRetention() {
-        val group = findViewById<RadioGroup>(R.id.radio_retention)
-        // Check the saved option before adding the listener, so restoring it doesn't count as a change.
-        group.check(RETENTION_BUTTONS.getValue(Settings.retention(this)))
-        group.setOnCheckedChangeListener { _, checkedId ->
-            val retention = RETENTION_BUTTONS.entries.firstOrNull { it.value == checkedId }?.key
-                ?: return@setOnCheckedChangeListener
-            Settings.setRetention(this, retention)
-            // A shorter period applies straight away; the job picks up the new check interval.
-            PrintFiles.deleteExpired(this)
-            CleanupJobService.sync(this)
-            updateCacheState()
-        }
-    }
-
-    private fun delete(file: File) {
-        file.delete()
-        Notifications.cancel(this, file.name)
-        CleanupJobService.sync(this)
-        updateCacheState()
-    }
-
     private fun clearAll() {
         PrintFiles.clearAll(this)
         CleanupJobService.sync(this)
         updateCacheState()
     }
 
-    /** Rebuilds the saved PDF rows, newest first: the way back to a PDF without its notification (FR-17). */
-    private fun updateSaved(files: List<File>) {
-        savedList.removeAllViews()
-        val inflater = LayoutInflater.from(this)
-        files.sortedByDescending { it.lastModified() }.forEach { file ->
-            val row = inflater.inflate(R.layout.item_saved, savedList, false)
-            row.findViewById<TextView>(R.id.text_saved_name).text = file.name
-            // Same hand-off as the notification. No printer is passed, so Share opens the app list.
-            row.findViewById<Button>(R.id.button_saved_share).setOnClickListener {
-                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_SHARE))
-            }
-            row.findViewById<Button>(R.id.button_saved_open).setOnClickListener {
-                startActivity(HandoffActivity.intent(this, file.name, HandoffActivity.MODE_OPEN))
-            }
-            row.findViewById<Button>(R.id.button_saved_delete).setOnClickListener { delete(file) }
-            savedList.addView(row)
-        }
-    }
-
     private fun updateCacheState() {
-        updateSaved(PrintFiles.files(this))
         val count = PrintFiles.files(this).size
         if (count == 0) {
             cacheSize.text = getString(R.string.cache_empty)
@@ -217,10 +170,5 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 1
-        val RETENTION_BUTTONS = mapOf(
-            Retention.ONE_HOUR to R.id.retention_1h,
-            Retention.ONE_DAY to R.id.retention_24h,
-            Retention.ONE_WEEK to R.id.retention_7d,
-        )
     }
 }

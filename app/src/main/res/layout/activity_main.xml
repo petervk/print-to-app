@@ -94,33 +94,6 @@
 
         <TextView
             style="@style/Section"
-            android:text="@string/section_retention" />
-
-        <RadioGroup
-            android:id="@+id/radio_retention"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/retention_1h"
-                style="@style/Choice"
-                android:text="@string/retention_1h" />
-
-            <RadioButton
-                android:id="@+id/retention_24h"
-                style="@style/Choice"
-                android:text="@string/retention_24h" />
-
-            <RadioButton
-                android:id="@+id/retention_7d"
-                style="@style/Choice"
-                android:text="@string/retention_7d" />
-        </RadioGroup>
-
-        <TextView
-            style="@style/Section"
             android:text="@string/section_storage" />
 
         <TextView
@@ -132,20 +105,38 @@
             android:textSize="16sp" />
 
         <LinearLayout
-            android:id="@+id/list_saved"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/button_clear_all"
-            style="@style/ActionButton"
-            android:text="@string/button_clear_all" />
+            <Button
+                android:id="@+id/button_share_all"
+                style="@style/ActionButton"
+                android:layout_marginEnd="12dp"
+                android:text="@string/button_share_all" />
 
-        <Button
-            android:id="@+id/button_about"
-            style="@style/ActionButton"
+            <Button
+                android:id="@+id/button_clear_all"
+                style="@style/ActionButton"
+                android:text="@string/button_clear_all" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
-            android:text="@string/button_about" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_settings"
+                style="@style/ActionButton"
+                android:layout_marginEnd="12dp"
+                android:text="@string/button_settings" />
+
+            <Button
+                android:id="@+id/button_about"
+                style="@style/ActionButton"
+                android:text="@string/button_about" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
