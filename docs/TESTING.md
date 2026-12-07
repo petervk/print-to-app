@@ -43,7 +43,7 @@ Notes:
   adb shell settings put global animator_duration_scale 1.0
   ```
 
-  Also check Settings → Connected devices → Connection preferences → Printing for print services the test switched on or off.
+  The tests save the disabled print services list before enabling every service and put it back afterwards (#66). They grant the notification permission and leave it granted, since revoking it would stop the test; Gradle uninstalls the app after the run. `scripts/run-e2e.sh` exits before touching the device unless exactly one device is connected and it is an emulator.
 - Notes on the tier 4 tests (`DeviceChecklistTest`, #85):
   - They run in the app's process, so they read `cache/prints` directly and age files with `setLastModified`; no `run-as`.
   - Open is checked with an `ActivityMonitor` that catches the PDF viewer launch without opening a viewer, since CI's `google_apis` images have no PDF app.

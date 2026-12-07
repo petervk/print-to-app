@@ -56,6 +56,8 @@ class PrintDriver {
     private val monitors = mutableListOf<Instrumentation.ActivityMonitor>()
     private var diagnosed = false
     private var captures = 0
+    /** The disabled print services list before [setUp] cleared it; "null" when it wasn't set. */
+    private var savedDisabledServices: String? = null
 
     /** Saves diagnostics when a test fails, unless a timed-out step already did. */
     val diagnostics = object : TestWatcher() {
@@ -87,7 +89,9 @@ class PrintDriver {
             isEmulator(),
         )
         // Enable every print service (ours included) and allow notifications, as a user would.
-        device.executeShellCommand("settings delete secure disabled_print_services")
+        // The list is put back in tearDown (#66).
+        savedDisabledServices = device.executeShellCommand("settings get secure $DISABLED_SERVICES").trim()
+        device.executeShellCommand("settings delete secure $DISABLED_SERVICES")
         allowNotifications()
         PrintFiles.clearAll(context)
         device.pressHome()
@@ -100,6 +104,22 @@ class PrintDriver {
         allowNotifications()
         PrintFiles.clearAll(context)
         CleanupJobService.sync(context)
+        restoreDisabledServices()
+    }
+
+    /**
+     * Puts back the disabled print services list that [setUp] cleared. The notification permission
+     * isn't revoked again: a revoke stops the app's process, which is this test's process, and
+     * Gradle uninstalls the app after the run, which drops the grant anyway.
+     */
+    private fun restoreDisabledServices() {
+        val saved = savedDisabledServices ?: return
+        if (saved.isEmpty() || saved == "null") {
+            device.executeShellCommand("settings delete secure $DISABLED_SERVICES")
+        } else {
+            // Component names joined by ':' have no spaces, so this needs no shell quoting.
+            device.executeShellCommand("settings put secure $DISABLED_SERVICES $saved")
+        }
     }
 
     private fun allowNotifications() {
@@ -471,6 +491,7 @@ class PrintDriver {
         const val SYSTEM_UI = "com.android.systemui"
         const val SHARE = "Print to App"
         const val OUTPUT_DIR = "/data/local/tmp/e2e"
+        const val DISABLED_SERVICES = "disabled_print_services"
         const val PRINT_TAP_ATTEMPTS = 3
         const val STALE_ATTEMPTS = 3
         const val PDF_TIMEOUT_MS = 60_000L
