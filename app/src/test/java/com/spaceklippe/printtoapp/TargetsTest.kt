@@ -2,7 +2,6 @@ package com.spaceklippe.printtoapp
 
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,11 +56,11 @@ class TargetsTest {
     }
 
     @Test
-    fun isInstalledFollowsThePackage() {
+    fun statusFollowsThePackage() {
         val component = TestPrints.installShareTarget("com.example.claude", "Claude").single()
-        assertTrue(Targets.isInstalled(context, component))
+        assertEquals(TargetStatus.AVAILABLE, Targets.status(context, component))
 
         TestPrints.uninstall("com.example.claude")
-        assertFalse(Targets.isInstalled(context, component))
+        assertEquals(TargetStatus.MISSING, Targets.status(context, component))
     }
 }

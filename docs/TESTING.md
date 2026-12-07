@@ -166,7 +166,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
 6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
 7. Android print settings → Print to App → **Add printer** (the three-dot menu in some versions) opens the same picker.
-8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again.
+8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again. A target that is installed but no longer takes PDFs ("Claude no longer takes PDFs. Delete this printer.") needs an app update that drops its share filter, which can't be staged on a phone; the Robolectric tests cover it (#57).
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
 11. Dialogs in both modes (#100). Switch dark mode on, then off, and in each mode open the **Printer name** dialog (pick an app on **Add a quick printer**), **Rename**, and **Delete**. Each dialog's background matches the mode, and the title, name, message and buttons are easy to read.

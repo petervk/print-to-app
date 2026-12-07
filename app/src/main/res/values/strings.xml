@@ -6,6 +6,7 @@
 
     <string name="printer_pinned_description">Send straight to %1$s</string>
     <string name="printer_unavailable_description">%1$s is not on this phone</string>
+    <string name="printer_refuses_pdf_description">%1$s no longer takes PDFs</string>
 
     <string name="channel_prints">Print jobs</string>
     <string name="channel_prints_description">Tells you when a PDF is ready to share</string>
@@ -39,6 +40,7 @@
     <string name="pinned_body">A quick printer sends the PDF to one app. You skip the app list. You still tap the notification after you print.</string>
     <string name="pinned_none">No quick printers yet.</string>
     <string name="pinned_app_missing">%1$s is not on this phone. Install it again, or delete this printer.</string>
+    <string name="pinned_app_refuses_pdf">%1$s no longer takes PDFs. Delete this printer.</string>
     <string name="pinned_sends_to">Sends to %1$s</string>
     <string name="button_add_printer">Add quick printer</string>
     <string name="button_rename">Rename</string>

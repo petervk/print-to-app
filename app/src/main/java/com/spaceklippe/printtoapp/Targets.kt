@@ -54,17 +54,21 @@ internal object Targets {
             .sortedBy { it.appLabel.lowercase() + "\u0000" + it.activityLabel.lowercase() }
     }
 
-    /** Whether [component] is installed and still takes a shared PDF. */
-    fun status(context: Context, component: ComponentName): TargetStatus =
-        if (isInstalled(context, component)) TargetStatus.AVAILABLE else TargetStatus.MISSING
-
-    /** True if [component] is still installed and visible to this app. */
+    /**
+     * Whether [component] is installed and still takes a shared PDF: an app update can keep the activity
+     * but stop exporting it or drop its PDF share filter (#57).
+     */
     @Suppress("DEPRECATION")
-    fun isInstalled(context: Context, component: ComponentName): Boolean =
-        try {
-            context.packageManager.getActivityInfo(component, 0)
-            true
+    fun status(context: Context, component: ComponentName): TargetStatus {
+        val pm = context.packageManager
+        val info = try {
+            pm.getActivityInfo(component, 0)
         } catch (e: PackageManager.NameNotFoundException) {
-            false
+            return TargetStatus.MISSING
         }
+        if (!info.exported) return TargetStatus.NOT_ACCEPTING
+        val send = Intent(Intent.ACTION_SEND).setType(MIME_PDF).setPackage(component.packageName)
+        val accepts = pm.queryIntentActivities(send, 0).any { it.activityInfo.name == component.className }
+        return if (accepts) TargetStatus.AVAILABLE else TargetStatus.NOT_ACCEPTING
+    }
 }

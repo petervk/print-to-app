@@ -43,7 +43,7 @@ internal object PrinterStore {
     }
 
     /** False once the target app (or that share activity) has been uninstalled (FR-3). */
-    fun isAvailable(context: Context, printer: PinnedPrinter): Boolean = Targets.isInstalled(context, printer.component())
+    fun isAvailable(context: Context, printer: PinnedPrinter): Boolean = status(context, printer) == TargetStatus.AVAILABLE
 
     /** Why a printer is unavailable, so the app doesn't call an app missing when it only stopped taking PDFs (#57). */
     fun status(context: Context, printer: PinnedPrinter): TargetStatus = Targets.status(context, printer.component())
