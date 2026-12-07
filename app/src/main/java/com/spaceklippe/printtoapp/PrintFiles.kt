@@ -2,6 +2,8 @@ package com.spaceklippe.printtoapp
 
 import android.content.Context
 import android.net.Uri
+import android.system.ErrnoException
+import android.system.OsConstants
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
@@ -51,8 +53,18 @@ object PrintFiles {
         return file
     }
 
-    /** The message a failed print job shows, as a string resource (#49). Stub: not done yet. */
-    fun failureMessage(error: Throwable): Int = R.string.error_print_failed
+    /**
+     * The message a failed print job shows, as a string resource. Never the exception's own text, which
+     * is technical and can hold file paths. A full phone gets its own message (FR-19).
+     */
+    fun failureMessage(error: Throwable): Int =
+        if (isOutOfSpace(error)) R.string.error_storage_full else R.string.error_print_failed
+
+    /** Android reports a full disk as errno ENOSPC, wrapped in the IOException that a write throws. */
+    private fun isOutOfSpace(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }.take(10).any {
+            (it is ErrnoException && it.errno == OsConstants.ENOSPC) || it.message?.contains("ENOSPC") == true
+        }
 
     /** Looks up a file by bare name; rejects anything that could escape the prints folder. */
     fun resolve(context: Context, name: String): File? {

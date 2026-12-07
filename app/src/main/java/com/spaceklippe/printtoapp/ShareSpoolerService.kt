@@ -68,7 +68,7 @@ class ShareSpoolerService : PrintService() {
                         if (file.isFile) Notifications.showReady(this, file, label, pinned)
                     },
                     onFailure = { error ->
-                        job.fail(error.message ?: getString(R.string.error_print_failed))
+                        job.fail(getString(PrintFiles.failureMessage(error)))
                     },
                 )
             }
