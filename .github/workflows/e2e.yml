@@ -1,7 +1,7 @@
 # Tier 4 of the spec's Testing section: print through the real system print dialog on an
 # emulator. Runs nightly on main and by hand (Actions tab → End-to-end (emulator) → Run
 # workflow); see docs/TESTING.md, "Tier 4 status". Not on PRs: each run uses about
-# 8 runner-minutes (two API levels, about 4 minutes each; 40 is the per-job timeout) and
+# 13 runner-minutes (two API levels, about 6.5 minutes each; 40 is the per-job timeout) and
 # emulators can be flaky, so it never blocks a merge.
 name: End-to-end (emulator)
 
