@@ -1,5 +1,9 @@
 package com.spaceklippe.printtoapp
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Icon
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -7,6 +11,7 @@ import android.print.PrintAttributes
 import android.print.PrinterCapabilitiesInfo
 import android.print.PrinterId
 import android.print.PrinterInfo
+import android.printservice.CustomPrinterIconCallback
 import android.printservice.PrintJob
 import android.printservice.PrintService
 import android.printservice.PrinterDiscoverySession
@@ -25,8 +30,13 @@ class ShareSpoolerService : PrintService() {
     private val io: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
+    private companion object {
+        /** Size of a quick printer's icon in the print dialog. */
+        const val ICON_DP = 48
+    }
+
     // Public (widened from protected) so Robolectric tests can open a session.
-    public override fun onCreatePrinterDiscoverySession(): PrinterDiscoverySession = SharePrinterSession(::printers)
+    public override fun onCreatePrinterDiscoverySession(): PrinterDiscoverySession = SharePrinterSession(::printers, ::printerIcon)
 
     override fun onPrintJobQueued(job: PrintJob) {
         if (!job.isQueued) return
@@ -87,6 +97,21 @@ class ShareSpoolerService : PrintService() {
     /** The printers the discovery session publishes: Print to App first, then the pinned printers. */
     internal fun printers(): List<PrinterInfo> = listOf(sharePrinter()) + PrinterStore.all(this).map(::pinnedPrinter)
 
+    /**
+     * The icon the print dialog shows for [printerId]: the target app's icon for a pinned printer whose
+     * target is installed, else null, and the dialog keeps the Print to App icon (#90).
+     */
+    internal fun printerIcon(printerId: PrinterId): Icon? {
+        val pinned = pinnedFor(printerId) ?: return null
+        val drawable = Targets.icon(this, pinned.component()) ?: return null
+        // A fixed-size bitmap: the spooler caches it, and adaptive icons draw their own mask.
+        val size = (ICON_DP * resources.displayMetrics.density).toInt()
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        drawable.mutate().setBounds(0, 0, size, size)
+        drawable.draw(Canvas(bitmap))
+        return Icon.createWithBitmap(bitmap)
+    }
+
     /** The pinned printer a job was sent to, or null for Print to App (and for a printer deleted since). */
     internal fun pinnedFor(printerId: PrinterId?): PinnedPrinter? =
         PinnedPrinter.idFromLocal(printerId?.localId)?.let { PrinterStore.get(this, it) }
@@ -134,13 +159,18 @@ class ShareSpoolerService : PrintService() {
                     pinned.app,
                 ),
             )
+            // The target app's icon (#90); the Print to App icon stays as the fallback while the app is gone.
             .setIconResourceId(R.drawable.ic_launcher)
+            .setHasCustomPrinterIcon(status != TargetStatus.MISSING)
             .setCapabilities(capabilities(id))
             .build()
     }
 
     /** Publishes [printers] whenever the print dialog starts discovery, validates or tracks a printer. */
-    internal class SharePrinterSession(private val printers: () -> List<PrinterInfo>) : PrinterDiscoverySession() {
+    internal class SharePrinterSession(
+        private val printers: () -> List<PrinterInfo>,
+        private val icon: (PrinterId) -> Icon?,
+    ) : PrinterDiscoverySession() {
         /** Seam for tests: the framework's addPrinters needs a live connection to the print spooler. */
         internal var publish: (List<PrinterInfo>) -> Unit = { addPrinters(it) }
         internal var unpublish: (List<PrinterId>) -> Unit = { removePrinters(it) }
@@ -165,6 +195,15 @@ class ShareSpoolerService : PrintService() {
         }
 
         override fun onStopPrinterStateTracking(printerId: PrinterId) = Unit
+
+        /** Asked once per printer that set a custom icon; the spooler caches the answer (#90). */
+        override fun onRequestCustomPrinterIcon(
+            printerId: PrinterId,
+            cancellationSignal: CancellationSignal,
+            callback: CustomPrinterIconCallback,
+        ) {
+            callback.onCustomPrinterIconLoaded(icon(printerId))
+        }
 
         override fun onDestroy() = Unit
     }

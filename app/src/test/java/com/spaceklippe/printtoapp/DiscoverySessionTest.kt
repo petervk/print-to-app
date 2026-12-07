@@ -4,7 +4,10 @@ import android.print.PrintAttributes
 import android.print.PrinterId
 import android.print.PrinterInfo
 import org.junit.After
+import android.graphics.drawable.Icon
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -12,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.util.ReflectionHelpers
 import java.util.Locale
 
 /** FR-1 to FR-6: the discovery session publishes Print to App and the pinned printers with the right capabilities. */
@@ -148,6 +152,34 @@ class DiscoverySessionTest {
         val pinned = service.printers()[1]
         assertEquals(PrinterInfo.STATUS_UNAVAILABLE, pinned.status)
         assertEquals("Claude no longer takes PDFs", pinned.description)
+    }
+
+    /** Hidden getter: the spooler reads it to decide whether to ask for a custom icon. */
+    private fun PrinterInfo.hasCustomIcon(): Boolean = ReflectionHelpers.callInstanceMethod(this, "getHasCustomPrinterIcon")
+
+    /** #90: each quick printer shows its target app's icon; Print to App keeps its own. */
+    @Test
+    fun pinnedPrinterShowsItsAppsIcon() {
+        pin()
+        val (share, pinned) = service.printers()
+
+        assertFalse("Print to App keeps the app's icon", share.hasCustomIcon())
+        assertTrue(pinned.hasCustomIcon())
+        assertNull(service.printerIcon(share.id))
+        val icon = service.printerIcon(pinned.id)
+        assertNotNull(icon)
+        assertEquals(Icon.TYPE_BITMAP, icon!!.type)
+    }
+
+    /** #90: an uninstalled target falls back to the Print to App icon. */
+    @Test
+    fun uninstalledTargetKeepsTheAppIcon() {
+        pin(pkg = "com.example.claude")
+        TestPrints.uninstall("com.example.claude")
+        val pinned = service.printers()[1]
+
+        assertFalse(pinned.hasCustomIcon())
+        assertNull(service.printerIcon(pinned.id))
     }
 
     @Test

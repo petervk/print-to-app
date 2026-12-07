@@ -59,7 +59,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 **Printers**
 
 - FR-1: Always expose one **Print to App** printer; it cannot be deleted.
-- FR-2: Users can add, rename and delete pinned printers, each mapped to one target component (package + activity).
+- FR-2: Users can add, rename and delete pinned printers, each mapped to one target component (package + activity). Each pinned printer shows its target activity's icon in the print dialog and on the setup screen; Print to App keeps the app's own icon, and so does a pinned printer whose target is uninstalled. The print dialog gets it as a custom printer icon (`setHasCustomPrinterIcon`, answered in `onRequestCustomPrinterIcon` with a 48 dp bitmap of the activity icon), because `setIconResourceId` can only name our own resources (#90, Dec 7, 2026).
 - FR-3: If a pinned target app is uninstalled, mark the printer unavailable in the print dialog and flag it in the app. The same goes for a target that is still installed but no longer takes a shared PDF, because an update stopped exporting the activity or dropped its PDF share filter; then the wording says the app no longer takes PDFs instead of claiming it is gone, and the hand-off uses the share sheet (#57, Dec 7, 2026).
 
 **Capabilities (all printers)**

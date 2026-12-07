@@ -12,6 +12,7 @@ import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -84,6 +85,8 @@ class MainActivity : Activity() {
         printers.forEach { printer ->
             val row = inflater.inflate(R.layout.item_pinned, pinnedList, false)
             row.findViewById<TextView>(R.id.text_pinned_name).text = printer.name
+            // The layout's Print to App icon stays when the target app is gone (#90).
+            Targets.icon(this, printer.component())?.let { row.findViewById<ImageView>(R.id.image_pinned_icon).setImageDrawable(it) }
             row.findViewById<TextView>(R.id.text_pinned_status).text = getString(
                 when (PrinterStore.status(this, printer)) {
                     TargetStatus.AVAILABLE -> R.string.pinned_sends_to
