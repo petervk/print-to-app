@@ -55,6 +55,7 @@ class PrintDriver {
     private val activities = mutableListOf<Activity>()
     private val monitors = mutableListOf<Instrumentation.ActivityMonitor>()
     private var diagnosed = false
+    private var captures = 0
 
     /** Saves diagnostics when a test fails, unless a timed-out step already did. */
     val diagnostics = object : TestWatcher() {
@@ -70,7 +71,8 @@ class PrintDriver {
     fun captureDiagnostics(label: String) {
         diagnosed = true
         device.executeShellCommand("mkdir -p $OUTPUT_DIR")
-        device.executeShellCommand("screencap -p $OUTPUT_DIR/$label.png")
+        // Numbered, so a later capture with the same label doesn't overwrite this one.
+        device.executeShellCommand("screencap -p $OUTPUT_DIR/${++captures}-$label.png")
         Log.i(TAG, "=== dumpsys print ($label)")
         device.executeShellCommand("dumpsys print").lines().forEach { Log.i(TAG, "print: $it") }
         Log.i(TAG, "=== UI tree ($label)")
@@ -133,7 +135,10 @@ class PrintDriver {
     }
 
     private fun startPrint(jobName: String, pages: Int): PrintJob {
-        val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // A fresh task each time: with NEW_TASK alone, a second print's intent goes to the first
+        // print's MainActivity, still on top, and no new activity starts.
+        val intent = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val started = instrumentation.startActivitySync(intent)
         activities += started
         var job: PrintJob? = null
@@ -275,29 +280,40 @@ class PrintDriver {
     /**
      * Taps the [action] button (Share or Open) on [jobName]'s notification. The shade shows a
      * notification's actions only when it is expanded, so expand it first if they're hidden.
+     * A swipe on the row to expand it is taken as a tap on its body, so expand through accessibility.
      */
     fun tapNotificationAction(jobName: String, action: String) {
+        val title = By.text("$jobName is ready")
         val button = By.text(Pattern.compile(Pattern.quote(action), Pattern.CASE_INSENSITIVE)).clickable(true)
+        val rowWithButton = By.res(SYSTEM_UI, "expandableNotificationRow").hasDescendant(title).hasDescendant(button)
         repeat(STALE_ATTEMPTS) { attempt ->
             try {
-                val row = findNotification(jobName)
-                if (!row.hasObject(button)) {
-                    row.findObject(By.res(SYSTEM_UI, "expand_button"))?.click()
-                        ?: row.swipe(Direction.DOWN, 0.5f)
+                findNotification(jobName)
+                if (!device.hasObject(rowWithButton)) {
+                    Log.i(TAG, "expanding $jobName's notification: ${expandNotification(jobName)}")
                 }
-                val found = device.wait(Until.findObject(By.res(SYSTEM_UI, "expandableNotificationRow")
-                    .hasDescendant(By.text("$jobName is ready")).hasDescendant(button)), 5_000)
-                    ?: run {
-                        captureDiagnostics("no-action")
-                        error("No $action action on the notification for $jobName")
-                    }
-                found.findObject(button).click()
+                val row = device.wait(Until.findObject(rowWithButton), 5_000) ?: run {
+                    captureDiagnostics("no-action")
+                    error("No $action action on the notification for $jobName")
+                }
+                row.findObject(button).click()
                 return
             } catch (e: StaleObjectException) {
                 Log.w(TAG, "RETRY: $jobName's notification went stale (attempt ${attempt + 1})")
             }
         }
         fail("$jobName's notification kept going stale")
+    }
+
+    /** Expands [jobName]'s notification row in the open shade with the accessibility expand action. */
+    private fun expandNotification(jobName: String): Boolean {
+        val automation = instrumentation.uiAutomation
+        val roots = automation.windows.mapNotNull { it.root }.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+        val row = roots.asSequence()
+            .flatMap { it.findAccessibilityNodeInfosByViewId("$SYSTEM_UI:id/expandableNotificationRow").asSequence() }
+            .firstOrNull { it.findAccessibilityNodeInfosByText("$jobName is ready").isNotEmpty() }
+            ?: return false
+        return row.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND.id)
     }
 
     /** Swipes [jobName]'s notification away, as a user would. */

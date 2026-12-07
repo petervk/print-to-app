@@ -1,5 +1,6 @@
 package com.spaceklippe.printtoapp
 
+import android.content.Intent
 import android.util.Log
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -9,7 +10,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +40,7 @@ class DeviceChecklistTest {
 
     @After
     fun tearDown() {
-        restoreNotifications()
+        restoreChannel()
         driver.tearDown()
         Settings.setRetention(context, retention)
     }
@@ -114,7 +114,7 @@ class DeviceChecklistTest {
         val orphan = File(PrintFiles.dir(context), "orphan.pdf.part").apply { writeText("half a PDF") }
 
         driver.openApp()
-        driver.waitFor(By.text("No PDFs saved."), 10_000, "the empty Saved PDFs section")
+        scrollTo(By.text("No PDFs saved."), "the empty Saved PDFs section")
 
         assertFalse("the orphaned .part file should be gone", orphan.exists())
     }
@@ -147,19 +147,22 @@ class DeviceChecklistTest {
     }
 
     /**
-     * Recovery and notifications off 3: with notifications off, the print job fails with the
-     * notifications message and no PDF is saved.
+     * Recovery and notifications off 3 and 5: with the Print jobs channel turned off, the print job
+     * fails with the notifications message and no PDF is saved. Turning off the whole app's
+     * notifications (step 3) means revoking POST_NOTIFICATIONS, which stops the app's process and with
+     * it this test, so that step stays manual; both take the same path in the app (Notifications.canShow).
      */
     @Test
-    fun printingFailsWithNotificationsOff() {
-        turnNotificationsOff()
-        assumeTrue("couldn't turn notifications off without stopping the app", !Notifications.canShow(context))
+    fun printingFailsWithThePrintJobsChannelOff() {
+        Notifications.ensureChannel(context)
+        setChannelSwitch(on = false)
+        assertFalse("the Print jobs channel should be off", Notifications.canShow(context))
 
         val job = driver.startPrintAndConfirm("checklist-off")
 
-        driver.waitForJobState(job, PrintDriver.FAILED, 30_000, "printing with notifications off")
+        driver.waitForJobState(job, PrintDriver.FAILED, 30_000, "printing with the Print jobs channel off")
         val spooler = driver.device.executeShellCommand("dumpsys print")
-        Log.i(PrintDriver.TAG, "notifications off: dumpsys print\n$spooler")
+        Log.i(PrintDriver.TAG, "channel off: dumpsys print\n$spooler")
         assertTrue(
             "the failed job should carry the notifications message",
             spooler.contains("Turn on notifications for Print to App, then print again."),
@@ -168,15 +171,23 @@ class DeviceChecklistTest {
     }
 
     /**
-     * Turns the app's notifications off without revoking POST_NOTIFICATIONS: a revoke stops the app's
-     * process, and with it this test.
+     * Flips the Print jobs channel in the system's channel settings, as a user would. The channel's
+     * switch is the topmost one on that screen.
      */
-    private fun turnNotificationsOff() {
-        driver.device.executeShellCommand("appops set ${context.packageName} POST_NOTIFICATION ignore")
+    private fun setChannelSwitch(on: Boolean) {
+        context.startActivity(Notifications.channelSettingsIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val switch = By.checkable(true)
+        driver.waitFor(switch, 10_000, "the Print jobs channel settings")
+        val top = driver.device.findObjects(switch).minBy { it.visibleBounds.top }
+        if (top.isChecked != on) top.click()
+        waitUntil("the Print jobs channel is ${if (on) "on" else "off"}", 10_000) { Notifications.canShow(context) == on }
+        driver.device.pressBack()
     }
 
-    private fun restoreNotifications() {
-        driver.device.executeShellCommand("appops set ${context.packageName} POST_NOTIFICATION default")
+    /** Turns the channel back on if a test turned it off. Uninstalling the app after the run also resets it. */
+    private fun restoreChannel() {
+        if (Notifications.canShow(context)) return
+        runCatching { setChannelSwitch(on = true) }.onFailure { Log.w(PrintDriver.TAG, "couldn't turn the Print jobs channel back on", it) }
     }
 
     /** The files in cache/prints, .part files included. */
