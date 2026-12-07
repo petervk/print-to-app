@@ -264,9 +264,14 @@ class PrintDriver {
         error("unreachable")
     }
 
-    /** The app's notifications now showing, by tag. Each "ready" notification is tagged with its file name. */
+    /**
+     * The "ready" notifications now showing, by tag: each is tagged with its file name. Android's own
+     * group summary (tag ranker_group), added when the app has several notifications, is left out.
+     */
     fun notificationTags(): List<String> =
-        context.getSystemService(NotificationManager::class.java).activeNotifications.mapNotNull { it.tag }
+        context.getSystemService(NotificationManager::class.java).activeNotifications
+            .mapNotNull { it.tag }
+            .filter { it.endsWith(".pdf") }
 
     /** Opens the shade and returns the notification row whose title is "[jobName] is ready". */
     fun findNotification(jobName: String): UiObject2 {
@@ -280,7 +285,7 @@ class PrintDriver {
     /**
      * Taps the [action] button (Share or Open) on [jobName]'s notification. The shade shows a
      * notification's actions only when it is expanded, so expand it first if they're hidden.
-     * A swipe on the row to expand it is taken as a tap on its body, so expand through accessibility.
+     * A swipe on the row to expand it is taken as a tap on its body, so use the row's expand button.
      */
     fun tapNotificationAction(jobName: String, action: String) {
         val title = By.text("$jobName is ready")
@@ -288,9 +293,15 @@ class PrintDriver {
         val rowWithButton = By.res(SYSTEM_UI, "expandableNotificationRow").hasDescendant(title).hasDescendant(button)
         repeat(STALE_ATTEMPTS) { attempt ->
             try {
-                findNotification(jobName)
+                val collapsed = findNotification(jobName)
                 if (!device.hasObject(rowWithButton)) {
-                    Log.i(TAG, "expanding $jobName's notification: ${expandNotification(jobName)}")
+                    val expand = collapsed.findObject(By.res("android", "expand_button"))
+                    if (expand != null) {
+                        expand.click()
+                        Log.i(TAG, "expanding $jobName's notification with its expand button")
+                    } else {
+                        Log.i(TAG, "expanding $jobName's notification through accessibility: ${expandNotification(jobName)}")
+                    }
                 }
                 val row = device.wait(Until.findObject(rowWithButton), 5_000) ?: run {
                     captureDiagnostics("no-action")
