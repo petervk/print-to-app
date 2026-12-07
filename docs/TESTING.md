@@ -178,6 +178,14 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
    ```
 
    Tap **Allow notifications**: the **Print jobs** channel settings open. Turn it on and return: the screen says notifications are on, and printing works.
+6. Storage full (emulator only, never on your phone): fill the storage, leaving less than the PDF needs:
+
+   ```powershell
+   adb shell df -h /data
+   adb shell fallocate -l 5G /sdcard/Download/fill.bin   # set the size to just under the free space shown
+   ```
+
+   Print from Chrome: the job fails with "Your phone is out of space. Delete some files, then print again." and `adb shell run-as com.spaceklippe.printtoapp ls cache/prints` shows no new file and no `.part` file. Then `adb shell rm /sdcard/Download/fill.bin` and print again: it works.
 
 **About screen (M5)**
 
