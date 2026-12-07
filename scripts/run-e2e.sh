@@ -6,9 +6,24 @@ set -u
 out=build/e2e
 mkdir -p "$out"
 
-# Root (emulator images allow it) so the watcher below can take thread dumps.
+# Refuse anything but a single emulator before changing anything on the device (#66): with two
+# devices Gradle tests on both, and adb root and the test's settings changes must never reach a phone.
+serials=$(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }')
+if [[ $(printf '%s\n' "$serials" | grep -c .) -ne 1 ]]; then
+  echo "run-e2e.sh: connect exactly one emulator and no other device. Found: ${serials:-none}" >&2
+  exit 2
+fi
+# Same test as the instrumented tests' isEmulator(): the emulator's hardware name, or the qemu flag.
+hardware=$(adb shell getprop ro.hardware | tr -d '\r')
+qemu=$(adb shell getprop ro.kernel.qemu | tr -d '\r')
+if [[ $hardware != ranchu && $hardware != goldfish && $qemu != 1 ]]; then
+  echo "run-e2e.sh: $serials is not an emulator. Never run this against a phone." >&2
+  exit 2
+fi
+
+# Root (emulator images allow it) so the watcher below can take thread dumps. The test itself
+# enables the print services and puts the list back afterwards.
 adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device || true
-adb shell settings delete secure disabled_print_services || true
 
 # When the test reports a stalled print job (it creates $flag), dump the print spooler's and the
 # app's threads, so the log shows what they are waiting on.

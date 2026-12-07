@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.Until
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -138,10 +139,10 @@ class DeviceChecklistTest {
         driver.closeShareSheet()
 
         val viewer = driver.blockPdfViewer()
-        scrollTo(appButton("button_saved_open"), "Open on the saved PDF").click()
+        tapOnSetupScreen(appButton("button_saved_open"), "Open on the saved PDF")
         assertTrue("Open under Saved PDFs should start a PDF viewer", driver.waitForHit(viewer, 10_000))
 
-        scrollTo(appButton("button_saved_delete"), "Delete on the saved PDF").click()
+        tapOnSetupScreen(appButton("button_saved_delete"), "Delete on the saved PDF")
         assertTrue("Delete should remove the row", driver.device.wait(Until.gone(By.text(pdf.name)), 10_000))
         assertFalse("Delete should delete ${pdf.name}", pdf.exists())
     }
@@ -201,6 +202,23 @@ class DeviceChecklistTest {
             ?: driver.device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(selector))
             ?: driver.waitFor(selector, 5_000, what)
 
+    /**
+     * Scrolls to [selector] and taps it. The setup screen rebuilds its lists in onResume, so a button
+     * found just as the screen comes back can go stale before the tap; find it again and retry.
+     */
+    private fun tapOnSetupScreen(selector: BySelector, what: String) {
+        repeat(STALE_ATTEMPTS) { attempt ->
+            try {
+                scrollTo(selector, what).click()
+                return
+            } catch (e: StaleObjectException) {
+                Log.w(PrintDriver.TAG, "RETRY: $what went stale before the tap (attempt ${attempt + 1})")
+            }
+        }
+        driver.captureDiagnostics("stale")
+        throw AssertionError("$what kept going stale; tried $STALE_ATTEMPTS times")
+    }
+
     private fun waitUntil(what: String, timeoutMs: Long, condition: () -> Boolean) {
         val start = System.currentTimeMillis()
         while (System.currentTimeMillis() - start < timeoutMs) {
@@ -213,6 +231,7 @@ class DeviceChecklistTest {
 
     private companion object {
         const val JOB = "checklist"
+        const val STALE_ATTEMPTS = 3
         /** Jan 1, 2020: long past any retention period. */
         const val AGED = 1_577_836_800_000L
     }
