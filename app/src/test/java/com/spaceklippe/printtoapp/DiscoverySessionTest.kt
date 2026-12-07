@@ -202,6 +202,38 @@ class DiscoverySessionTest {
     }
 
     @Test
+    fun discoveryRemovesADeletedPrinterTheDialogRemembers() {
+        val claude = pin()
+        val staleId = service.generatePrinterId(claude.localId)
+        PrinterStore.delete(TestPrints.context, claude.id)
+
+        session.onStartPrinterDiscovery(listOf(staleId))
+
+        assertEquals(listOf(staleId), removed.single())
+        assertEquals(listOf(PrinterConfig.SHARE_ID), published.single().map { it.id.localId })
+    }
+
+    @Test
+    fun trackingADeletedPrinterRemovesIt() {
+        val claude = pin()
+        val staleId = service.generatePrinterId(claude.localId)
+        PrinterStore.delete(TestPrints.context, claude.id)
+
+        session.onStartPrinterStateTracking(staleId)
+
+        assertEquals(listOf(staleId), removed.single())
+    }
+
+    @Test
+    fun discoveryAndTrackingOfExistingPrintersRemoveNothing() {
+        val claude = pin()
+        val id = service.generatePrinterId(claude.localId)
+        session.onStartPrinterDiscovery(listOf(shareId(), id))
+        session.onStartPrinterStateTracking(id)
+        assertTrue(removed.isEmpty())
+    }
+
+    @Test
     fun pinnedForFindsThePrinterAJobWasSentTo() {
         val claude = pin()
 

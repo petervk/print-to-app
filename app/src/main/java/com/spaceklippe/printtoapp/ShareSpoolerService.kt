@@ -180,22 +180,27 @@ class ShareSpoolerService : PrintService() {
         internal var unpublish: (List<PrinterId>) -> Unit = { removePrinters(it) }
 
         override fun onStartPrinterDiscovery(priorityList: List<PrinterId>) {
-            publish(printers())
+            // The priority list holds the dialog's recent printers, which can include one deleted since (#64).
+            publishDroppingDeleted(priorityList)
         }
 
         override fun onStopPrinterDiscovery() = Unit
 
         override fun onValidatePrinters(printerIds: List<PrinterId>) {
             if (printerIds.isEmpty()) return
-            val current = printers()
-            // A pinned printer deleted since the dialog last saw it must disappear from the list.
-            val gone = printerIds.filter { id -> current.none { it.id == id } }
-            if (gone.isNotEmpty()) unpublish(gone)
-            publish(current)
+            publishDroppingDeleted(printerIds)
         }
 
         override fun onStartPrinterStateTracking(printerId: PrinterId) {
-            publish(printers())
+            publishDroppingDeleted(listOf(printerId))
+        }
+
+        /** Publishes the current printers, first removing any of [known] that were deleted since the dialog saw them. */
+        private fun publishDroppingDeleted(known: List<PrinterId>) {
+            val current = printers()
+            val gone = known.filter { id -> current.none { it.id == id } }
+            if (gone.isNotEmpty()) unpublish(gone)
+            publish(current)
         }
 
         override fun onStopPrinterStateTracking(printerId: PrinterId) = Unit
