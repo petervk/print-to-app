@@ -111,7 +111,7 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 
 ## Technical design
 
-Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable. compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21.
+Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), compile SDK = latest stable. compileSdk only controls which APIs and lint checks are visible at build time; targetSdk controls runtime behaviour, so only targetSdk changes need device testing. The only dependency is `androidx.core`, for `FileProvider`; everything else uses platform APIs, which minSdk 26 fully covers (notification channels, `JobScheduler`, `SharedPreferences`). No DataStore, WorkManager or `-ktx`/compat libraries. Release APKs leave out the signed dependency list for reproducible F-Droid builds; Play bundles keep it. Built with AGP 9 (built-in Kotlin) and Gradle 9; the Gradle daemon is pinned to JDK 21. Dependabot opens monthly grouped update PRs for Gradle and GitHub Actions (Actions stay pinned to commit SHAs); each still needs Peter's approval before merge (#71, Dec 7, 2026).
 
 | Component | Responsibility |
 | --- | --- |
