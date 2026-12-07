@@ -6,6 +6,8 @@
 #   dependency (added through scripts/policy-fixtures/extra-dependency.init.gradle).
 # - check-apk-permissions.sh rejects an extra permission (with a fake aapt2) and accepts the
 #   expected one.
+# - check-no-plan-files.sh rejects a leftover plan in .planning/ and accepts a tree without one
+#   (#117).
 #
 # Usage: scripts/test-policy-checks.sh   (from the repository root, with the Android SDK set up)
 set -uo pipefail
@@ -71,6 +73,13 @@ expect_pass "permissions: POST_NOTIFICATIONS only" \
 expect_fail "permissions: extra INTERNET" "android.permission.INTERNET" \
   env AAPT2="$tmp/aapt2" POLICY_FIXTURE_PERMISSIONS="android.permission.POST_NOTIFICATIONS android.permission.INTERNET" \
   scripts/check-apk-permissions.sh "$tmp/app.apk"
+
+mkdir -p "$tmp/tree-clean" "$tmp/tree-plan/.planning"
+echo "# Plan" >"$tmp/tree-plan/.planning/117-plan-files.md"
+
+expect_pass "plan files: none left" scripts/check-no-plan-files.sh "$tmp/tree-clean"
+expect_fail "plan files: one left in .planning/" ".planning/117-plan-files.md" \
+  scripts/check-no-plan-files.sh "$tmp/tree-plan"
 
 if [[ $failed -ne 0 ]]; then
   echo
