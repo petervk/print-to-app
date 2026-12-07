@@ -136,7 +136,8 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 **Manifest**
 
 - Service with `android.permission.BIND_PRINT_SERVICE`, intent filter `android.printservice.PrintService`, and `android.printservice` meta-data XML (settings activity; M4: add-printers activity).
-- `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`.
+- `FileProvider` (`${applicationId}.files`) scoped to `cache/prints/`, not exported, with per-URI grants.
+- Exported components, in the merged manifest: `MainActivity` (launcher), `AddPrinterActivity` (opened by Android's print settings), `ShareSpoolerService` (behind `BIND_PRINT_SERVICE`) and androidx.profileinstaller's `ProfileInstallReceiver` (behind `DUMP`, so only adb or the system can reach it). `ManifestPolicyTest` fails if this set or the FileProvider's scope changes (#55, Dec 7, 2026).
 - Permissions: `POST_NOTIFICATIONS` only. No `INTERNET`.
 - `androidx.core` adds a signature permission, `${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, used only by `ContextCompat.registerReceiver` on Android 12 and older. The app never registers receivers at runtime, so the manifest removes it (`tools:node="remove"`, decided Dec 1, 2026). CI's permission check (Testing, tier 1) fails if it, or any other permission, reappears.
 - `JobService` declared with `android.permission.BIND_JOB_SERVICE`.
