@@ -30,6 +30,16 @@ winget install --id Git.Git -e
 5. Open the app, tap **Open print settings**, and turn on **Print to App**. Allow notifications.
 6. In Chrome, print a page, choose **Print to App** as the printer, tap the download/print button, then tap the notification.
 
+## Reproducible builds
+
+F-Droid rebuilds the app from source and expects the same APK as the published one (#29), so builds must not depend on where, when or by whom they run.
+
+- The **Reproducible build** workflow (Actions → Reproducible build → Run workflow) builds one commit twice from separate checkouts: the second in another directory, time zone (`Asia/Tokyo`), locale (`de_DE.UTF-8`) and umask, with an empty Gradle home. It compares the unsigned release APKs byte for byte and, if they differ, lists the APK entries that changed. It also runs on PRs that change the workflow.
+- The build id on the About screen is the first 7 characters of the commit id, in CI (`GITHUB_SHA`) and locally (`git rev-parse HEAD`). Before #68, local builds used `git rev-parse --short=7`, which can return more than 7 characters.
+- The release APK leaves out the signed dependency list (`dependenciesInfo.includeInApk = false`), which isn't reproducible.
+
+First run, Dec 7, 2026 (PR #122, commit 3074b45): the two APKs were byte-identical (SHA-256 `e5092b85ff46bf2d6c3f8f63d0865dc6c1fed3427d9ff86375b2da8e279f52f8`). Tools: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, Gradle daemon on JetBrains JDK 21 (from `gradle-daemon-jvm.properties`), launcher JVM Temurin 21.0.13.1, GitHub runner image ubuntu26 20261129.15.1, build-tools 34.0.0 to 37.0.0 installed. Both builds ran on one runner, so the OS image and Android SDK were the same; a different machine or SDK isn't covered yet.
+
 ## Setting up the emulator (Windows)
 
 1. Turn on **Windows Hypervisor Platform** (Windows Features, or from an admin PowerShell: `Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform`). Leave **Virtual Machine Platform** on. You don't need Hyper-V. Enabling takes a few minutes, and the restart can take up to about 15.
