@@ -288,6 +288,16 @@ class MainActivityTest {
         assertEquals("Claude is not on this phone. Install it again, or delete this printer.", activity.rowText(0, R.id.text_pinned_status))
     }
 
+    /** #57: the app is still there, so the row mustn't say it is missing. */
+    @Test
+    fun printerWhoseAppStoppedTakingPdfsIsFlaggedDifferently() {
+        val printer = pin("Claude", "com.example.claude")
+        TestPrints.dropPdfFilter(printer.component())
+        val activity = open()
+
+        assertEquals("Claude no longer takes PDFs. Delete this printer.", activity.rowText(0, R.id.text_pinned_status))
+    }
+
     @Test
     fun addPrinterButtonOpensThePicker() {
         val activity = open()

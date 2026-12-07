@@ -173,6 +173,20 @@ class HandoffActivityTest {
         assertNull(started.inner().component)
     }
 
+    /** #57: a direct launch could fail or hand the PDF to an activity that no longer wants it. */
+    @Test
+    fun pinnedPrinterFallsBackToTheChooserWhenItsAppStoppedTakingPdfs() {
+        TestPrints.assumeFileProviderPaths()
+        val claude = pin()
+        val file = TestPrints.add()
+        TestPrints.unexport(claude.component())
+
+        val started = handOff(file.name, HandoffActivity.MODE_SHARE, claude.id)!!
+
+        assertEquals(Intent.ACTION_CHOOSER, started.action)
+        assertNull(started.inner().component)
+    }
+
     @Test
     fun deletedPrinterFallsBackToTheChooser() {
         TestPrints.assumeFileProviderPaths()

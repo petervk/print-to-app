@@ -88,6 +88,39 @@ class PrinterStoreTest {
     }
 
     @Test
+    fun installedTargetIsAvailable() {
+        val printer = PrinterStore.add(context, "Claude", claude())
+        assertEquals(TargetStatus.AVAILABLE, PrinterStore.status(context, printer))
+    }
+
+    @Test
+    fun uninstalledTargetIsMissing() {
+        val printer = PrinterStore.add(context, "Claude", claude())
+        TestPrints.uninstall("com.example.claude")
+        assertEquals(TargetStatus.MISSING, PrinterStore.status(context, printer))
+    }
+
+    /** #57: an update keeps the activity but drops its PDF share filter. */
+    @Test
+    fun targetWithoutItsPdfFilterIsNotAccepting() {
+        val printer = PrinterStore.add(context, "Claude", claude())
+        TestPrints.dropPdfFilter(printer.component())
+
+        assertEquals(TargetStatus.NOT_ACCEPTING, PrinterStore.status(context, printer))
+        assertFalse(PrinterStore.isAvailable(context, printer))
+    }
+
+    /** #57: an update keeps the activity and filter but stops exporting it, so other apps can't start it. */
+    @Test
+    fun unexportedTargetIsNotAccepting() {
+        val printer = PrinterStore.add(context, "Claude", claude())
+        TestPrints.unexport(printer.component())
+
+        assertEquals(TargetStatus.NOT_ACCEPTING, PrinterStore.status(context, printer))
+        assertFalse(PrinterStore.isAvailable(context, printer))
+    }
+
+    @Test
     fun uninstalledTargetIsNoLongerAvailable() {
         val printer = PrinterStore.add(context, "Claude", claude())
         assertTrue(PrinterStore.isAvailable(context, printer))

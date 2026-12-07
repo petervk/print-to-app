@@ -103,6 +103,17 @@ internal object TestPrints {
         }
     }
 
+    /** Removes [component]'s PDF share filter, as an app update might (#57). */
+    fun dropPdfFilter(component: ComponentName) = shadowOf(context.packageManager).clearIntentFilterForActivity(component)
+
+    /** Stops exporting [component], as an app update might (#57). It keeps its PDF share filter. */
+    @Suppress("DEPRECATION")
+    fun unexport(component: ComponentName) {
+        val info = context.packageManager.getActivityInfo(component, 0)
+        info.exported = false
+        shadowOf(context.packageManager).addOrUpdateActivity(info)
+    }
+
     /** Uninstalls a package added by [installShareTarget]. */
     fun uninstall(packageName: String) = shadowOf(context.packageManager).removePackage(packageName)
 
