@@ -4,20 +4,22 @@ import android.Manifest
 import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Button
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.TextView
 import com.spaceklippe.printtoapp.TestPrints.HOUR
 import com.spaceklippe.printtoapp.TestPrints.cleanupJob
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -25,52 +27,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlertDialog
 
-/** The setup screen: retention setting (FR-13), cleanup on open (FR-16) and Clear all (FR-15). */
+/** The setup screen: cleanup on open (FR-16), Saved PDFs with Share all and Delete all (FR-15, FR-17). */
 @RunWith(RobolectricTestRunner::class)
 class MainActivityTest {
 
-    private fun open(): MainActivity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    @Before
+    fun resetFileProvider() = TestPrints.resetFileProviderCache()
 
-    private fun MainActivity.checkedRetention(): Int = findViewById<RadioGroup>(R.id.radio_retention).checkedRadioButtonId
+    private fun open(): MainActivity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
     private fun MainActivity.cacheText(): String = findViewById<TextView>(R.id.text_cache_size).text.toString()
 
-    @Test
-    fun freshInstallShows24Hours() {
-        assertEquals(R.id.retention_24h, open().checkedRetention())
-    }
-
-    @Test
-    fun retentionChoiceIsSavedAndRestored() {
-        open().findViewById<RadioButton>(R.id.retention_1h).performClick()
-        assertEquals(Retention.ONE_HOUR, Settings.retention(context))
-
-        assertEquals(R.id.retention_1h, open().checkedRetention())
-    }
-
-    @Test
-    fun shorterRetentionDeletesNewlyExpiredFilesAndReschedules() {
-        val file = TestPrints.add(ageMs = 2 * HOUR)
-        val activity = open()
-        assertTrue(file.exists())
-        assertEquals(Retention.ONE_DAY.checkIntervalMs, cleanupJob()!!.intervalMillis)
-
-        activity.findViewById<RadioButton>(R.id.retention_1h).performClick()
-
-        assertFalse(file.exists())
-        assertNull("cache is empty, so no job", cleanupJob())
-        assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
-    }
-
-    @Test
-    fun retentionChangeUpdatesJobInterval() {
-        TestPrints.add()
-        val activity = open()
-        activity.findViewById<RadioButton>(R.id.retention_1h).performClick()
-        assertEquals(Retention.ONE_HOUR.checkIntervalMs, cleanupJob()!!.intervalMillis)
-        activity.findViewById<RadioButton>(R.id.retention_7d).performClick()
-        assertEquals(Retention.ONE_WEEK.checkIntervalMs, cleanupJob()!!.intervalMillis)
-    }
+    private fun MainActivity.visibility(id: Int): Int = findViewById<View>(id).visibility
 
     @Test
     fun openingTheAppDeletesExpiredFiles() {
@@ -79,7 +47,8 @@ class MainActivityTest {
         assertFalse(old.exists())
         assertNull(cleanupJob())
         assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
-        assertEquals(View.GONE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
+        assertEquals(View.GONE, activity.visibility(R.id.button_clear_all))
+        assertEquals(View.GONE, activity.visibility(R.id.button_share_all))
     }
 
     @Test
@@ -90,12 +59,40 @@ class MainActivityTest {
     }
 
     @Test
-    fun cacheSummaryShowsCount() {
+    fun cacheSummaryShowsCountAndBothActions() {
         TestPrints.add()
         TestPrints.add()
         val activity = open()
         assertTrue(activity.cacheText(), activity.cacheText().startsWith("2 PDFs, "))
-        assertEquals(View.VISIBLE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_clear_all))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_share_all))
+    }
+
+    @Test
+    fun settingsButtonOpensSettings() {
+        val activity = open()
+        activity.findViewById<Button>(R.id.button_settings).performClick()
+        assertEquals(SettingsActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+    }
+
+    // Delete all (FR-15, #40): asks first, with the count and size.
+
+    private fun MainActivity.tapDeleteAll(): AlertDialog {
+        findViewById<Button>(R.id.button_clear_all).performClick()
+        return ShadowAlertDialog.getLatestAlertDialog()
+    }
+
+    @Test
+    fun deleteAllAsksWithCountAndSize() {
+        TestPrints.print()
+        TestPrints.print()
+        val dialog = open().tapDeleteAll()
+
+        assertEquals("Delete 2 PDFs?", shadowOf(dialog).title.toString())
+        val message = shadowOf(dialog).message.toString()
+        // Two 16-byte test PDFs.
+        assertTrue(message, message.contains("32") && message.contains("You cannot undo this."))
+        assertEquals("nothing is deleted until confirmed", 2, PrintFiles.files(context).size)
     }
 
     @Test
@@ -104,66 +101,88 @@ class MainActivityTest {
         TestPrints.print()
         val activity = open()
 
-        activity.findViewById<Button>(R.id.button_clear_all).performClick()
+        TestPrints.clickDialogButton(activity.tapDeleteAll(), AlertDialog.BUTTON_POSITIVE)
 
         assertFalse(PrintFiles.hasFiles(context))
         assertEquals(0, TestPrints.notificationCount())
         assertNull(cleanupJob())
         assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
-        assertEquals(View.GONE, activity.findViewById<Button>(R.id.button_clear_all).visibility)
-    }
-
-    private fun MainActivity.savedRows(): LinearLayout = findViewById(R.id.list_saved)
-
-    private fun MainActivity.savedNames(): List<String> = (0 until savedRows().childCount).map {
-        savedRows().getChildAt(it).findViewById<TextView>(R.id.text_saved_name).text.toString()
+        assertEquals(View.GONE, activity.visibility(R.id.button_clear_all))
+        assertEquals(View.GONE, activity.visibility(R.id.button_share_all))
     }
 
     @Test
-    fun savedPdfsAreListedNewestFirst() {
+    fun cancellingDeleteAllKeepsEverything() {
+        TestPrints.print()
+        TestPrints.print()
+        val activity = open()
+
+        TestPrints.clickDialogButton(activity.tapDeleteAll(), AlertDialog.BUTTON_NEGATIVE)
+
+        assertEquals(2, PrintFiles.files(context).size)
+        assertEquals(2, TestPrints.notificationCount())
+        assertEquals(Retention.ONE_DAY.checkIntervalMs, cleanupJob()!!.intervalMillis)
+        assertTrue(activity.cacheText(), activity.cacheText().startsWith("2 PDFs, "))
+    }
+
+    // Share all (#81): every saved PDF goes to one app through the share sheet.
+
+    private fun expectedUri(name: String): Uri = Uri.parse("content://${context.packageName}.files/prints/$name")
+
+    @Suppress("DEPRECATION")
+    private fun MainActivity.shareAll(): Intent {
+        findViewById<Button>(R.id.button_share_all).performClick()
+        val chooser = shadowOf(this).nextStartedActivity
+        assertNotNull("Share all should open the share sheet", chooser)
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        return chooser.getParcelableExtra(Intent.EXTRA_INTENT)!!
+    }
+
+    @Test
+    fun shareAllSendsEveryPdfToOneApp() {
+        TestPrints.assumeFileProviderPaths()
         TestPrints.add(ageMs = 2 * HOUR, name = "older.pdf")
         TestPrints.add(ageMs = HOUR, name = "newer.pdf")
 
-        assertEquals(listOf("newer.pdf", "older.pdf"), open().savedNames())
-    }
+        val send = open().shareAll()
 
-    private fun MainActivity.tapSaved(button: Int) {
-        savedRows().getChildAt(0).findViewById<Button>(button).performClick()
-    }
-
-    @Test
-    fun savedPdfCanBeSharedOrOpenedAgain() {
-        TestPrints.add(name = "kept.pdf")
-        val activity = open()
-
-        listOf(R.id.button_saved_share to "share", R.id.button_saved_open to "open").forEach { (button, mode) ->
-            activity.tapSaved(button)
-
-            val started = shadowOf(activity).nextStartedActivity
-            assertEquals(HandoffActivity::class.java.name, started?.component?.className)
-            assertEquals("kept.pdf", started.getStringExtra("file"))
-            assertEquals(mode, started.getStringExtra("mode"))
-        }
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, send.action)
+        assertEquals("application/pdf", send.type)
+        @Suppress("DEPRECATION")
+        val streams = send.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+        assertEquals("in print order", listOf(expectedUri("older.pdf"), expectedUri("newer.pdf")), streams)
+        assertEquals(2, send.clipData!!.itemCount)
+        assertEquals(expectedUri("newer.pdf"), send.clipData!!.getItemAt(1).uri)
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertNull("the user picks the app", send.component)
     }
 
     @Test
-    fun deletingASavedPdfRemovesItsFileNotificationAndJob() {
-        val file = TestPrints.print()
-        val activity = open()
+    fun shareAllWithOnePdfSendsItAlone() {
+        TestPrints.assumeFileProviderPaths()
+        TestPrints.add(name = "only.pdf")
 
-        activity.tapSaved(R.id.button_saved_delete)
+        val send = open().shareAll()
 
-        assertFalse(file.exists())
-        assertEquals(0, TestPrints.notificationCount())
-        assertNull(cleanupJob())
-        assertEquals(emptyList<String>(), activity.savedNames())
-        assertEquals(context.getString(R.string.cache_empty), activity.cacheText())
+        // Some apps take a single PDF but not several, so one file goes as a plain send.
+        assertEquals(Intent.ACTION_SEND, send.action)
+        @Suppress("DEPRECATION")
+        assertEquals(expectedUri("only.pdf"), send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+        assertEquals(expectedUri("only.pdf"), send.clipData!!.getItemAt(0).uri)
+        assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
+
+    @Test
+    fun shareAllKeepsTheFilesAndNotifications() {
+        TestPrints.assumeFileProviderPaths()
+        TestPrints.print()
+        open().shareAll()
+        assertEquals(1, PrintFiles.files(context).size)
+        assertEquals(1, TestPrints.notificationCount())
     }
 
     private fun setNotifications(on: Boolean) =
         shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(on)
-
-    private fun MainActivity.visibility(id: Int): Int = findViewById<View>(id).visibility
 
     @Test
     fun notificationsOnShowsNoButtonOrWarning() {

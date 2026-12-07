@@ -1,6 +1,6 @@
 # App text review
 
-Status: applied in `strings.xml` on Dec 1, 2026. The "Now" column shows the old text. `intro_body` and `about_privacy_body` were revised on Dec 5, 2026 to say deletion can be late (#46).
+Status: applied in `strings.xml` on Dec 1, 2026. The "Now" column shows the old text. `intro_body` and `about_privacy_body` were revised on Dec 5, 2026 to say deletion can be late (#46). The Settings screen, Share all and the Delete all dialog were added on Dec 7, 2026 (#84, #81, #40); `intro_body` now says "in Settings" instead of "below".
 
 Every piece of text a person sees in the app, from `app/src/main/res/values/strings.xml` (the layouts and code have no text of their own). Target: grade 5 reading level or lower. Grades are rough Flesch-Kincaid estimates for strings of 10 words or more. `%1$s` and `%2$d` are filled in by the app.
 
@@ -85,3 +85,13 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `error_open_failed` | (new) | That did not work. The PDF is still saved. | Says nothing was lost. |
 | `error_notifications_off` | (new) | Turn on notifications for Print to App, then print again. | Says what to do. |
 | `notifications_off` | (new) | Notifications are off. You cannot print until you turn them on. | Warns before a print fails. |
+| `intro_body` (Dec 7) | …after the time you pick below… | …after the time you pick in Settings… | Retention moved to the Settings screen (#84). |
+| `retention_choices` | (new) | 1 hour / 24 hours / 7 days | The drop-down's choices reuse `retention_1h`, `retention_24h`, `retention_7d` (#82). |
+| `retention_body` | (new) | After this time, the app deletes the PDF. This can be late. | Says what the setting does, and that deletion isn't exact. (grade 2) |
+| `button_share_all` | (new) | Share all | Also the share sheet's title. |
+| `title_delete_all[one]` | (new) | Delete %1$d PDF? | Same form as "Delete %1$s?" for printers. |
+| `title_delete_all[other]` | (new) | Delete %1$d PDFs? | |
+| `delete_all_body` | (new) | That is %1$s. Their notifications go away too. You cannot undo this. | %1$s is the total size, e.g. "1.2 MB". (grade 2) |
+| `button_settings` | (new) | Settings | Opens the Settings screen. |
+| `title_settings` | (new) | Settings | |
+| `section_notifications` | (new) | Notifications | Heading on the Settings screen. |

@@ -39,6 +39,11 @@
             </intent-filter>
         </activity>
 
+        <!-- How long to keep PDFs and the notifications status; opened from the setup screen. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
         <!-- Version, licences and privacy statement; opened from the setup screen. -->
         <activity
             android:name=".AboutActivity"

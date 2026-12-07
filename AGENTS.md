@@ -56,7 +56,9 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - `Notifications` — channel and "ready" notification.
 - `HandoffActivity` — invisible activity that opens the share sheet or viewer.
 - `DismissReceiver` — deletes the file on notification dismiss.
-- `MainActivity` — setup screen, retention setting, Clear all.
+- `MainActivity` — setup screen, quick printers, Saved PDFs count with Share all and Delete all.
+- `SettingsActivity` — retention drop-down and notifications status.
+- `NotificationSetup` — notifications status and Allow notifications flow, shared by both screens.
 
 ## Working practices
 

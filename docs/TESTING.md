@@ -135,14 +135,15 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 
 **Cleanup and settings (M2)**
 
-1. Retention shows **24 hours** on a fresh install, in light and dark mode.
+1. Tap **Settings** on the setup screen. **Keep PDFs for** shows **24 hours** on a fresh install, in light and dark mode. Tap it: the drop-down lists 1 hour, 24 hours and 7 days, and is easy to read in both modes. Back returns to the setup screen.
 2. Print a page. `get-job-state` shows the job; the interval is 1 h.
 3. **(debug only)** Age the file and force a run: the file and its notification are gone. With no files left, `get-job-state` says "Could not find job 1".
-4. **(debug only)** Print, open the app, pick **1 hour**: the interval changes to 15 min. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
-5. **(debug only)** Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
-6. **(debug only)** Print once and dismiss the notification: `ls` is empty, no job.
-7. **(debug only)** Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
-8. **(debug only)** Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**. **(automated)**
+4. **(debug only)** Print, open the app, tap **Settings**, pick **1 hour**: the interval changes to 15 min. Close and reopen Settings: it still shows 1 hour. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
+5. **(debug only)** Set 24 hours again. Print twice. The setup screen says "2 PDFs, …". Tap **Delete all**: a dialog asks "Delete 2 PDFs?" with their size. Tap **Cancel**: nothing changes. Tap **Delete all** again and **Delete**: both notifications go, `ls` is empty, no job, and **Share all** and **Delete all** are hidden. **(automated, with one PDF)**
+6. Print twice, tap **Share all**, and send to an app that takes several files (Gmail, Drive): both PDFs arrive. With one PDF saved, **Share all** works with an app that takes only one file. The notifications stay.
+7. **(debug only)** Print once and dismiss the notification: `ls` is empty, no job.
+8. **(debug only)** Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
+9. **(debug only)** Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**. **(automated)**
 
 **Safe saving (M6)**
 
@@ -175,8 +176,8 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **Recovery and notifications off (M6)**
 
-1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: the PDF is listed under **Saved PDFs**. **Share** and **Open** work; **Delete** removes the row. **(automated)**
-2. Print, reboot, open the app: the PDF is still listed.
+1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: **Saved PDFs** says "1 PDF, …". **Share all** opens the share sheet with the PDF; **Delete all** asks, then deletes it. **(automated)**
+2. Print, reboot, open the app: the PDF is still counted under **Saved PDFs**.
 3. Turn notifications off:
 
    ```powershell
@@ -184,7 +185,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
    ```
 
    Print from Chrome: the job fails with "Turn on notifications for Print to App, then print again." (check where Android shows it) and no new file is saved.
-4. Open the app: it says notifications are off. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
+4. Open the app: it says notifications are off, and so does **Settings**. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
 5. **(debug only)** Block only the channel (**automated** up to the failed job and no file; the app screen and turning it back on are manual): in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
 
    ```powershell
