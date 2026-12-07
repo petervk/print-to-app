@@ -7,13 +7,15 @@ plugins {
     id("com.android.application")
 }
 
-// Short git commit id shown on the About screen. CI passes GITHUB_SHA; local builds ask git.
-val buildId: Provider<String> = providers.environmentVariable("GITHUB_SHA").map { it.take(7) }.orElse(
+// Short git commit id shown on the About screen. CI passes GITHUB_SHA; local builds ask git. Both
+// take the first 7 characters of the full id: `git rev-parse --short=7` can return more when 7 is
+// ambiguous, and then a local or F-Droid build of the same commit would differ from CI's (#68).
+val buildId: Provider<String> = providers.environmentVariable("GITHUB_SHA").orElse(
     providers.exec {
-        commandLine("git", "rev-parse", "--short=7", "HEAD")
+        commandLine("git", "rev-parse", "HEAD")
         isIgnoreExitValue = true
-    }.standardOutput.asText.map { it.trim().ifEmpty { "unknown" } },
-)
+    }.standardOutput.asText.map { it.trim() },
+).map { it.take(7).ifEmpty { "unknown" } }
 
 // Release version, from a vMAJOR.MINOR.PATCH tag (spec, Versioning and signing).
 // versionCode = major * 1,000,000 + minor * 1,000 + patch, so it rises with the version and the same
