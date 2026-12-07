@@ -1,0 +1,12 @@
+// Test fixture for scripts/test-policy-checks.sh (#62). Adds POLICY_FIXTURE_DEPENDENCY to :app's
+// implementation dependencies: a group:artifact:version module, or a path ending in .jar, which is
+// added as a local file dependency. Never used by a real build.
+def dependency = System.getenv('POLICY_FIXTURE_DEPENDENCY')
+if (!dependency) throw new GradleException('Set POLICY_FIXTURE_DEPENDENCY')
+
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    project.pluginManager.withPlugin('com.android.application') {
+        project.dependencies.add('implementation', dependency.endsWith('.jar') ? project.files(dependency) : dependency)
+    }
+}

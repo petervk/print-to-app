@@ -1,6 +1,7 @@
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 
 plugins {
     id("com.android.application")
@@ -161,6 +162,8 @@ dependencies {
 /**
  * Policy check (spec, Testing tier 1): fails if the release runtime classpath contains any library
  * outside release-classpath-allowlist.txt, so a test library or SDK can never ship in the APK.
+ * It fails closed (#62): a local file dependency, an unresolved dependency or an empty result fails
+ * too, since none of them can be checked against the allowlist.
  */
 abstract class CheckReleaseClasspath : DefaultTask() {
     @get:InputFile
@@ -170,6 +173,10 @@ abstract class CheckReleaseClasspath : DefaultTask() {
     @get:Internal
     abstract val rootComponent: Property<ResolvedComponentResult>
 
+    /** File names of local file dependencies (`files(...)`), which have no group:artifact. */
+    @get:Input
+    abstract val fileDependencies: ListProperty<String>
+
     @TaskAction
     fun check() {
         val allowed = allowlist.get().asFile.readLines()
@@ -177,15 +184,34 @@ abstract class CheckReleaseClasspath : DefaultTask() {
             .filter { it.isNotEmpty() }
             .toSet()
         val found = sortedSetOf<String>()
+        val unresolved = sortedSetOf<String>()
         val seen = mutableSetOf<ResolvedComponentResult>()
         fun walk(component: ResolvedComponentResult) {
             if (!seen.add(component)) return
             (component.id as? ModuleComponentIdentifier)?.let { found += "${it.group}:${it.module}" }
-            component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { walk(it.selected) }
+            component.dependencies.forEach { dependency ->
+                when (dependency) {
+                    is ResolvedDependencyResult -> walk(dependency.selected)
+                    is UnresolvedDependencyResult -> unresolved += dependency.attempted.displayName
+                }
+            }
         }
         walk(rootComponent.get())
 
         logger.lifecycle("Release runtime classpath:\n" + found.joinToString("\n") { "  $it" })
+        val files = fileDependencies.get()
+        if (files.isNotEmpty()) {
+            throw GradleException(
+                "Local file dependencies can't be checked against the allowlist: ${files.joinToString()}. " +
+                    "Use a module dependency instead.",
+            )
+        }
+        if (unresolved.isNotEmpty()) {
+            throw GradleException("Unresolved dependencies can't be checked: ${unresolved.joinToString()}.")
+        }
+        if (found.isEmpty()) {
+            throw GradleException("The release runtime classpath came back empty; expected at least androidx.core.")
+        }
         val extra = found - allowed
         if (extra.isNotEmpty()) {
             throw GradleException(
@@ -205,7 +231,13 @@ val checkReleaseClasspath = tasks.register<CheckReleaseClasspath>("checkReleaseC
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val root = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
-        checkReleaseClasspath.configure { rootComponent.set(root) }
+        // Declared after the dependencies block has run, so every file dependency is listed by now.
+        val files = variant.runtimeConfiguration.allDependencies.withType(FileCollectionDependency::class.java)
+            .flatMap { dependency -> dependency.files.files.map { it.name } }
+        checkReleaseClasspath.configure {
+            rootComponent.set(root)
+            fileDependencies.set(files)
+        }
     }
 }
 

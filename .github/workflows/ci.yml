@@ -57,6 +57,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew --stacktrace :app:checkReleaseClasspath
 
+      # Each policy check must reject bad input: a disallowed module, a local JAR, an unresolved
+      # dependency and an extra permission (#62).
+      - name: Policy checks reject bad input
+        if: ${{ !cancelled() }}
+        run: scripts/test-policy-checks.sh
+
       - name: Upload APKs
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
