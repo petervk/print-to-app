@@ -6,7 +6,7 @@ The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions
 
 | Tier | What | Where |
 | --- | --- | --- |
-| 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`) | CI, every PR |
+| 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`), no plan files left in `.planning/` (`scripts/check-no-plan-files.sh`, ready PRs only) | CI, every PR |
 | 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, `PinnedPrinter` and its stored text form | `app/src/test`, CI |
 | 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session, `PrinterStore`, target picker | `app/src/test`, CI |
 | 4 | Emulator end-to-end: print through the system print dialog with UI Automator (`PrintToShareEndToEndTest`), and the device checklist steps an emulator can run (`DeviceChecklistTest`, marked **(automated)** below) | `app/src/androidTest`, nightly |
