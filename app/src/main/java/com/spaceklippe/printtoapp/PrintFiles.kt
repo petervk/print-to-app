@@ -51,6 +51,9 @@ object PrintFiles {
         return file
     }
 
+    /** The message a failed print job shows, as a string resource (#49). Stub: not done yet. */
+    fun failureMessage(error: Throwable): Int = R.string.error_print_failed
+
     /** Looks up a file by bare name; rejects anything that could escape the prints folder. */
     fun resolve(context: Context, name: String): File? {
         if (!FileNames.isSafe(name) || name.endsWith(TEMP_SUFFIX)) return null

@@ -1,5 +1,7 @@
 package com.spaceklippe.printtoapp
 
+import android.system.ErrnoException
+import android.system.OsConstants
 import com.spaceklippe.printtoapp.TestPrints.HOUR
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
@@ -164,6 +166,22 @@ class PrintFilesTest {
         assertThrows(IOException::class.java) { PrintFiles.save(context, "".byteInputStream()) }
 
         assertEquals(emptyList<String>(), PrintFiles.dir(context).list().orEmpty().toList())
+    }
+
+    private fun message(error: Throwable): String = context.getString(PrintFiles.failureMessage(error))
+
+    @Test
+    fun runningOutOfSpaceSaysThePhoneIsFull() {
+        // What a FileOutputStream write throws on Android when storage is full.
+        val full = IOException("write failed: ENOSPC (No space left on device)", ErrnoException("write", OsConstants.ENOSPC))
+
+        assertEquals("Your phone is out of space. Delete some files, then print again.", message(full))
+    }
+
+    @Test
+    fun otherFailuresShowThePlainMessageNotTheExceptionText() {
+        assertEquals("The PDF could not be saved. Try again.", message(IOException("Could not rename x.pdf.part")))
+        assertEquals("The PDF could not be saved. Try again.", message(SecurityException("Permission denied")))
     }
 
     /** Gives a few bytes, then fails, like a copy that is cut off. */
