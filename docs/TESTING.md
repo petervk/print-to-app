@@ -120,6 +120,28 @@ Notes:
 - Print real web pages from Chrome. A `data:` URL typed into the address bar becomes a search, so it can't be used as a quick test page.
 - Sideloaded builds may trigger a Google Play Protect "send app for a security check?" prompt. Tap **Don't send**; the install continues.
 
+## API level and failure-case matrix
+
+Run the checklist below on the levels in the first table, and the cases in the second. "Emulator" means it can run on an emulator without touching a phone; nightly CI covers API 35 and 36 only (`e2e.yml`), so every other level is a by-hand emulator run (Android Studio, one device connected). The minimum and target levels are in the spec; this table is why each level is on the list.
+
+| API | Why it matters | Check | Where |
+|---|---|---|---|
+| 26 (minSdk, Android 8.0) | Oldest supported. Notification channels exist but there is no notification permission; `JobScheduler` periodic jobs and the print service must work | Print, notification **Share** and **Open**, cleanup job scheduled (`get-job-state`), Delete all | Emulator (`google_apis` x86, 26) |
+| 30+ (Android 11) | Package visibility: without the `<queries>` entry for PDF share targets the picker and pinned printers find no apps | Add printer lists apps that take a PDF; a pinned printer hands off to its target | Emulator (30 or 31) |
+| 33+ (Android 13) | `POST_NOTIFICATIONS` is a runtime permission | Fresh install: the app asks; deny, then print: the job fails with the notifications-off message; Allow notifications flow works (see "Recovery and notifications off") | Emulator (33 or 34) |
+| 35, 36 (36 = targetSdk) | Nightly CI levels. The spooler's "Use Print to App?" approval dialog appears here | Nightly `DeviceChecklistTest` green; the full checklist by hand on a release build | CI emulator, then the phone's own level by hand |
+| 37 | Newest; the local emulator is `Medium_Phone_API_37.0` | Full tier 4 run, plus "Print service on/off status" | Emulator |
+
+| Failure case | Expected | Where |
+|---|---|---|
+| Notifications denied or channel off | Job fails with the notifications-off message; no file is left; turning it on again works | Channel: automated. Permission revoke: manual (it stops the test's own process). Run on API 33+ |
+| Low storage | "Your phone is out of space..." and no `.part` file; printing works again after freeing space | Emulator only; see "Recovery and notifications off", storage full |
+| Rapid jobs | Print five times in quick succession: five distinct files (no overwrites), five notifications, setup screen counts 5, one cleanup job | Emulator or phone; by hand (the checklist's print-twice steps cover two) |
+| Reboot | No cleanup job after restart, files still there; the next print or app open runs cleanup and reschedules | Emulator (`adb reboot`); see the "Reboot gap" step |
+| No PDF viewer | **Open** shows a message instead of crashing and keeps the notification | Automated up to the viewer launch (CI images have no PDF app); on an image with no viewer, check the message by hand |
+| Target uninstalled | Printer shows unavailable; Print to App still works; reinstalling restores it | Emulator; see "Pinned printers", steps 8 and 9 |
+| Target updated so it drops PDFs | "... no longer takes PDFs"; hand-off uses the share sheet | Robolectric only (#57); can't be staged on an emulator without a custom APK |
+
 ## Checklist
 
 Steps marked **(automated)** are covered by `DeviceChecklistTest` on the nightly emulator run; check its latest result in Actions → **End-to-end (emulator)** instead of repeating them, and still run them by hand on a release build. The share target receiving the file, printing from Chrome and Gmail, the notification permission revoke and the deny-then-settings flow stay manual.
