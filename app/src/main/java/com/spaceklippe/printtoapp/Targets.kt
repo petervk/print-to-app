@@ -54,6 +54,14 @@ internal object Targets {
             .sortedBy { it.appLabel.lowercase() + "\u0000" + it.activityLabel.lowercase() }
     }
 
+    /** The icon of [component], as the share sheet and picker show it; null if it is no longer installed (#90). */
+    fun icon(context: Context, component: ComponentName): Drawable? =
+        try {
+            context.packageManager.getActivityIcon(component)
+        } catch (e: PackageManager.NameNotFoundException) {
+            null
+        }
+
     /**
      * Whether [component] is installed and still takes a shared PDF: an app update can keep the activity
      * but stop exporting it or drop its PDF share filter (#57).

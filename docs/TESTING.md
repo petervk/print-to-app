@@ -67,7 +67,7 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `AddPrinterActivity.loader`: tests swap in an executor they step by hand (approved Dec 7, 2026, #63) | The loading state, the list filling in, a result after the screen closes | Real thread timing, how slow the query is on a phone |
-| `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
+| `ShareSpoolerService.printers()`, `pinnedFor()`, `printerIcon()`, session `publish`/`unpublish` | Printers offered, and their icons | The real spooler and job handling |
 | Instrumented tests on an emulator (`app/src/androidTest`): print through the real dialog with `PrintDriver`, then check notifications (by tag), the shade's actions, the share sheet, the setup screen and `cache/prints` (approved Dec 6, 2026, #85) | The real spooler, job failures, notification actions, hand-off, expiry at hand-off, orphan cleanup | Real source apps (Chrome, Gmail), the share target receiving the file, OEM behaviour, reboots |
 
 ### Tier 4 status (Dec 6, 2026): passing on CI emulators
@@ -161,13 +161,13 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 1. Open the app. **Quick printers** says "No quick printers yet." Tap **Add quick printer**: the screen opens at once, may show "Looking for apps…" briefly, then lists installed apps that accept a PDF, with icons (#63). Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
-2. Print from Chrome. The print dialog's printer list now has **Claude** as well as **Print to App**. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
+2. Print from Chrome. The print dialog's printer list now has **Claude**, with Claude's icon, as well as **Print to App** with the app's own icon (#90). The setup screen's row shows Claude's icon too. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
 3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. On a debug build, check the file name (`ls` above): `...-print-to-app-claude.pdf`.
 4. Print to **Print to App** again: the share sheet still appears, and the name has no app suffix.
 5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
 6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
 7. Android print settings → Print to App → **Add printer** (the three-dot menu in some versions) opens the same picker.
-8. Uninstall the target app. The setup screen says it isn't installed; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again. A target that is installed but no longer takes PDFs ("Claude no longer takes PDFs. Delete this printer.") needs an app update that drops its share filter, which can't be staged on a phone; the Robolectric tests cover it (#57).
+8. Uninstall the target app. The setup screen says it isn't installed and shows the Print to App icon on that row; the print dialog shows the printer as unavailable and **Print to App** still works. Reinstall it: the printer works again. A target that is installed but no longer takes PDFs ("Claude no longer takes PDFs. Delete this printer.") needs an app update that drops its share filter, which can't be staged on a phone; the Robolectric tests cover it (#57).
 9. Print to a pinned printer, then uninstall its app before tapping the notification. Tapping falls back to the share sheet.
 10. **Delete** the printer and confirm. It disappears from the setup screen and the print dialog.
 11. Dialogs in both modes (#100). Switch dark mode on, then off, and in each mode open the **Printer name** dialog (pick an app on **Add a quick printer**), **Rename**, and **Delete**. Each dialog's background matches the mode, and the title, name, message and buttons are easy to read.
