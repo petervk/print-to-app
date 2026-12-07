@@ -59,6 +59,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - One issue per PR, unless issues must change together (for example #44 and #42).
 - At the end of each milestone, review the code with a fresh model that didn't write it, and file the findings as issues.
+- Every milestone that ships a release has a "Publish vX.Y.Z" issue, made from `.github/ISSUE_TEMPLATE/publish-release.md` and labelled `testing` and `release`. It stays open until the release is published, so the milestone can't close before then. Milestones that change only docs, CI or setup don't need one; their changes go out with the next release.
 
 ## Test-driven development
 
