@@ -9,7 +9,7 @@ The spec's Testing section defines four tiers. Tiers 1–3 run in GitHub Actions
 | 1 | Debug and release (R8) builds, lint (errors fail), release APK permissions (`scripts/check-apk-permissions.sh`), release classpath allowlist (`app/release-classpath-allowlist.txt`) | CI, every PR |
 | 2 | Plain JUnit tests of pure logic: `FileNames`, `Retention`, `PrinterConfig`, `PinnedPrinter` and its stored text form | `app/src/test`, CI |
 | 3 | Robolectric tests: cleanup job, cache, notifications, dismiss, hand-off intents, setup screen, discovery session, `PrinterStore`, target picker | `app/src/test`, CI |
-| 4 | Emulator end-to-end: print through the system print dialog with UI Automator | `app/src/androidTest`, nightly |
+| 4 | Emulator end-to-end: print through the system print dialog with UI Automator (`PrintToShareEndToEndTest`), and the device checklist steps an emulator can run (`DeviceChecklistTest`, marked **(automated)** below) | `app/src/androidTest`, nightly |
 
 Run them locally from the repo root (PowerShell):
 
@@ -24,8 +24,11 @@ Run them locally from the repo root (PowerShell):
 bash scripts/check-apk-permissions.sh app/build/outputs/apk/release/app-release.apk
 
 # Tier 4: EMULATOR ONLY, never a phone, since it changes system settings.
-# Have no other device connected. Prints a test page through the system dialog.
+# Have no other device connected. Prints test pages through the system dialog (about 4 minutes).
 .\gradlew.bat connectedDebugAndroidTest
+# One class or one test:
+.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.spaceklippe.printtoapp.DeviceChecklistTest"
+.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.spaceklippe.printtoapp.DeviceChecklistTest#openHandsThePdfToAViewer"
 ```
 
 Test reports land in `app/build/reports/tests/testDebugUnitTest/index.html`. In Android Studio, right-click `app/src/test` → **Run 'Tests in…'**.
@@ -41,6 +44,13 @@ Notes:
   ```
 
   Also check Settings → Connected devices → Connection preferences → Printing for print services the test switched on or off.
+- Notes on the tier 4 tests (`DeviceChecklistTest`, #85):
+  - They run in the app's process, so they read `cache/prints` directly and age files with `setLastModified`; no `run-as`.
+  - Open is checked with an `ActivityMonitor` that catches the PDF viewer launch without opening a viewer, since CI's `google_apis` images have no PDF app.
+  - Notifications off is tested by switching off the **Print jobs** channel in the system's channel settings (step 5's path). Revoking `POST_NOTIFICATIONS` (step 3) stops the app's process, which is the test's process too, so step 3 stays manual. `appops set … POST_NOTIFICATION` is refused on API 37. Gradle uninstalls the app after the run, which also resets the channel.
+  - A collapsed notification is expanded with its `android:id/expand_button`; a swipe on the row counts as a tap on its body.
+  - Android groups several notifications from one app under a summary tagged `ranker_group`; the tests count only tags ending in `.pdf`.
+  - The failed job's message is read from `dumpsys print` (`status=`). The spooler's "Printer error" notification stays in the shade afterwards.
 - Robolectric downloads an Android runtime jar the first time it runs, so the first local run is slow.
 - A failing classpath check means a library outside the allowlist would ship in the APK. Test libraries belong in `testImplementation` or `androidTestImplementation` only. If an `androidx.core` update pulls in a new dependency, check what it is before adding it to the allowlist.
 - `FileProvider` caches its roots in a static field, so Robolectric tests that build URIs call `TestPrints.resetFileProviderCache()` first.
@@ -57,12 +67,13 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, session `publish`/`unpublish` | Printers offered | The real spooler and job handling |
+| Instrumented tests on an emulator (`app/src/androidTest`): print through the real dialog with `PrintDriver`, then check notifications (by tag), the shade's actions, the share sheet, the setup screen and `cache/prints` (approved Dec 6, 2026, #85) | The real spooler, job failures, notification actions, hand-off, expiry at hand-off, orphan cleanup | Real source apps (Chrome, Gmail), the share target receiving the file, OEM behaviour, reboots |
 
 ### Tier 4 status (Dec 6, 2026): passing on CI emulators
 
 Cause (#43, found Dec 6, 2026 on a local `google_apis` x86_64 API 36 emulator with the `pixel_6` profile, which failed 3 of 3 runs like CI): after Print is tapped, the spooler shows Android's print service warning, *"Use Print to App? Your document may pass through one or more servers…"*, and holds the job in `CREATED` until **OK** is tapped. The test didn't tap it, and since the dialog hides the Print button, the test wrongly logged the job as confirmed. The approval is lost when the app is reinstalled, so every CI run sees the warning. The local Play Store API 37 image doesn't show it. The test now taps **OK** when the warning appears (logged as `APPROVAL`) and only counts the job as confirmed once the warning is gone; with that, the API 36 run passed in 33 s, and the first CI run with the fix passed on API 35 and 36 (Dec 6, 2026). A second, rarer failure remains: in 1 of 3 local API 36 runs the job reached `QUEUED` but Android never bound the print service, and the idle spooler was frozen until the timeout (not yet understood). The test now logs `dumpsys print` as `SLOW` when no PDF has arrived 8 s after confirm, so the nightly runs show where such a job stops. The findings below are from before the cause was known.
 
-`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. Until the fix, the emulator workflow was manual-only. Each run uses about 8 runner-minutes (two API levels, about 4 minutes each; 40 minutes is the per-job timeout), which are free on a public repo.
+`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. Until the fix, the emulator workflow was manual-only. Each run uses about 13 runner-minutes (two API levels, about 6.5 minutes each; 40 minutes is the per-job timeout), which are free on a public repo.
 
 What the CI runs established:
 
@@ -110,14 +121,16 @@ Notes:
 
 ## Checklist
 
+Steps marked **(automated)** are covered by `DeviceChecklistTest` on the nightly emulator run; check its latest result in Actions → **End-to-end (emulator)** instead of repeating them, and still run them by hand on a release build. The share target receiving the file, printing from Chrome and Gmail, the notification permission revoke and the deny-then-settings flow stay manual.
+
 Install with `.\gradlew.bat installDebug`. Enable the service under Settings → Connected devices → Printing, and allow notifications. Android may show its "Your document may pass through one or more servers" warning when you enable the service or first pick the printer: tap **OK**. Check that the README's wording still matches what the device shows.
 
 **Printing and hand-off (M1)**
 
-1. Print a page from Chrome to **Print to App**. A "<title> ready" notification appears.
+1. Print a page from Chrome to **Print to App**. A "<title> ready" notification appears. **(automated, from the app instead of Chrome)**
 2. Tap **Share**: the share sheet opens with the PDF. Send it to an app and check that it arrives.
-3. Print again, tap **Open**: the PDF opens in the default viewer.
-4. **(debug only)** Print again and swipe the notification away: `ls` no longer shows that file.
+3. Print again, tap **Open**: the PDF opens in the default viewer. **(automated up to the viewer launch)**
+4. **(debug only)** Print again and swipe the notification away: `ls` no longer shows that file. **(automated)**
 5. Also print from Gmail and from a web app such as Plan to Eat.
 
 **Cleanup and settings (M2)**
@@ -129,12 +142,12 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 5. **(debug only)** Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
 6. **(debug only)** Print once and dismiss the notification: `ls` is empty, no job.
 7. **(debug only)** Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
-8. **(debug only)** Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**.
+8. **(debug only)** Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**. **(automated)**
 
 **Safe saving (M6)**
 
-1. **(debug only)** Print a long page from Chrome, then run the `ls` command above: there is one `.pdf` and no `.part` file.
-2. **(debug only)** Leave a fake orphan, then open the app: `ls` no longer shows it.
+1. **(debug only)** Print a long page from Chrome, then run the `ls` command above: there is one `.pdf` and no `.part` file. **(automated, 30 pages from the app)**
+2. **(debug only)** Leave a fake orphan, then open the app: `ls` no longer shows it. **(automated)**
 
    ```powershell
    adb shell run-as com.spaceklippe.printtoapp touch cache/prints/orphan.pdf.part
@@ -162,7 +175,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **Recovery and notifications off (M6)**
 
-1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: the PDF is listed under **Saved PDFs**. **Share** and **Open** work; **Delete** removes the row.
+1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: the PDF is listed under **Saved PDFs**. **Share** and **Open** work; **Delete** removes the row. **(automated)**
 2. Print, reboot, open the app: the PDF is still listed.
 3. Turn notifications off:
 
@@ -172,7 +185,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
    Print from Chrome: the job fails with "Turn on notifications for Print to App, then print again." (check where Android shows it) and no new file is saved.
 4. Open the app: it says notifications are off. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
-5. **(debug only)** Block only the channel: in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
+5. **(debug only)** Block only the channel (**automated** up to the failed job and no file; the app screen and turning it back on are manual): in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
 
    ```powershell
    adb shell run-as com.spaceklippe.printtoapp ls cache/prints
