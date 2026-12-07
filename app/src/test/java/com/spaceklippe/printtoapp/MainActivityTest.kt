@@ -2,6 +2,7 @@ package com.spaceklippe.printtoapp
 
 import android.Manifest
 import android.app.AlertDialog
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.view.View
@@ -182,6 +183,37 @@ class MainActivityTest {
         assertEquals(View.GONE, activity.visibility(R.id.text_notifications_on))
         assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
         assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    /** The user turned off only the "Print jobs" channel; the app's notifications are still on. */
+    private fun blockPrintJobsChannel() {
+        setNotifications(true)
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel("prints", "Print jobs", NotificationManager.IMPORTANCE_NONE),
+        )
+    }
+
+    @Test
+    fun blockedPrintJobsChannelCountsAsNotificationsOff() {
+        blockPrintJobsChannel()
+        val activity = open()
+
+        assertEquals(View.GONE, activity.visibility(R.id.text_notifications_on))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
+        assertEquals(View.VISIBLE, activity.visibility(R.id.text_notifications_off))
+    }
+
+    @Test
+    fun withABlockedChannelTheButtonOpensThatChannelsSettings() {
+        blockPrintJobsChannel()
+        val activity = open()
+
+        activity.findViewById<Button>(R.id.button_notifications).performClick()
+
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, started?.action)
+        assertEquals("prints", started.getStringExtra(android.provider.Settings.EXTRA_CHANNEL_ID))
+        assertEquals(context.packageName, started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
     }
 
     @Test
