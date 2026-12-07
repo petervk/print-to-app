@@ -1,0 +1,28 @@
+# Monthly, grouped update PRs for Gradle and GitHub Actions (#71). One PR per ecosystem keeps
+# CI runs down. Every upgrade still needs Peter's approval before merge (AGENTS.md, Dependencies),
+# and Actions stay pinned to commit SHAs: Dependabot updates the SHA and its version comment.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      gradle:
+        patterns: ["*"]
+    labels: ["build"]
+    commit-message:
+      prefix: "Gradle"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: ["build"]
+    commit-message:
+      prefix: "Actions"
