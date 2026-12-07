@@ -154,6 +154,9 @@ class PrintDriver {
         return job
     }
 
+    /** Opens the print dialog from the app for a one-page job, without choosing a printer. */
+    fun openPrintDialog(jobName: String): PrintJob = startPrint(jobName, 1)
+
     private fun startPrint(jobName: String, pages: Int): PrintJob {
         // A fresh task each time: with NEW_TASK alone, a second print's intent goes to the first
         // print's MainActivity, still on top, and no new activity starts.
