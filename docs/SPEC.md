@@ -89,7 +89,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 **Recovery and notifications (decided Dec 5, 2026)**
 
 - FR-17: The setup screen lists saved PDFs, newest first, each with **Share**, **Open** and **Delete**. This is the way back after a cancelled share, a missing viewer, a dismissed hand-off or a reboot. Share from the list always uses the app list, even for a pinned printer's file. A notification is removed only once its hand-off has started something; a launch that fails keeps it and shows a message. Reposting notifications was rejected: it doesn't help while notifications are off.
-- FR-18: While notifications are off, a print job fails with a message to turn them on and nothing is saved. The setup screen says so.
+- FR-18: While notifications are off, a print job fails with a message to turn them on and nothing is saved. The setup screen says so. A blocked **Print jobs** channel counts as off; then **Allow notifications** opens that channel's settings, since the permission is already granted.
 
 ## Distribution and licensing
 

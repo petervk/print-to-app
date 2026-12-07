@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.provider.Settings
 import java.io.File
 
 internal object Notifications {
@@ -27,6 +28,24 @@ internal object Notifications {
         ).apply { description = context.getString(R.string.channel_prints_description) }
         manager.createNotificationChannel(channel)
     }
+
+    /**
+     * True when a "ready" notification would show: the app's notifications are on and the user hasn't
+     * blocked the Print jobs channel. Printing needs this (FR-18).
+     */
+    fun canShow(context: Context): Boolean {
+        val manager = notificationManager(context)
+        return manager.areNotificationsEnabled() && !isChannelBlocked(manager)
+    }
+
+    private fun isChannelBlocked(manager: NotificationManager): Boolean =
+        manager.getNotificationChannel(CHANNEL_PRINTS)?.importance == NotificationManager.IMPORTANCE_NONE
+
+    /** Opens the system settings for the Print jobs channel, where the user can turn it back on. */
+    fun channelSettingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_PRINTS)
 
     /**
      * Android blocks a background service from opening an activity, so the hand-off waits
@@ -78,7 +97,7 @@ internal object Notifications {
             .build()
 
         val manager = notificationManager(context)
-        if (!manager.areNotificationsEnabled()) return
+        if (!canShow(context)) return
         try {
             manager.notify(file.name, ID_READY, notification)
         } catch (e: SecurityException) {
