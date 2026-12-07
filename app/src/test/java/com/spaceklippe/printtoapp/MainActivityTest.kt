@@ -10,12 +10,14 @@ import android.net.Uri
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import com.spaceklippe.printtoapp.TestPrints.HOUR
 import com.spaceklippe.printtoapp.TestPrints.cleanupJob
 import com.spaceklippe.printtoapp.TestPrints.context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -277,6 +279,21 @@ class MainActivityTest {
         assertEquals("Claude", activity.rowText(0, R.id.text_pinned_name))
         assertEquals("Sends to Claude", activity.rowText(0, R.id.text_pinned_status))
         assertEquals("Drive", activity.rowText(1, R.id.text_pinned_name))
+    }
+
+    private fun MainActivity.rowIconResId(index: Int): Int =
+        shadowOf(pinnedRows().getChildAt(index).findViewById<ImageView>(R.id.image_pinned_icon).drawable).createdFromResId
+
+    /** #90: each row shows its target app's icon, and the Print to App icon once the app is gone. */
+    @Test
+    fun rowShowsTheTargetAppsIcon() {
+        pin("Claude", "com.example.claude")
+        pin("Drive", "com.example.drive")
+        TestPrints.uninstall("com.example.drive")
+        val activity = open()
+
+        assertNotEquals(R.drawable.ic_launcher, activity.rowIconResId(0))
+        assertEquals(R.drawable.ic_launcher, activity.rowIconResId(1))
     }
 
     @Test

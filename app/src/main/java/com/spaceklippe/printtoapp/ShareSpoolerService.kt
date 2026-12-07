@@ -1,5 +1,6 @@
 package com.spaceklippe.printtoapp
 
+import android.graphics.drawable.Icon
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -86,6 +87,12 @@ class ShareSpoolerService : PrintService() {
 
     /** The printers the discovery session publishes: Print to App first, then the pinned printers. */
     internal fun printers(): List<PrinterInfo> = listOf(sharePrinter()) + PrinterStore.all(this).map(::pinnedPrinter)
+
+    /**
+     * The icon the print dialog shows for [printerId]: the target app's icon for a pinned printer whose
+     * target is installed, else null, and the dialog keeps the Print to App icon (#90).
+     */
+    internal fun printerIcon(printerId: PrinterId): Icon? = null
 
     /** The pinned printer a job was sent to, or null for Print to App (and for a printer deleted since). */
     internal fun pinnedFor(printerId: PrinterId?): PinnedPrinter? =
