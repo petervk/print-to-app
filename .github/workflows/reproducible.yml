@@ -1,0 +1,87 @@
+# Build reproducibility check (#68), ahead of F-Droid (#29), which rebuilds the app from source
+# and expects the same APK. Builds one commit twice from separate checkouts: the second in a
+# different directory, time zone, locale and umask, with an empty Gradle home (no caches, its own
+# daemon and JDK download). Then compares the two unsigned release APKs byte for byte, and on a
+# difference lists the APK entries that differ. Both builds run on one runner, so the OS image
+# and Android SDK are the same; F-Droid's own build server is the real test (#29).
+# Runs by hand (Actions tab → Reproducible build → Run workflow) and on PRs that change this file.
+name: Reproducible build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/reproducible.yml
+
+permissions:
+  contents: read
+
+jobs:
+  reproducible:
+    name: Two clean builds match
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: a/print-to-app
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: b/somewhere/else
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Unsigned: no release signing variables and no -PdebugSignRelease.
+      - name: Build A
+        working-directory: a/print-to-app
+        env:
+          TZ: UTC
+          LANG: C.UTF-8
+        run: ./gradlew --stacktrace --no-daemon :app:assembleRelease
+
+      - name: Build B (other directory, time zone, locale and umask; empty Gradle home)
+        working-directory: b/somewhere/else
+        env:
+          TZ: Asia/Tokyo
+          LANG: de_DE.UTF-8
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home-b
+        run: |
+          umask 0002
+          ./gradlew --stacktrace --no-daemon :app:assembleRelease
+
+      - name: Tool versions
+        working-directory: a/print-to-app
+        run: |
+          ./gradlew --no-daemon --version
+          echo "Build tools: $(ls "$ANDROID_HOME/build-tools" | tr '\n' ' ')"
+          echo "Runner image: ${ImageOS:-?} ${ImageVersion:-?}"
+
+      - name: APKs are identical
+        run: |
+          a=a/print-to-app/app/build/outputs/apk/release/app-release-unsigned.apk
+          b=b/somewhere/else/app/build/outputs/apk/release/app-release-unsigned.apk
+          sha256sum "$a" "$b"
+          if cmp -s "$a" "$b"; then
+            echo "OK: the two builds are byte-for-byte identical."
+            exit 0
+          fi
+          echo "The APKs differ. Entries whose CRC or size differ (name, size, CRC):"
+          entries() { unzip -v "$1" | awk 'NR > 3 && $1 ~ /^[0-9]+$/ {print $8, $1, $7}' | sort; }
+          diff <(entries "$a") <(entries "$b") || true
+          exit 1
+
+      - name: Upload both APKs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-apks
+          path: |
+            a/print-to-app/app/build/outputs/apk/release/app-release-unsigned.apk
+            b/somewhere/else/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 7
