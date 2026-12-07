@@ -91,6 +91,34 @@ Use for every feature and bug fix that can be tested automatically.
 - Refactor after green, in a review pass before the PR is marked ready.
 - If it can't be automated, add a device checklist step in `docs/TESTING.md`.
 
+## Debugging
+
+Adapted from the systematic-debugging skill in [Superpowers](https://github.com/obra/superpowers); the plugin itself is not used.
+
+- Find the root cause before changing code. Read the whole error or log, reproduce the failure (a failing test, a CI run, or `adb` steps), and check what changed recently.
+- Test one hypothesis at a time with the smallest change that proves or disproves it. Don't stack fixes.
+- When a fix works, add a test at a seam that fails without it, where one can (see "Test-driven development").
+- A failure that crosses components (test, print spooler, our service, share sheet) gets evidence at each boundary first: logs, `adb` output, or a screenshot. The #43 approval dialog was found that way.
+- Each failed fix counts toward the three-strike rule. After three, question the approach, not just the code, when asking Peter.
+
+## Verifying before saying it's done
+
+Adapted from Superpowers' verification-before-completion skill.
+
+- Don't say something passes, works or is fixed without fresh evidence from after the last change. A run from before the last push doesn't count, nor does "it should work".
+- A hand-off names its evidence: the CI check runs and the commit they ran on, the test that went red then green, or the device step that was run.
+- Say plainly what wasn't verified, especially anything only a real device or the nightly emulator run can show.
+- Check a subagent's or another session's "done" against the diff and CI before passing it on.
+
+## Handling review findings
+
+Adapted from Superpowers' receiving-code-review skill. Covers the end-of-milestone reviews and PR review comments.
+
+- Check each finding against the code and the spec before changing anything. A reviewer, human or model, can be wrong about this codebase.
+- If a finding is wrong or conflicts with `docs/SPEC.md` or these rules, push back with the reason instead of applying it.
+- If any finding in a batch is unclear, ask about it before implementing the others; they may be related.
+- Fix one finding at a time and test each. Larger or separate findings become issues, per "Working practices".
+
 ## Commits
 
 Plain-English commit messages: a short summary line, then what changed and why.
