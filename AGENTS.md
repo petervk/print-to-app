@@ -14,7 +14,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Build
 
-- Gradle wrapper 9.9.2, AGP 9.5.3 with built-in Kotlin (no `org.jetbrains.kotlin.android` plugin; set Kotlin options in the top-level `kotlin { compilerOptions { } }` block), Java 17 target. The Gradle daemon runs on JDK 21, set in `gradle/gradle-daemon-jvm.properties` and downloaded automatically by the foojay toolchain resolver.
+- Gradle wrapper 9.9.3, AGP 9.5.3 with built-in Kotlin (no `org.jetbrains.kotlin.android` plugin; set Kotlin options in the top-level `kotlin { compilerOptions { } }` block), Java 17 target. The Gradle daemon runs on JDK 21, set in `gradle/gradle-daemon-jvm.properties` and downloaded automatically by the foojay toolchain resolver. `gradle-wrapper.properties` pins `distributionSha256Sum`; when upgrading Gradle by hand, update it from gradle.org/release-checksums (CI checks it with `scripts/check-wrapper-checksum.sh`).
 - Don't add AGP opt-out flags (`android.builtInKotlin=false`, `android.newDsl=false` and similar) to `gradle.properties`; AGP 10 removes them. Migrate instead.
 - `./gradlew assembleDebug` (Windows: `.\gradlew.bat installDebug` with a phone connected).
 - Release-build smoke test: `.\gradlew.bat installRelease -PdebugSignRelease` (debug-signed, local only). Use it to check that R8 shrinking hasn't broken the print flow. Real release signing and versions come from environment variables and the `v*` tag (spec, Versioning and signing); never commit a keystore or password.
