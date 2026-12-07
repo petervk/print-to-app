@@ -53,4 +53,21 @@ class RetentionTest {
         assertTrue(Retention.ONE_DAY.isExpired(now - 25 * hour, now))
         assertFalse(Retention.ONE_WEEK.isExpired(now - 25 * hour, now))
     }
+
+    @Test
+    fun fileModifiedSlightlyInTheFutureIsKept() {
+        // Clock set back by less than the retention period: keep, it expires once the clock catches up.
+        val now = 1_000_000_000_000L
+        assertFalse(Retention.ONE_HOUR.isExpired(now + 1, now))
+        assertFalse(Retention.ONE_HOUR.isExpired(now + hour, now))
+    }
+
+    @Test
+    fun fileModifiedFurtherInTheFutureThanTheRetentionPeriodIsExpired() {
+        // Clock set back by more than the retention period: no real file can be this new, so delete it.
+        val now = 1_000_000_000_000L
+        assertTrue(Retention.ONE_HOUR.isExpired(now + hour + 1, now))
+        assertTrue(Retention.ONE_DAY.isExpired(now + 25 * hour, now))
+        assertFalse(Retention.ONE_WEEK.isExpired(now + 25 * hour, now))
+    }
 }
