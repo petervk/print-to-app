@@ -88,8 +88,19 @@ Use for every feature and bug fix that can be tested automatically.
 - Red must be an assertion failure for the expected reason, not a compile error. In cloud sessions, push the test (with stubs if needed) to a draft PR, confirm CI fails, then push the fix.
 - Test behaviour, not implementation. Expected values are literals or come from the spec, never recomputed the way the code does it.
 - Fake only Android or system boundaries, not our own classes.
-- Refactor after green, in a review pass before the PR is marked ready.
+- Refactor after green, in a review pass before the PR is marked ready: run the `code-simplifier` agent (or `/simplify`) once on the PR's diff, by hand, never after each slice. It must not change behaviour; CI has to be green again on the refactored commit.
 - If it can't be automated, add a device checklist step in `docs/TESTING.md`.
+
+## Kotlin style
+
+Followed by every session and by the `code-simplifier` agent in the refactor pass.
+
+- Clarity over brevity. Prefer `when` to `if`/`else if` chains and nested `if` expressions.
+- Don't nest scope functions (`let`, `also`, `run`, `apply`); one level is fine, beyond that use a local `val`.
+- No `!!` in `app/src/main`. Handle null explicitly, or use `checkNotNull` with a message where null is a bug.
+- Keep pure logic in Context-free objects (see "Build"); Android classes stay thin.
+- Comments explain why, not what. Delete ones that restate the code.
+- Platform APIs over new helpers or libraries (see "Hard rules").
 
 ## Debugging
 
