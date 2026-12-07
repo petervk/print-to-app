@@ -62,7 +62,7 @@ class ManifestPolicyTest {
 
     @Test
     fun fileProviderIsPrivateAndGrantsPerUri() {
-        val provider = packageInfo().providers.single { it.name == "androidx.core.content.FileProvider" }
+        val provider = packageInfo().providers!!.single { it.name == "androidx.core.content.FileProvider" }
         assertEquals("$pkg.files", provider.authority)
         assertFalse("other apps reach files only through a per-URI grant", provider.exported)
         assertTrue(provider.grantUriPermissions)
