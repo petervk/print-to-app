@@ -81,7 +81,7 @@ The print flow can only be tested on a real phone: a PrintService needs a real s
 
 ## Useful commands
 
-`run-as` works only on debug builds.
+`run-as` works only on debug builds. Checklist steps that need it (to list or age the cached files) are marked **(debug only)**; on a release build, skip them and list them in the Publish issue.
 
 ```powershell
 # List the cached PDFs
@@ -105,6 +105,7 @@ Notes:
 - Don't run `dumpsys jobscheduler` unfiltered: it prints hundreds of lines and ignores a package argument. A "Broken pipe" message after `grep -m` is harmless.
 - `adb shell` treats `<` and `>` as redirects, so never paste a `<placeholder>` literally.
 - After a forced run, Android places the next periodic window two to three hours out. That's expected.
+- Print real web pages from Chrome. A `data:` URL typed into the address bar becomes a search, so it can't be used as a quick test page.
 - Sideloaded builds may trigger a Google Play Protect "send app for a security check?" prompt. Tap **Don't send**; the install continues.
 
 ## Checklist
@@ -116,24 +117,24 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 1. Print a page from Chrome to **Print to App**. A "<title> ready" notification appears.
 2. Tap **Share**: the share sheet opens with the PDF. Send it to an app and check that it arrives.
 3. Print again, tap **Open**: the PDF opens in the default viewer.
-4. Print again and swipe the notification away: `ls` no longer shows that file.
+4. **(debug only)** Print again and swipe the notification away: `ls` no longer shows that file.
 5. Also print from Gmail and from a web app such as Plan to Eat.
 
 **Cleanup and settings (M2)**
 
 1. Retention shows **24 hours** on a fresh install, in light and dark mode.
 2. Print a page. `get-job-state` shows the job; the interval is 1 h.
-3. Age the file and force a run: the file and its notification are gone. With no files left, `get-job-state` says "Could not find job 1".
-4. Print, open the app, pick **1 hour**: the interval changes to 15 min. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
-5. Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
-6. Print once and dismiss the notification: `ls` is empty, no job.
-7. Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
-8. Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**.
+3. **(debug only)** Age the file and force a run: the file and its notification are gone. With no files left, `get-job-state` says "Could not find job 1".
+4. **(debug only)** Print, open the app, pick **1 hour**: the interval changes to 15 min. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
+5. **(debug only)** Set 24 hours again. Print twice, tap **Delete all**: both notifications go, `ls` is empty, no job.
+6. **(debug only)** Print once and dismiss the notification: `ls` is empty, no job.
+7. **(debug only)** Reboot gap: print, reboot. No job is scheduled, but the file is still there. Age it and open the app: it is deleted.
+8. **(debug only)** Late job: print, age the file but don't force a run, then tap **Share** on the notification. It says "That PDF was deleted. Print it again.", no share sheet opens, and `ls` no longer shows the file. Repeat with **Open**.
 
 **Safe saving (M6)**
 
-1. Print a long page from Chrome, then run the `ls` command above: there is one `.pdf` and no `.part` file.
-2. Leave a fake orphan, then open the app: `ls` no longer shows it.
+1. **(debug only)** Print a long page from Chrome, then run the `ls` command above: there is one `.pdf` and no `.part` file.
+2. **(debug only)** Leave a fake orphan, then open the app: `ls` no longer shows it.
 
    ```powershell
    adb shell run-as com.spaceklippe.printtoapp touch cache/prints/orphan.pdf.part
@@ -145,7 +146,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 1. Open the app. **Quick printers** says "No quick printers yet." Tap **Add quick printer**: the list shows installed apps that accept a PDF, with icons. Tap Claude, keep the suggested name, **Save**. You return to the setup screen and it lists the printer, "Sends to Claude".
 2. Print from Chrome. The print dialog's printer list now has **Claude** as well as **Print to App**. Choose Claude and print: the notification says "Tap to send the PDF to Claude" with **Send to Claude** and **Open** actions.
-3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. Check the file name (`ls` above): `...-print-to-app-claude.pdf`.
+3. Tap **Send to Claude**: Claude opens with the PDF attached and no share sheet appears. On a debug build, check the file name (`ls` above): `...-print-to-app-claude.pdf`.
 4. Print to **Print to App** again: the share sheet still appears, and the name has no app suffix.
 5. **Rename** the printer to "Work Claude". Reopen the print dialog: the new name shows, and Android still pre-selects it if it was the last printer used.
 6. Add a second printer for an app with several share targets, if you have one: each target is listed separately.
@@ -171,14 +172,14 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
    Print from Chrome: the job fails with "Turn on notifications for Print to App, then print again." (check where Android shows it) and no new file is saved.
 4. Open the app: it says notifications are off. Tap **Allow notifications** and deny: the system notification settings open. Turn them on and return: the screen says they are on, and printing works.
-5. Block only the channel: in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
+5. **(debug only)** Block only the channel: in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
 
    ```powershell
    adb shell run-as com.spaceklippe.printtoapp ls cache/prints
    ```
 
    Tap **Allow notifications**: the **Print jobs** channel settings open. Turn it on and return: the screen says notifications are on, and printing works.
-6. Storage full (emulator only, never on your phone): fill the storage, leaving less than the PDF needs:
+6. **(debug only)** Storage full (emulator only, never on your phone): fill the storage, leaving less than the PDF needs:
 
    ```powershell
    adb shell df -h /data

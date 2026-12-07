@@ -16,7 +16,12 @@ winget install --id Git.Git -e
    .\gradlew.bat installDebug
    ```
 
-   The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync. Gradle downloads the JDK 21 it builds with on first run, so `JAVA_HOME` can point at any JDK 17 or newer, including the one bundled with Android Studio.
+   The command line needs `ANDROID_HOME` set to the SDK path (usually `%LOCALAPPDATA%\Android\Sdk`) or a `local.properties` file with `sdk.dir=...`. Android Studio creates `local.properties` on first sync. Gradle downloads the JDK 21 it builds with on first run, so `JAVA_HOME` can point at any JDK 17 or newer, including the one bundled with Android Studio. A plain PowerShell window usually has no `JAVA_HOME`, and `gradlew.bat` then fails with "JAVA_HOME is not set". Point it at the bundled JDK, for this window only or for good:
+
+   ```powershell
+   $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"   # this window only
+   [Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Android\Android Studio\jbr", "User")   # new windows from now on
+   ```
 
    To test a shrunk release build, run `.\gradlew.bat installRelease -PdebugSignRelease`. That signs it with your local debug key, so use it only for testing.
 
@@ -36,6 +41,9 @@ winget install --id Git.Git -e
    ```
 
    It should report that WHPX is usable.
+
+4. In Device Manager, create the emulator from a **Google APIs** system image (not **Google Play**) to match CI (`google_apis`, x86_64). Play images behave differently: for example, they don't show the "Use Print to App?" print service warning that CI sees.
+5. After a cold boot, a "System UI isn't responding" dialog is normal while the emulator settles. Tap **Wait**, not **Close app**.
 
 Run the emulator test (`.\gradlew.bat connectedDebugAndroidTest`) on an emulator only, with one device connected. See [TESTING.md](TESTING.md).
 

@@ -27,6 +27,8 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - The cloud sandbox can't compile: it has no Google Maven or Android SDK. CI is the only build check. After pushing, poll `gh api repos/petervk/print-to-app/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
 - `gh pr create` fails (GraphQL is blocked). Open PRs with `gh api repos/petervk/print-to-app/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/petervk/print-to-app/pulls/N/merge`.
+- Tags can't be pushed (403). Ask Peter to push a release tag from his desktop (`docs/RELEASING.md`), or push it through Remote Control.
+- GitHub won't request a review from the PR author, and the PRs are opened as Peter. Assign the PR to `petervk` instead (`gh api -X POST repos/petervk/print-to-app/issues/N/assignees -f 'assignees[]=petervk'`).
 - Repository settings can't be read or written (403). Give Peter the click path instead of trying.
 - The repo may need attaching each session (`add_repo` with push access). Don't pre-check with curl or `gh repo view`.
 - Branch from `main`. Fetch and merge `main` before opening or updating a PR. Merged branches delete automatically (`delete_branch_on_merge` is on).
@@ -57,6 +59,8 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Working practices
 
+- Every issue gets one type label (`bug`, `enhancement`, `documentation`, `testing` for tests and CI, `question`, `accessibility`) plus one or more area labels (`print service`, `notifications`, `UI`, `settings`, `files`, `build`, `release`). Put it in a milestone.
+- Milestones get due dates a week apart, so GitHub lists them in order. Give a new milestone the next free week.
 - One issue per PR, unless issues must change together (for example #44 and #42).
 - At the end of each milestone, review the code with a fresh model that didn't write it, and file the findings as issues.
 - Every milestone that ships a release has a "Publish vX.Y.Z" issue, made from `.github/ISSUE_TEMPLATE/publish-release.md` and labelled `testing` and `release`. It stays open until the release is published, so the milestone can't close before then. Milestones that change only docs, CI or setup don't need one; their changes go out with the next release.

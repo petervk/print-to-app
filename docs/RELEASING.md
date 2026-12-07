@@ -52,7 +52,7 @@ The SHA256 fingerprint must match the original's. Delete the temporary copy.
 
 Open a **Publish a release** issue in the milestone first (New issue → Publish a release) and tick it off as you go.
 
-1. Tag a commit on `main` and push the tag:
+1. Tag a commit on `main` and push the tag from your desktop. Cloud Claude sessions can't push tags (GitHub answers 403), so a session asks you to do this step, or does it through Remote Control on your computer:
 
    ```powershell
    git switch main
