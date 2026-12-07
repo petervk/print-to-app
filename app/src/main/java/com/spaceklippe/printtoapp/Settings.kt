@@ -13,8 +13,13 @@ enum class Retention(val hours: Int, val checkIntervalMs: Long) {
 
     val millis: Long get() = TimeUnit.HOURS.toMillis(hours.toLong())
 
-    /** True if a file last modified at [lastModified] has passed this retention period at [now]. */
-    fun isExpired(lastModified: Long, now: Long): Boolean = lastModified < now - millis
+    /**
+     * True if a file last modified at [lastModified] has passed this retention period at [now].
+     * Both are UTC epoch milliseconds, so time zones don't matter. A modification time more than one
+     * period in the future means the clock was set back; no real file is that new, so it counts as expired.
+     */
+    fun isExpired(lastModified: Long, now: Long): Boolean =
+        lastModified < now - millis || lastModified > now + millis
 
     companion object {
         val DEFAULT = ONE_DAY
