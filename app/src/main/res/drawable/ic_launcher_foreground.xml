@@ -5,6 +5,13 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Scaled to 0.75 about the centre so the arrow corner (about 41dp out) lands about 31dp out,
+         inside the 33dp safe zone that circle masks keep (#131). -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.75"
+        android:scaleY="0.75">
     <path
         android:pathData="M43.5 27.5H34.5a7 7 0 0 0-7 7V73.5a7 7 0 0 0 7 7H73.5a7 7 0 0 0 7-7V64.5"
         android:strokeColor="@color/brand"
@@ -17,4 +24,5 @@
         android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    </group>
 </vector>
