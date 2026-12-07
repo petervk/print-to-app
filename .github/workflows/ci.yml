@@ -71,6 +71,12 @@ jobs:
         if: ${{ !cancelled() && !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
         run: scripts/check-no-plan-files.sh
 
+      # The wrapper checks the pinned checksum only when it downloads Gradle; this catches a wrong
+      # pin even when the distribution comes from a cache (#67).
+      - name: Gradle distribution checksum matches gradle.org
+        if: ${{ !cancelled() }}
+        run: scripts/check-wrapper-checksum.sh
+
       - name: Upload APKs
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
