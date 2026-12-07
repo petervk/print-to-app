@@ -234,6 +234,14 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
 4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
 
+**Accessibility pass (M7, #56)**
+
+1. Turn on TalkBack. On the setup screen, swipe through every control. Each quick printer's buttons are announced with the printer name ("Rename Work", "Delete Work"), not just "Rename" or "Delete".
+2. Walk setup, the Add quick printer picker, the name and delete dialogs, Saved PDFs and Settings with TalkBack and with a keyboard (`adb shell input keyevent KEYCODE_TAB`). Focus reaches every control in a sensible order and nothing is skipped.
+3. Set font size to the largest (Settings → Display) and repeat on each screen and dialog: text wraps or scrolls and no button is cut off. Check that the Rename and Delete buttons on a quick printer still fit.
+4. Repeat in dark mode. Secondary text and button labels stay readable.
+5. Enable Accessibility Scanner or Android Studio's accessibility check where available: no touch target under 48dp and no contrast warnings.
+
 **Release build**
 
 Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.spaceklippe.printtoapp 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
