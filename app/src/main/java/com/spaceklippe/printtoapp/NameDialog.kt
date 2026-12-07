@@ -14,6 +14,8 @@ internal object NameDialog {
             setSelection(text.length)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             setSingleLine()
+            // The Material default is 45dp; 48dp is the minimum touch target (#132).
+            minHeight = (48 * activity.resources.displayMetrics.density).toInt()
         }
         val pad = (24 * activity.resources.displayMetrics.density).toInt()
         // The builder has no padded setView, so wrap the field in a padded container.

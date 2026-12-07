@@ -1,8 +1,8 @@
-<!-- Source of the app icon (#19). 108 x 108 adaptive-icon canvas; the mark is a 60 x 60 square (24..84), inside the 66 x 66 safe zone.
+<!-- Source of the app icon (#19). 108 x 108 adaptive-icon canvas; the mark is drawn as a 60 x 60 square (24..84) and scaled 0.75 about the centre, so the arrow corner stays inside the 33 radius circle-mask safe zone (#131).
      Box and arrow share the top and right edges, both strokes are 7, both gaps are 6 between the visible ends, and the arrow is symmetrical about the bottom-left to upper-right diagonal. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
 <rect width="108" height="108" fill="#FFFFFF"/>
-<g fill="none" stroke="#0F6E78" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(54 54) scale(0.75) translate(-54 -54)" fill="none" stroke="#0F6E78" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M43.5 27.5H34.5a7 7 0 0 0-7 7V73.5a7 7 0 0 0 7 7H73.5a7 7 0 0 0 7-7V64.5"/>
 <path d="M56.5 27.5H80.5V51.5M80.5 27.5L50.5 57.5"/>
 </g></svg>
