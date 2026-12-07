@@ -10,6 +10,8 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 /**
  * The target picker: lists installed apps that accept a PDF via share. Tapping one asks for a
@@ -56,5 +58,10 @@ class AddPrinterActivity : Activity() {
             }
             return row
         }
+    }
+
+    companion object {
+        /** Runs the target query off the main thread (#63). Test seam: tests swap in an executor they step by hand. */
+        internal var loader: Executor = Executors.newSingleThreadExecutor()
     }
 }

@@ -50,6 +50,7 @@
     <string name="title_name_printer">Printer name</string>
     <string name="title_rename_printer">Rename quick printer</string>
     <string name="title_delete_printer">Delete %1$s?</string>
+    <string name="loading_targets">Looking for apps…</string>
     <string name="no_targets">No app on this phone can take PDFs.</string>
     <string name="printer_added">Added %1$s</string>
 
