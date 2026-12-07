@@ -2,6 +2,8 @@ package com.spaceklippe.printtoapp
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +12,8 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 /**
  * The target picker: lists installed apps that accept a PDF via share. Tapping one asks for a
@@ -20,15 +24,32 @@ class AddPrinterActivity : Activity() {
 
     private val targets = mutableListOf<Target>()
 
+    private val adapter = TargetAdapter()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_printer)
-        targets += Targets.query(this)
 
         val list = findViewById<ListView>(R.id.list_targets)
-        findViewById<TextView>(R.id.text_no_targets).visibility = if (targets.isEmpty()) View.VISIBLE else View.GONE
-        list.adapter = TargetAdapter()
+        list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ -> pick(targets[position]) }
+
+        // The query loads every share target's label and icon, which can be slow with many apps (#63).
+        findViewById<TextView>(R.id.text_loading_targets).visibility = View.VISIBLE
+        val app = applicationContext
+        val main = Handler(Looper.getMainLooper())
+        loader.execute {
+            val found = Targets.query(app)
+            main.post { show(found) }
+        }
+    }
+
+    private fun show(found: List<Target>) {
+        if (isDestroyed) return
+        targets += found
+        adapter.notifyDataSetChanged()
+        findViewById<TextView>(R.id.text_loading_targets).visibility = View.GONE
+        findViewById<TextView>(R.id.text_no_targets).visibility = if (targets.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun pick(target: Target) {
@@ -56,5 +77,10 @@ class AddPrinterActivity : Activity() {
             }
             return row
         }
+    }
+
+    companion object {
+        /** Runs the target query off the main thread (#63). Test seam: tests swap in an executor they step by hand. */
+        internal var loader: Executor = Executors.newSingleThreadExecutor()
     }
 }

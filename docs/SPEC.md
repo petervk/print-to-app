@@ -128,6 +128,7 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
 | `MainActivity` | First-run screen: links to Print services settings and notification permission, quick printers, and Saved PDFs (count, **Share all**, **Delete all** with confirmation); buttons to Settings and About |
 | `SettingsActivity` | Opened from the setup screen's **Settings** button, like About (#84). Retention drop-down (FR-13) and the notifications status with **Allow notifications** (FR-18) |
+| `AddPrinterActivity` | The quick printer picker. Lists share targets from `Targets.query`, which loads every target's label and icon, on a background executor; shows "Looking for apps…" meanwhile and drops a result that arrives after the screen closes (#63, Dec 7, 2026) |
 | `NotificationSetup` | The notifications status and **Allow notifications** flow, shared by the setup and Settings screens |
 | `AboutActivity` (M5) | Opened from the setup screen's **About** button. Shows version name and code and the git short SHA build id (`BuildConfig`), copyright, GPL-3.0 notice, Apache-2.0 notices for the bundled AndroidX and Kotlin libraries, and the privacy statement. Links open in the user's browser. The repo and issue-tracker links show only when `BuildConfig.REPO_PUBLIC` is true, which it has been since the repo went public (Dec 2, 2026) |
 | `PrinterStore` (M4) | Pinned printer list and preferences in `SharedPreferences` |
