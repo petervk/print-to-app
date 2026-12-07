@@ -63,7 +63,7 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 
 | Seam | Catches | Misses |
 | --- | --- | --- |
-| Pure objects (`FileNames`, `JobTitles`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
+| Pure objects (`FileNames`, `JobTitles`, `PrintServiceStatus`, `PrinterConfig`, `Retention`, `PinnedPrinterCodec`) | Naming, rules, stored formats | Android behaviour |
 | `PrinterStore`, `PrintFiles` | Persistence, expiry, cache | Real device storage behaviour |
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `AddPrinterActivity.loader`: tests swap in an executor they step by hand (approved Dec 7, 2026, #63) | The loading state, the list filling in, a result after the screen closes | Real thread timing, how slow the query is on a phone |
@@ -214,3 +214,10 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 **Release build**
 
 Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.spaceklippe.printtoapp 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
+
+**Print service on/off status (#83)**
+
+1. Fresh install, never printed: the setup screen shows the big **Open print settings** button, not "Print to App is on."
+2. Turn on Print to App in print settings, print once from Chrome (tap OK on the warning), open Print to App: it shows **Print to App is on.** and a small **Print settings** link.
+3. Turn Print to App off in print settings and return to the app: the big button is back. Turn it on again: "is on" returns.
+4. Run steps 1 to 3 on API 37 too. If "is on" still shows after step 3, the setting is blocked there: `adb shell settings get secure disabled_print_services` should list `com.spaceklippe.printtoapp/...ShareSpoolerService` while it is off. Tell Claude, and the check will be changed.

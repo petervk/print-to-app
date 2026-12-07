@@ -30,6 +30,8 @@
     <string name="intro_body">Print to App adds a new printer to your phone. When you print from any app, pick Print to App. Then tap the notification to send the PDF to Claude, email, Drive or another app.\n\nYour PDF goes only where you send it. This app cannot use the internet. It deletes old PDFs after the time you pick in Settings, but this can be late.</string>
     <string name="step_enable">1. Turn on Print to App in your print settings</string>
     <string name="button_print_settings">Open print settings</string>
+    <string name="print_service_on">Print to App is on.</string>
+    <string name="button_print_settings_small">Print settings</string>
     <string name="step_notifications">2. Allow notifications</string>
     <string name="button_notifications">Allow notifications</string>
     <string name="notifications_on">Notifications are on.</string>

@@ -24,6 +24,9 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private lateinit var notifications: NotificationSetup
+    private lateinit var printButton: Button
+    private lateinit var printOn: View
+    private lateinit var printLink: Button
     private lateinit var cacheSize: TextView
     private lateinit var shareAllButton: Button
     private lateinit var clearAllButton: Button
@@ -34,7 +37,11 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         Notifications.ensureChannel(this)
 
-        findViewById<Button>(R.id.button_print_settings).setOnClickListener { openPrintSettings() }
+        printButton = findViewById(R.id.button_print_settings)
+        printOn = findViewById(R.id.text_print_on)
+        printLink = findViewById(R.id.button_print_settings_small)
+        printButton.setOnClickListener { openPrintSettings() }
+        printLink.setOnClickListener { openPrintSettings() }
         notifications = NotificationSetup(this)
 
         pinnedList = findViewById(R.id.list_pinned)
@@ -62,8 +69,17 @@ class MainActivity : Activity() {
         PrintFiles.deleteExpired(this)
         CleanupJobService.sync(this)
         notifications.update()
+        updatePrintService()
         updateCacheState()
         updatePinned()
+    }
+
+    /** "On" shows only when [PrintServiceStatus] is sure (#83); otherwise the big button stays. */
+    private fun updatePrintService() {
+        val on = PrintServiceStatus.isOn(this)
+        printButton.visibility = if (on) View.GONE else View.VISIBLE
+        printOn.visibility = if (on) View.VISIBLE else View.GONE
+        printLink.visibility = if (on) View.VISIBLE else View.GONE
     }
 
     /** Rebuilds the pinned printer rows; a printer whose app is uninstalled or no longer takes PDFs is flagged (FR-3, #57). */
