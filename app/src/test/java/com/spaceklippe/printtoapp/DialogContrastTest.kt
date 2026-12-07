@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,7 +19,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlertDialog
+import java.util.concurrent.Executor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -46,7 +49,16 @@ class DialogContrastTest {
 
     private fun openNameDialog(): AlertDialog {
         TestPrints.installShareTarget("com.example.claude", "Claude")
-        val activity = Robolectric.buildActivity(AddPrinterActivity::class.java).setup().get()
+        // The picker loads its list on AddPrinterActivity.loader (#63). Run it on the test thread, and
+        // deliver its result to the main thread, so the list is filled before the click.
+        val defaultLoader = AddPrinterActivity.loader
+        AddPrinterActivity.loader = Executor { it.run() }
+        val activity = try {
+            Robolectric.buildActivity(AddPrinterActivity::class.java).setup().get()
+        } finally {
+            AddPrinterActivity.loader = defaultLoader
+        }
+        shadowOf(Looper.getMainLooper()).idle()
         activity.findViewById<android.widget.ListView>(R.id.list_targets).performItemClick(null, 0, 0)
         return ShadowAlertDialog.getLatestAlertDialog()
     }
