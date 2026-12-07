@@ -121,8 +121,8 @@ class DeviceChecklistTest {
     }
 
     /**
-     * Recovery and notifications off 1: after backing out of the share sheet, the PDF is listed under
-     * Saved PDFs, where Share and Open work and Delete removes it.
+     * Recovery and notifications off 1: after backing out of the share sheet, the PDF is counted under
+     * Saved PDFs, where Share all opens the share sheet and Delete all asks, then deletes it.
      */
     @Test
     fun savedPdfsKeepsAPdfAfterTheShareSheetIsClosed() {
@@ -132,19 +132,17 @@ class DeviceChecklistTest {
         driver.closeShareSheet()
 
         driver.openApp()
-        scrollTo(By.text(pdf.name), "${pdf.name} under Saved PDFs")
+        scrollTo(By.textStartsWith("1 PDF, "), "the one saved PDF under Saved PDFs")
 
-        driver.click(appButton("button_saved_share"), 5_000, "Share on the saved PDF")
-        assertTrue("Share under Saved PDFs should open the share sheet", driver.shareSheetShown(20_000))
+        tapOnSetupScreen(appButton("button_share_all"), "Share all")
+        assertTrue("Share all should open the share sheet", driver.shareSheetShown(20_000))
         driver.closeShareSheet()
 
-        val viewer = driver.blockPdfViewer()
-        tapOnSetupScreen(appButton("button_saved_open"), "Open on the saved PDF")
-        assertTrue("Open under Saved PDFs should start a PDF viewer", driver.waitForHit(viewer, 10_000))
-
-        tapOnSetupScreen(appButton("button_saved_delete"), "Delete on the saved PDF")
-        assertTrue("Delete should remove the row", driver.device.wait(Until.gone(By.text(pdf.name)), 10_000))
-        assertFalse("Delete should delete ${pdf.name}", pdf.exists())
+        tapOnSetupScreen(appButton("button_clear_all"), "Delete all")
+        driver.waitFor(By.text("Delete 1 PDF?"), 5_000, "the Delete all dialog")
+        driver.click(By.res("android", "button1"), 5_000, "Delete in the dialog")
+        scrollTo(By.text("No PDFs saved."), "the empty Saved PDFs section")
+        assertFalse("Delete all should delete ${pdf.name}", pdf.exists())
     }
 
     /**
