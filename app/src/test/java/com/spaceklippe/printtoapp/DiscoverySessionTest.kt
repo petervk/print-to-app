@@ -139,6 +139,17 @@ class DiscoverySessionTest {
         assertEquals("Print to App stays available", PrinterInfo.STATUS_IDLE, service.printers()[0].status)
     }
 
+    /** #57 */
+    @Test
+    fun targetThatStoppedTakingPdfsIsPublishedAsUnavailable() {
+        val claude = pin(pkg = "com.example.claude")
+        TestPrints.dropPdfFilter(claude.component())
+
+        val pinned = service.printers()[1]
+        assertEquals(PrinterInfo.STATUS_UNAVAILABLE, pinned.status)
+        assertEquals("Claude no longer takes PDFs", pinned.description)
+    }
+
     @Test
     fun validatingADeletedPrinterRemovesItFromTheDialog() {
         val claude = pin()

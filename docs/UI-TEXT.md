@@ -20,6 +20,7 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `printer_share_description` | Send the printed PDF to any app | Send the PDF to any app | Shorter. |
 | `printer_pinned_description` | Send straight to %1$s | (no change) | Already clear. |
 | `printer_unavailable_description` | %1$s is not installed | %1$s is not on this phone | "Installed" is a tech word. |
+| `printer_refuses_pdf_description` | (new, #57) | %1$s no longer takes PDFs | The app is still there, so don't say it's missing. |
 | `channel_prints` | Printed documents | Print jobs | Shown in Android's notification settings. |
 | `channel_prints_description` | Shown when a print job is ready to share | Tells you when a PDF is ready to share | Plain verb, says what it does. |
 | `notification_ready` | %1$s ready | %1$s is ready | Full sentence. %1$s is the page or document title. |
@@ -44,6 +45,7 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `pinned_body` | A pinned printer sends the PDF straight to one app, so you skip the share sheet. You still tap the notification after printing. | A quick printer sends the PDF to one app. You skip the app list. You still tap the notification after you print. | Short sentences. (4.8→2.3) |
 | `pinned_none` | No pinned printers yet. | No quick printers yet. | Follows the new section name. |
 | `pinned_app_missing` | %1$s is not installed. Install it again or delete this printer. | %1$s is not on this phone. Install it again, or delete this printer. | "Installed" is a tech word. (4.8→2.4) |
+| `pinned_app_refuses_pdf` | (new, #57) | %1$s no longer takes PDFs. Delete this printer. | The app is still there, so don't say it's missing. |
 | `pinned_sends_to` | Sends to %1$s | Sends to %1$s | (no change) |
 | `button_add_printer` | Add printer | Add quick printer | Follows the new section name. |
 | `button_rename` | Rename | (no change) | Already clear. |

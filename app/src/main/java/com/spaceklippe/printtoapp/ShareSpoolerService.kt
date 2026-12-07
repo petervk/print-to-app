@@ -115,18 +115,22 @@ class ShareSpoolerService : PrintService() {
             .build()
     }
 
-    /** A pinned printer; shown as unavailable while its target app is uninstalled (FR-3). */
+    /** A pinned printer; shown as unavailable while its target app is uninstalled or no longer takes PDFs (FR-3, #57). */
     private fun pinnedPrinter(pinned: PinnedPrinter): PrinterInfo {
         val id = generatePrinterId(pinned.localId)
-        val available = PrinterStore.isAvailable(this, pinned)
+        val status = PrinterStore.status(this, pinned)
         return PrinterInfo.Builder(
             id,
             pinned.name,
-            if (available) PrinterInfo.STATUS_IDLE else PrinterInfo.STATUS_UNAVAILABLE,
+            if (status == TargetStatus.AVAILABLE) PrinterInfo.STATUS_IDLE else PrinterInfo.STATUS_UNAVAILABLE,
         )
             .setDescription(
                 getString(
-                    if (available) R.string.printer_pinned_description else R.string.printer_unavailable_description,
+                    when (status) {
+                        TargetStatus.AVAILABLE -> R.string.printer_pinned_description
+                        TargetStatus.MISSING -> R.string.printer_unavailable_description
+                        TargetStatus.NOT_ACCEPTING -> R.string.printer_refuses_pdf_description
+                    },
                     pinned.app,
                 ),
             )

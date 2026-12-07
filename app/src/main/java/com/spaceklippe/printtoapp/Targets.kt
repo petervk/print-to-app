@@ -15,6 +15,17 @@ internal class Target(
     val icon: Drawable,
 )
 
+/** Whether a pinned printer's target can still take a PDF (FR-3, #57). */
+internal enum class TargetStatus {
+    AVAILABLE,
+
+    /** The app, or that share activity, is gone. */
+    MISSING,
+
+    /** Still installed, but no longer takes a shared PDF (not exported, or its PDF share filter is gone). */
+    NOT_ACCEPTING,
+}
+
 /** Finds apps that accept `ACTION_SEND` with `application/pdf` (needs the manifest `<queries>` on Android 11+). */
 internal object Targets {
     private const val MIME_PDF = "application/pdf"
@@ -43,13 +54,21 @@ internal object Targets {
             .sortedBy { it.appLabel.lowercase() + "\u0000" + it.activityLabel.lowercase() }
     }
 
-    /** True if [component] is still installed and visible to this app. */
+    /**
+     * Whether [component] is installed and still takes a shared PDF: an app update can keep the activity
+     * but stop exporting it or drop its PDF share filter (#57).
+     */
     @Suppress("DEPRECATION")
-    fun isInstalled(context: Context, component: ComponentName): Boolean =
-        try {
-            context.packageManager.getActivityInfo(component, 0)
-            true
+    fun status(context: Context, component: ComponentName): TargetStatus {
+        val pm = context.packageManager
+        val info = try {
+            pm.getActivityInfo(component, 0)
         } catch (e: PackageManager.NameNotFoundException) {
-            false
+            return TargetStatus.MISSING
         }
+        if (!info.exported) return TargetStatus.NOT_ACCEPTING
+        val send = Intent(Intent.ACTION_SEND).setType(MIME_PDF).setPackage(component.packageName)
+        val accepts = pm.queryIntentActivities(send, 0).any { it.activityInfo.name == component.className }
+        return if (accepts) TargetStatus.AVAILABLE else TargetStatus.NOT_ACCEPTING
+    }
 }

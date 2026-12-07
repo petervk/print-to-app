@@ -65,7 +65,7 @@ class MainActivity : Activity() {
         updatePinned()
     }
 
-    /** Rebuilds the pinned printer rows; a printer whose app is uninstalled is flagged (FR-3). */
+    /** Rebuilds the pinned printer rows; a printer whose app is uninstalled or no longer takes PDFs is flagged (FR-3, #57). */
     private fun updatePinned() {
         pinnedList.removeAllViews()
         val printers = PrinterStore.all(this)
@@ -85,7 +85,11 @@ class MainActivity : Activity() {
             val row = inflater.inflate(R.layout.item_pinned, pinnedList, false)
             row.findViewById<TextView>(R.id.text_pinned_name).text = printer.name
             row.findViewById<TextView>(R.id.text_pinned_status).text = getString(
-                if (PrinterStore.isAvailable(this, printer)) R.string.pinned_sends_to else R.string.pinned_app_missing,
+                when (PrinterStore.status(this, printer)) {
+                    TargetStatus.AVAILABLE -> R.string.pinned_sends_to
+                    TargetStatus.MISSING -> R.string.pinned_app_missing
+                    TargetStatus.NOT_ACCEPTING -> R.string.pinned_app_refuses_pdf
+                },
                 printer.app,
             )
             row.findViewById<Button>(R.id.button_pinned_rename).setOnClickListener {
