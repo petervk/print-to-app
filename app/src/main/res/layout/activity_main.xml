@@ -37,6 +37,28 @@
             android:text="@string/button_print_settings" />
 
         <TextView
+            android:id="@+id/text_print_on"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/print_service_on"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/button_print_settings_small"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/button_print_settings_small"
+            android:textAllCaps="false"
+            android:textColor="@color/accent"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
             style="@style/Step"
             android:text="@string/step_notifications" />
 

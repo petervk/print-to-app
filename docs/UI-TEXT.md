@@ -37,6 +37,8 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `intro_body` | Print to App adds a virtual printer called “Share…”. Print from any app, pick it, and tap the notification to send the PDF to Claude, email, Drive or anything else that accepts PDFs.\n\nNothing leaves your phone except through the app you choose. The app has no internet permission, and PDFs are deleted automatically after the time you choose below. | Print to App adds a new printer to your phone. When you print from any app, pick Print to App. Then tap the notification to send the PDF to Claude, email, Drive or another app.\n\nYour PDF goes only where you send it. This app cannot use the internet. It deletes old PDFs after the time you pick below, but this can be late. | Shorter sentences, same facts. Printer name matches the app. (6.4→2.9) |
 | `step_enable` | 1. Turn on the print service | 1. Turn on Print to App in your print settings | Says what to turn on, not "the print service". |
 | `button_print_settings` | Open print settings | (no change) | Already clear. |
+| `print_service_on` | (new) | Print to App is on. | Shows only when sure it is on (#83). |
+| `button_print_settings_small` | (new) | Print settings | Smaller link shown with "is on". |
 | `step_notifications` | 2. Allow notifications | (no change) | Already clear. |
 | `button_notifications` | Allow notifications | (no change) | Already clear. |
 | `notifications_on` | Notifications are on. | (no change) | Already clear. |

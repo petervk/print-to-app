@@ -38,6 +38,10 @@ class ShareSpoolerService : PrintService() {
     // Public (widened from protected) so Robolectric tests can open a session.
     public override fun onCreatePrinterDiscoverySession(): PrinterDiscoverySession = SharePrinterSession(::printers, ::printerIcon)
 
+    override fun onConnected() {
+        PrintServiceStatus.recordConnected(this)
+    }
+
     override fun onPrintJobQueued(job: PrintJob) {
         if (!job.isQueued) return
         job.start()
