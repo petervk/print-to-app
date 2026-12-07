@@ -7,4 +7,7 @@
     <color name="dialog_background">#FFFFFF</color>
     <color name="accent">#0B57D0</color>
     <color name="on_accent">#FFFFFF</color>
+    <!-- App icon (#19): teal mark on white. 6:1 against white. -->
+    <color name="brand">#0F6E78</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

@@ -252,3 +252,10 @@ Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks p
 2. Turn on Print to App in print settings, print once from Chrome (tap OK on the warning), open Print to App: it shows **Print to App is on.** and a small **Print settings** link.
 3. Turn Print to App off in print settings and return to the app: the big button is back. Turn it on again: "is on" returns.
 4. Run steps 1 to 3 on API 37 too. If "is on" still shows after step 3, the setting is blocked there: `adb shell settings get secure disabled_print_services` should list `com.spaceklippe.printtoapp/...ShareSpoolerService` while it is off. Tell Claude, and the check will be changed.
+
+**App icon (#19)**
+
+1. Install the build. The launcher icon is a teal box with an arrow on white, not the old blue printer circle. Long-press it and drag: the icon keeps its shape under round, squircle and square masks (Settings → Wallpaper & style → Icon shape, where the phone has it) and nothing is cropped.
+2. Android 13 or newer: turn on **Themed icons** (Settings → Wallpaper & style). The icon becomes a single-colour version of the same mark.
+3. Print from Chrome. The "ready" notification's small icon is a white box with an arrow, not a solid square or blob.
+4. In Chrome's print dialog, **Print to App** shows the mark in white on a teal circle. The same circle shows on setup screen rows for a quick printer whose app is uninstalled.

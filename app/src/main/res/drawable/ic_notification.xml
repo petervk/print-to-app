@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Printer with an outgoing arrow; white silhouette as required for notification icons. -->
+<!-- White silhouette as required for notification icons: the app icon mark, cropped to its 66 x 66 safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="66"
+    android:viewportHeight="66">
+    <group
+        android:translateX="-21"
+        android:translateY="-21">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M7,3h8v4H7z M5,8h12a2,2 0,0 1,2 2v6h-3v4H6v-4H3v-6a2,2 0,0 1,2 -2z M8,15v3h6v-3z" />
+        android:pathData="M43.5 27.5H34.5a7 7 0 0 0-7 7V73.5a7 7 0 0 0 7 7H73.5a7 7 0 0 0 7-7V64.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M17,1l4,3.5 -4,3.5V5.5h-1.5V3H17z" />
+        android:pathData="M56.5 27.5H80.5V51.5M80.5 27.5L50.5 57.5"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    </group>
 </vector>
