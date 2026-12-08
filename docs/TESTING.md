@@ -261,3 +261,7 @@ Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks p
 2. Android 13 or newer: turn on **Themed icons** (Settings → Wallpaper & style). The icon becomes a single-colour version of the same mark.
 3. Print from Chrome. The "ready" notification's small icon is a white box with an arrow, not a solid square or blob.
 4. In Chrome's print dialog, **Print to App** shows the mark in white on a teal circle. The same circle shows on setup screen rows for a quick printer whose app is uninstalled.
+
+## Website (#36)
+
+After the site is first published, or after a change to `site/`: open `https://printtoapp.spaceklippe.com` and `/privacy/` on a phone. Both load over HTTPS, the three screenshots show, and the privacy text still matches About and the spec (no internet permission, notifications only, deletion on dismiss or after the retention time).
