@@ -54,6 +54,9 @@ val hasReleaseKey = missingSigningEnv.isEmpty()
 if (!hasReleaseKey && missingSigningEnv.size < signingEnv.size) {
     throw GradleException("Release signing is half set up. Missing: ${missingSigningEnv.joinToString()}.")
 }
+// The Play bundle is built with -PplayBuild. Play's payments policy bars donation links, so that
+// build hides them. The GitHub and F-Droid APK is built without it and shows them.
+val playBuild = providers.gradleProperty("playBuild").isPresent
 val debugSignRelease = providers.gradleProperty("debugSignRelease").isPresent
 if (hasReleaseKey && debugSignRelease) {
     throw GradleException("-PdebugSignRelease can't be used while the release signing variables are set.")
@@ -74,6 +77,7 @@ android {
         buildConfigField("String", "BUILD_ID", "\"${buildId.get()}\"")
         // Shows the repo and issue tracker links on the About screen. The repo is public.
         buildConfigField("boolean", "REPO_PUBLIC", "true")
+        buildConfigField("boolean", "DONATIONS_ENABLED", (!playBuild).toString())
         // Tier 4 end-to-end test only (src/androidTest); nothing here ships in the APK.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

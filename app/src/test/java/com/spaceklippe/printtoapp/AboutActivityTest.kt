@@ -36,6 +36,19 @@ class AboutActivityTest {
     }
 
     @Test
+    fun donateSectionFollowsTheBuildFlag() {
+        val expected = if (BuildConfig.DONATIONS_ENABLED) View.VISIBLE else View.GONE
+        assertEquals(expected, open().findViewById<View>(R.id.group_donate).visibility)
+    }
+
+    @Test
+    fun donateButtonOpensTheBrowser() {
+        val activity = open()
+        activity.findViewById<Button>(R.id.button_donate).performClick()
+        assertEquals("https://github.com/sponsors/petervk", shadowOf(activity).nextStartedActivity.data.toString())
+    }
+
+    @Test
     fun licenceButtonsOpenTheBrowser() {
         val activity = open()
         activity.findViewById<Button>(R.id.button_gpl).performClick()
