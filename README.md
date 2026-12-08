@@ -26,7 +26,7 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Install
 
-Print to App is not on Google Play or F-Droid yet; both are planned for v1.0.0 (see the [milestones](https://github.com/petervk/print-to-app/milestones)). For now, download the signed APK from [GitHub Releases](https://github.com/petervk/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to App**.
+Print to App is not on Google Play or F-Droid yet; both are planned for v1.0.0 (see the [milestones](https://github.com/spaceklippe/print-to-app/milestones)). For now, download the signed APK from [GitHub Releases](https://github.com/spaceklippe/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to App**.
 
 **About Android's "servers" warning.** When you turn on Print to App, or pick it the first time you print, Android may ask: *"Use Print to App? Your document may pass through one or more servers on its way to the printer."* Android shows this for every print app. Print to App can't change it or hide it. It doesn't apply here: Print to App can't use the internet, so your document stays on your phone. Tap **OK**.
 
@@ -41,7 +41,7 @@ Print to App is not on Google Play or F-Droid yet; both are planned for v1.0.0 (
 
 ## Status
 
-Progress is tracked in the [milestones](https://github.com/petervk/print-to-app/milestones). Design and decisions are in the [spec](docs/SPEC.md).
+Progress is tracked in the [milestones](https://github.com/spaceklippe/print-to-app/milestones). Design and decisions are in the [spec](docs/SPEC.md).
 
 ## Build it
 
