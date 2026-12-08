@@ -23,8 +23,9 @@ period.
   F-Droid's scanner can't read from Gradle, so UpdateCheckMode is None and I will
   add a Builds entry per release.
 - The Gradle daemon JDK is pinned to JetBrains 21 via foojay; the recipe installs
-  OpenJDK 21 and removes gradle/gradle-daemon-jvm.properties in prebuild so
-  nothing is downloaded during the build.
+  OpenJDK 21 and, in prebuild, removes gradle/gradle-daemon-jvm.properties and
+  the foojay plugin line in settings.gradle.kts (F-Droid's scanner rejects
+  foojay), so nothing is downloaded during the build.
 - The default build has a "Support this app" link to GitHub Sponsors (donation
   links are allowed for F-Droid).
 
@@ -33,5 +34,5 @@ Checks: `fdroid lint` is clean and `fdroid rewritemeta` changes nothing
 
 - [x] The app complies with the inclusion criteria
 - [x] The upstream app source code repo contains the app metadata
-- [ ] Tested with `fdroid build`: not run locally; the first F-Droid CI build will tell
+- [x] Tested with `fdroid build`: the F-Droid CI build passes (pipeline 3171400064)
 ```
