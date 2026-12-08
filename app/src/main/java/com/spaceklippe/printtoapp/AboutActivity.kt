@@ -49,7 +49,6 @@ class AboutActivity : Activity() {
 
     private companion object {
         const val REPO_URL = "https://github.com/petervk/print-to-app"
-        // TODO: replace with Peter's donation page before v1.0.0 (#31).
         const val DONATE_URL = "https://github.com/sponsors/petervk"
         const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
         const val APACHE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
