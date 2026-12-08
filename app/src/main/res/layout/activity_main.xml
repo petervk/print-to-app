@@ -51,6 +51,7 @@
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:foreground="@drawable/focus_ring"
             android:minHeight="48dp"
             android:text="@string/button_print_settings_small"
             android:textAllCaps="false"
