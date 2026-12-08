@@ -67,3 +67,7 @@ Open a **Publish a release** issue in the milestone first (New issue → Publish
 5. Only if it passes, edit the draft: replace the first line with the date, phone and Android version, then **Publish release**.
 
 If it fails, delete the draft, fix the problem and release the next patch version. Don't move or reuse a tag.
+
+## Play build and donation links
+
+The Play bundle must be built with `-PplayBuild` (for example `./gradlew bundleRelease -PplayBuild`). That hides the **Support this app** section on the About screen, because Play's payments policy bars donation links. The signed GitHub APK, which F-Droid also uses, is built without the flag and shows it. Before uploading a bundle to Play, open About on a build from it and check that the section is missing.

@@ -233,7 +233,8 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
 2. Under **Source code**, **See the code** and **Report a problem** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
-4. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
+4. **Support this app** shows a **Donate** button that opens the donation page in the browser. In a build made with `-PplayBuild` (`.\gradlew.bat installDebug -PplayBuild`) the whole section is gone (automated in `AboutActivityTest` for whichever build runs; check the Play build by hand).
+5. Back returns to the setup screen. In `adb shell dumpsys package com.spaceklippe.printtoapp | grep -i permission`, only POST_NOTIFICATIONS appears.
 
 **Accessibility pass (M7, #56)**
 

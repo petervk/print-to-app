@@ -100,7 +100,7 @@ The app is free, with no paid tier, ads or in-app purchases, and is open source 
 - **Source:** public GitHub repository. Issues and pull requests welcome.
 - **Channels:** Google Play (personal developer account) and F-Droid (built from the public source). GitHub Releases carries signed APKs as well.
 - **Play listing:** shows the developer's legal name, country and a dedicated developer email. No physical address is shown because the app does not monetize.
-- **Donations:** links on the GitHub repo, the website and the F-Droid build only. The Play build contains no donation links or prompts, since Play's payments policy bars them for non-charities.
+- **Donations:** links on the GitHub repo (a `.github/FUNDING.yml` Sponsor button, GitHub Sponsors), the website and the F-Droid build only. The Play build contains no donation links or prompts, since Play's payments policy bars them for non-charities. In the app, a **Support this app** section on the About screen opens the donation page in the browser; it shows unless the build is made with `-PplayBuild` (`BuildConfig.DONATIONS_ENABLED`). The GitHub and F-Droid APK is built without the flag; the Play bundle must be built with it.
 - **Website and privacy policy:** GitHub Pages from the public repo; a custom domain is optional.
 
 **Versioning and signing (M5).**

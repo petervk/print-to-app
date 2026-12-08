@@ -60,6 +60,26 @@
                 android:text="@string/button_issues" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/group_donate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Section"
+                android:text="@string/section_donate" />
+
+            <TextView
+                style="@style/AboutBody"
+                android:text="@string/about_donate_body" />
+
+            <Button
+                android:id="@+id/button_donate"
+                style="@style/ActionButton"
+                android:text="@string/button_donate" />
+        </LinearLayout>
+
         <TextView
             style="@style/Section"
             android:text="@string/section_licence" />

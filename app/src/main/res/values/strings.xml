@@ -38,6 +38,10 @@
     <string name="notifications_off">Notifications are off. You cannot print until you turn them on.</string>
     <string name="step_try">3. Try it. Open a web page in Chrome. Tap the menu (three dots), then Share, then Print. Pick Print to App.</string>
 
+    <string name="section_donate">Support this app</string>
+    <string name="about_donate_body">This app is free and has no ads. If it helps you, you can chip in. It is your choice.</string>
+    <string name="button_donate">Donate</string>
+
     <string name="section_pinned">Quick printers</string>
     <string name="pinned_body">A quick printer sends the PDF to one app. You skip the app list. You still tap the notification after you print.</string>
     <string name="pinned_none">No quick printers yet.</string>
