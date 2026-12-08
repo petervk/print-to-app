@@ -11,7 +11,7 @@ import org.junit.Test
  * Tier 4 (spec, Testing): prints through the real system print dialog on an emulator.
  * The app's own MainActivity calls PrintManager.print() with a one-page document, UI Automator
  * picks the Print to App printer and taps print, then the test checks that the PDF reached
- * cache/prints, that the "ready" notification appears, and that tapping Share opens the chooser.
+ * files/prints, that the "ready" notification appears, and that tapping Share opens the chooser.
  *
  * Runs from .github/workflows/e2e.yml nightly and by hand: see docs/TESTING.md, "Tier 4 status".
  * [DeviceChecklistTest] covers the device checklist steps that build on this flow.

@@ -45,7 +45,7 @@ Notes:
 
   The tests save the disabled print services list before enabling every service and put it back afterwards (#66). They grant the notification permission and leave it granted, since revoking it would stop the test; Gradle uninstalls the app after the run. `scripts/run-e2e.sh` exits before touching the device unless exactly one device is connected and it is an emulator. To check the restore, set the list to a print service that is installed (for example `adb shell settings put secure disabled_print_services com.android.bips/com.android.bips.BuiltInPrintService`), run the tests, and read it back: Android drops services that aren't installed from the list whenever an app is installed, so a made-up name is gone before the test starts.
 - Notes on the tier 4 tests (`DeviceChecklistTest`, #85):
-  - They run in the app's process, so they read `cache/prints` directly and age files with `setLastModified`; no `run-as`.
+  - They run in the app's process, so they read `files/prints` directly and age files with `setLastModified`; no `run-as`.
   - Open is checked with an `ActivityMonitor` that catches the PDF viewer launch without opening a viewer, since CI's `google_apis` images have no PDF app.
   - Notifications off is tested by switching off the **Print jobs** channel in the system's channel settings (step 5's path). Revoking `POST_NOTIFICATIONS` (step 3) stops the app's process, which is the test's process too, so step 3 stays manual. `appops set … POST_NOTIFICATION` is refused on API 37. Gradle uninstalls the app after the run, which also resets the channel.
   - A collapsed notification is expanded with its `android:id/expand_button`; a swipe on the row counts as a tap on its body.
@@ -68,13 +68,13 @@ Where tests attach (see `AGENTS.md`, "Test-driven development").
 | Activities, receiver and job service under Robolectric; observe intents, notifications, files, jobs | App wiring | OEM and background limits |
 | `AddPrinterActivity.loader`: tests swap in an executor they step by hand (approved Dec 7, 2026, #63) | The loading state, the list filling in, a result after the screen closes | Real thread timing, how slow the query is on a phone |
 | `ShareSpoolerService.printers()`, `pinnedFor()`, `printerIcon()`, session `publish`/`unpublish` | Printers offered, and their icons | The real spooler and job handling |
-| Instrumented tests on an emulator (`app/src/androidTest`): print through the real dialog with `PrintDriver`, then check notifications (by tag), the shade's actions, the share sheet, the setup screen and `cache/prints` (approved Dec 6, 2026, #85) | The real spooler, job failures, notification actions, hand-off, expiry at hand-off, orphan cleanup | Real source apps (Chrome, Gmail), the share target receiving the file, OEM behaviour, reboots |
+| Instrumented tests on an emulator (`app/src/androidTest`): print through the real dialog with `PrintDriver`, then check notifications (by tag), the shade's actions, the share sheet, the setup screen and `files/prints` (approved Dec 6, 2026, #85) | The real spooler, job failures, notification actions, hand-off, expiry at hand-off, orphan cleanup | Real source apps (Chrome, Gmail), the share target receiving the file, OEM behaviour, reboots |
 
 ### Tier 4 status (Dec 6, 2026): passing on CI emulators
 
 Cause (#43, found Dec 6, 2026 on a local `google_apis` x86_64 API 36 emulator with the `pixel_6` profile, which failed 3 of 3 runs like CI): after Print is tapped, the spooler shows Android's print service warning, *"Use Print to App? Your document may pass through one or more servers…"*, and holds the job in `CREATED` until **OK** is tapped. The test didn't tap it, and since the dialog hides the Print button, the test wrongly logged the job as confirmed. The approval is lost when the app is reinstalled, so every CI run sees the warning. The local Play Store API 37 image doesn't show it. The test now taps **OK** when the warning appears (logged as `APPROVAL`) and only counts the job as confirmed once the warning is gone; with that, the API 36 run passed in 33 s, and the first CI run with the fix passed on API 35 and 36 (Dec 6, 2026). A second, rarer failure remains: in 1 of 3 local API 36 runs the job reached `QUEUED` but Android never bound the print service, and the idle spooler was frozen until the timeout (not yet understood). The test now logs `dumpsys print` as `SLOW` when no PDF has arrived 8 s after confirm, so the nightly runs show where such a job stops. The findings below are from before the cause was known.
 
-`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `cache/prints/`. Until the fix, the emulator workflow was manual-only. Each run uses about 13 runner-minutes (two API levels, about 6.5 minutes each; 40 minutes is the per-job timeout), which are free on a public repo.
+`PrintToShareEndToEndTest` drives the real print dialog. On GitHub's emulators (google_apis x86_64, API 34, 35 and 36) it gets as far as tapping print, and the dialog confirms the job, but no PDF reaches `files/prints/`. Until the fix, the emulator workflow was manual-only. Each run uses about 13 runner-minutes (two API levels, about 6.5 minutes each; 40 minutes is the per-job timeout), which are free on a public repo.
 
 What the CI runs established:
 
@@ -97,10 +97,10 @@ The print flow can only be tested on a real phone: a PrintService needs a real s
 
 ```powershell
 # List the cached PDFs
-adb shell run-as com.spaceklippe.printtoapp ls -l cache/prints
+adb shell run-as com.spaceklippe.printtoapp ls -l files/prints
 
 # Make every cached PDF look old, so it counts as expired
-adb shell "run-as com.spaceklippe.printtoapp sh -c 'touch -t 202001010000 cache/prints/*'"
+adb shell "run-as com.spaceklippe.printtoapp sh -c 'touch -t 202001010000 files/prints/*'"
 
 # Is the cleanup job scheduled? "Could not find job 1" means no.
 adb shell cmd jobscheduler get-job-state com.spaceklippe.printtoapp 1
@@ -175,7 +175,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 2. **(debug only)** Leave a fake orphan, then open the app: `ls` no longer shows it. **(automated)**
 
    ```powershell
-   adb shell run-as com.spaceklippe.printtoapp touch cache/prints/orphan.pdf.part
+   adb shell run-as com.spaceklippe.printtoapp touch files/prints/orphan.pdf.part
    ```
 
 **Pinned printers (M4)**
@@ -214,7 +214,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 5. **(debug only)** Block only the channel (**automated** up to the failed job and no file; the app screen and turning it back on are manual): in Settings → Apps → Print to App → Notifications, leave notifications on but turn off **Print jobs**. Open the app: it says notifications are off. Print from Chrome: the job fails with the same message and no new file is saved:
 
    ```powershell
-   adb shell run-as com.spaceklippe.printtoapp ls cache/prints
+   adb shell run-as com.spaceklippe.printtoapp ls files/prints
    ```
 
    Tap **Allow notifications**: the **Print jobs** channel settings open. Turn it on and return: the screen says notifications are on, and printing works.
@@ -225,7 +225,8 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
    adb shell fallocate -l 5G /sdcard/Download/fill.bin   # set the size to just under the free space shown
    ```
 
-   Print from Chrome: the job fails with "Your phone is out of space. Delete some files, then print again." and `adb shell run-as com.spaceklippe.printtoapp ls cache/prints` shows no new file and no `.part` file. Then `adb shell rm /sdcard/Download/fill.bin` and print again: it works.
+   Print from Chrome: the job fails with "Your phone is out of space. Delete some files, then print again." and `adb shell run-as com.spaceklippe.printtoapp ls files/prints` shows no new file and no `.part` file. Then `adb shell rm /sdcard/Download/fill.bin` and print again: it works.
+   Also check the saved PDF survives: after a successful print with storage low, `adb shell run-as com.spaceklippe.printtoapp ls files/prints` still lists it a minute later (#137).
 
 **About screen (M5)**
 

@@ -69,7 +69,7 @@ class ManifestPolicyTest {
     }
 
     @Test
-    fun fileProviderSharesOnlyThePrintsCacheFolder() {
+    fun fileProviderSharesOnlyThePrintsFolder() {
         val paths = mutableListOf<String>()
         context.resources.getXml(R.xml.file_paths).use { parser ->
             while (parser.next() != XmlPullParser.END_DOCUMENT) {
@@ -78,6 +78,6 @@ class ManifestPolicyTest {
                 }
             }
         }
-        assertEquals(listOf("cache-path prints/"), paths)
+        assertEquals(listOf("files-path prints/"), paths)
     }
 }

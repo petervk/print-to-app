@@ -66,7 +66,7 @@ Run the emulator test (`.\gradlew.bat connectedDebugAndroidTest`) on an emulator
 - Android drops plain double quotes from string resources, so use typographic quotes.
 - Keep the clone outside OneDrive: it locks files during builds.
 - Git Credential Manager is enough for GitHub pull and push.
-- Inspect the print cache on a debug build: `adb shell run-as com.spaceklippe.printtoapp ls -l cache/prints`. On a release build `run-as` fails with "package not debuggable", which tells you which build is installed.
+- Inspect the print cache on a debug build: `adb shell run-as com.spaceklippe.printtoapp ls -l files/prints`. On a release build `run-as` fails with "package not debuggable", which tells you which build is installed.
 - After merging on GitHub: in Studio, check out `origin/main` if there's no local `main`, then delete the old local branch.
 
 See [TESTING.md](TESTING.md) for the device checklist and [SPEC.md](SPEC.md) for what the app does and why.

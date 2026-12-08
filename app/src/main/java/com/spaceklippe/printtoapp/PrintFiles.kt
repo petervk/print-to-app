@@ -10,7 +10,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
-/** Where printed PDFs live: the app's private cache, under prints/. Nothing is written anywhere else. */
+/**
+ * Where printed PDFs live: the app's private files folder, under prints/. Nothing is written anywhere else.
+ * Not the cache: Android clears an app's cache when storage runs low, which deleted a just-saved PDF (#137).
+ */
 object PrintFiles {
     private const val DIR = "prints"
 
@@ -20,7 +23,22 @@ object PrintFiles {
     /** Temporary files of saves running in this process; any other temporary file is an orphan. */
     private val writing: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    fun dir(context: Context): File = File(context.cacheDir, DIR).apply { mkdirs() }
+    fun dir(context: Context): File {
+        val dir = File(context.filesDir, DIR).apply { mkdirs() }
+        moveFromCache(context, dir)
+        return dir
+    }
+
+    /**
+     * Versions up to 0.3.0 saved PDFs under cache/prints. Moves them over so they keep their expiry
+     * (renaming keeps the modified time). A no-op once the old folder is gone.
+     */
+    private fun moveFromCache(context: Context, dir: File) {
+        val old = File(context.cacheDir, DIR)
+        val oldFiles = old.listFiles() ?: return
+        oldFiles.filter { it.isFile }.forEach { it.renameTo(File(dir, it.name)) }
+        old.delete()
+    }
 
     /**
      * A new, unused file named by time, e.g. "2026-11-30-161814-print-to-app.pdf".
@@ -34,7 +52,7 @@ object PrintFiles {
     }
 
     /**
-     * Saves a print job's document as a new PDF in the cache. It is written under a temporary name
+     * Saves a print job's document as a new PDF in the prints folder. It is written under a temporary name
      * and renamed once complete, so a half-written PDF is never counted, shared or deleted.
      */
     fun save(context: Context, input: InputStream, target: String? = null): File {

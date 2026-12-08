@@ -44,7 +44,7 @@ import java.util.regex.Pattern
 /**
  * Drives the real system print dialog and notification shade for the tier 4 tests (spec, Testing).
  * The app's own MainActivity calls PrintManager.print(), the dialog picks a printer and prints, and
- * the PDF lands in cache/prints through ShareSpoolerService as it would from Chrome.
+ * the PDF lands in files/prints through ShareSpoolerService as it would from Chrome.
  *
  * Emulator only: [setUp] refuses a real phone, since it clears the disabled print services list.
  */
@@ -134,7 +134,7 @@ class PrintDriver {
 
     /**
      * Prints a document of [pages] pages named [jobName] to [printer], as a user would from Chrome,
-     * and returns the new PDF once it is complete in cache/prints.
+     * and returns the new PDF once it is complete in files/prints.
      */
     fun print(jobName: String, printer: String = SHARE, pages: Int = 1): File {
         val before = PrintFiles.files(context).map { it.name }.toSet()
@@ -255,7 +255,7 @@ class PrintDriver {
         return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
-    /** Waits for a PDF that isn't in [before] to appear, complete, in cache/prints. */
+    /** Waits for a PDF that isn't in [before] to appear, complete, in files/prints. */
     private fun waitForPdf(before: Set<String>): File {
         val start = System.currentTimeMillis()
         var loggedSlow = false
@@ -280,7 +280,7 @@ class PrintDriver {
         device.executeShellCommand("mkdir -p $OUTPUT_DIR")
         device.executeShellCommand("touch $OUTPUT_DIR/stalled")
         Thread.sleep(20_000)
-        fail("no PDF reached cache/prints within ${PDF_TIMEOUT_MS / 1000} s")
+        fail("no PDF reached files/prints within ${PDF_TIMEOUT_MS / 1000} s")
         error("unreachable")
     }
 

@@ -18,7 +18,7 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 
-/** The cache folder: naming on disk, expiry (FR-16), Clear all (FR-15) and path safety. */
+/** The saved-PDF folder: naming on disk, expiry (FR-16), Clear all (FR-15) and path safety. */
 @RunWith(RobolectricTestRunner::class)
 class PrintFilesTest {
 
@@ -26,8 +26,20 @@ class PrintFilesTest {
     fun resetFileProvider() = TestPrints.resetFileProviderCache()
 
     @Test
-    fun filesLiveInCachePrints() {
-        assertEquals(File(context.cacheDir, "prints"), PrintFiles.dir(context))
+    fun filesLiveInPrivateFilesPrints() {
+        assertEquals(File(context.filesDir, "prints"), PrintFiles.dir(context))
+    }
+
+    @Test
+    fun pdfsSavedInTheOldCacheFolderMoveOverOnFirstUse() {
+        val old = File(context.cacheDir, "prints").apply { mkdirs() }
+        File(old, "2026-12-01-101010-print-to-app.pdf").writeText("old")
+
+        val names = PrintFiles.files(context).map { it.name }
+
+        assertEquals(listOf("2026-12-01-101010-print-to-app.pdf"), names)
+        assertEquals("old", File(context.filesDir, "prints/2026-12-01-101010-print-to-app.pdf").readText())
+        assertFalse(File(old, "2026-12-01-101010-print-to-app.pdf").exists())
     }
 
     @Test

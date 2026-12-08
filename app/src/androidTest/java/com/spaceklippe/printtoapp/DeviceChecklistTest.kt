@@ -20,7 +20,7 @@ import java.io.File
  * The device checklist in docs/TESTING.md, automated where an emulator can do it (#85). Each test
  * names the checklist steps it covers. They print through the real print dialog with [PrintDriver],
  * then check what a user would see: notifications, the share sheet, the setup screen, and the
- * files in cache/prints (read directly, since the test runs in the app's process; no run-as).
+ * files in files/prints (read directly, since the test runs in the app's process; no run-as).
  *
  * Emulator only, like [PrintToShareEndToEndTest]. Every setting a test changes is restored in tearDown.
  */
@@ -189,7 +189,7 @@ class DeviceChecklistTest {
         runCatching { setChannelSwitch(on = true) }.onFailure { Log.w(PrintDriver.TAG, "couldn't turn the Print jobs channel back on", it) }
     }
 
-    /** The files in cache/prints, .part files included. */
+    /** The files in files/prints, .part files included. */
     private fun listing(): List<String> = PrintFiles.dir(context).list()?.sorted() ?: emptyList()
 
     private fun appButton(id: String): BySelector = By.res(context.packageName, id)
