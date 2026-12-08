@@ -10,13 +10,11 @@ WebSite: https://github.com/spaceklippe/print-to-app
 SourceCode: https://github.com/spaceklippe/print-to-app
 IssueTracker: https://github.com/spaceklippe/print-to-app/issues
 
-# Reproducible build: F-Droid rebuilds, compares with our signed APK and publishes ours.
-# Only this signing key is accepted (release-signing: CN=Peter, O=spaceklippe.com, C=CA).
-Binaries: https://github.com/spaceklippe/print-to-app/releases/download/v%v/print-to-app-%v.apk
-AllowedAPKSigningKeys: 2fc75ae7ba10f933e39482a9f0ea32205f4a2d6329ae8438765dc728e8b7dea0
-
 RepoType: git
 Repo: https://github.com/spaceklippe/print-to-app.git
+
+# Reproducible build: F-Droid rebuilds, compares with our signed APK and publishes ours.
+Binaries: https://github.com/spaceklippe/print-to-app/releases/download/v%v/print-to-app-%v.apk
 
 Builds:
   - versionName: 1.0.0
@@ -27,11 +25,14 @@ Builds:
       - apt-get update
       - apt-get install -y openjdk-21-jdk-headless
       - update-alternatives --auto java
+    gradle:
+      - yes
     # The Gradle daemon JDK is pinned to JetBrains JDK 21 and downloaded from foojay (#30). Drop the
     # pin so the daemon runs on the JDK 21 installed above instead of downloading one.
     prebuild: rm -f ../gradle/gradle-daemon-jvm.properties
-    gradle:
-      - yes
+
+# Only this signing key is accepted (release-signing: CN=Peter, O=spaceklippe.com, C=CA).
+AllowedAPKSigningKeys: 2fc75ae7ba10f933e39482a9f0ea32205f4a2d6329ae8438765dc728e8b7dea0
 
 # versionCode comes from the git tag in app/build.gradle.kts (v1.0.0 -> 1000000), which F-Droid's
 # version scan can't read from the Gradle file, so it can't detect new versions by itself.
