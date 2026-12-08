@@ -40,6 +40,10 @@ F-Droid rebuilds the app from source and expects the same APK as the published o
 
 First run, Dec 7, 2026 (PR #122, commit 3074b45): the two APKs were byte-identical (SHA-256 `e5092b85ff46bf2d6c3f8f63d0865dc6c1fed3427d9ff86375b2da8e279f52f8`). Tools: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, Gradle daemon on JetBrains JDK 21 (from `gradle-daemon-jvm.properties`), launcher JVM Temurin 21.0.13.1, GitHub runner image ubuntu26 20261129.15.1, build-tools 34.0.0 to 37.0.0 installed. Both builds ran on one runner, so the OS image and Android SDK were the same; a different machine or SDK isn't covered yet.
 
+## Play build flag
+
+Add `-PplayBuild` to hide the donation section for Google Play (`./gradlew bundleRelease -PplayBuild`; locally `.\gradlew.bat installDebug -PplayBuild`). Without it, the build shows the **Support this app** section: this is the default for the GitHub and F-Droid APK. Details: [RELEASING.md](RELEASING.md), "Play build and donation links".
+
 ## F-Droid
 
 F-Droid builds each release from the public source and, because the build is reproducible, publishes our signed APK after checking its own build matches (#29). Three pieces:

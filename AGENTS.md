@@ -10,7 +10,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - **Files:** print output lives only in `filesDir/prints/` (not the cache: Android clears it when storage is low, #137), is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry. `ManifestPolicyTest` pins the exported components and FileProvider scope; exporting anything new needs a spec change.
 - **No boot permission.** Don't add `RECEIVE_BOOT_COMPLETED` or `setPersisted(true)` on the cleanup job. A reboot drops the job by design (spec, Manifest section).
 - **Licence:** GPL-3.0. No code under an incompatible licence.
-- **Play build:** no donation links or prompts (Play policy). Donation links only in GitHub/F-Droid builds.
+- **Play build:** no donation links or prompts (Play policy). Donation links only in GitHub/F-Droid builds. The Play bundle must be built with `-PplayBuild` (sets `BuildConfig.DONATIONS_ENABLED=false`, hides About's "Support this app"); the default build shows it. Nothing in CI enforces this, so any Play upload step must pass the flag (`docs/RELEASING.md`, "Play build").
 
 ## Build and test
 
