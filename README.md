@@ -34,6 +34,8 @@ Print to App is not on Google Play or F-Droid yet; both are planned for v1.0.0 (
 
 ## Privacy
 
+Website and full privacy policy: [printtoapp.spaceklippe.com](https://printtoapp.spaceklippe.com) ([policy](https://printtoapp.spaceklippe.com/privacy/)).
+
 - No internet permission. The only permission is notifications. No analytics, crash reporting or ads.
 - PDFs live in the app's private storage and are deleted when you swipe the notification away, or after the time you choose in Settings: 1 hour, 24 hours (default) or 7 days. Android can delay that cleanup, especially on an idle phone, but **Share** and **Open** won't hand over a PDF that is past its time. **Delete all** in the app deletes them at once, after asking.
 - The app doesn't ask to start when the phone boots. After a restart, leftover PDFs are deleted the next time you print or open the app. Uninstalling deletes them too.

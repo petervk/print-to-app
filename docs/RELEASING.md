@@ -66,7 +66,7 @@ Open a **Publish a release** issue in the milestone first (New issue → Publish
 4. Run the device checklist in [TESTING.md](TESTING.md) on that APK. `run-as` steps don't work on a release build.
 5. Only if it passes, edit the draft: replace the first line with the date, phone and Android version, then **Publish release**.
 
-6. **For Google Play only:** build the bundle with the Play flag, `./gradlew bundleRelease -PplayBuild` (with the release signing variables set), and upload that, never the GitHub APK. Open About on a build from it and check there is no **Support this app** section. See "Play build and donation links" below.
+6. **For Google Play only:** build the bundle with the Play flag, `./gradlew bundleRelease -PplayBuild` (with the release signing variables set), and upload that, never the GitHub APK. Open About on a build from it and check there is no **Support this app** section. See "Play build and donation links" below. In the Play Console, set the privacy policy URL to `https://printtoapp.spaceklippe.com/privacy/`.
 
 If it fails, delete the draft, fix the problem and release the next patch version. Don't move or reuse a tag.
 
