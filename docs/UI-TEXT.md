@@ -1,4 +1,6 @@
-# App text review
+# App text review (historical)
+
+**This file is a record of the Dec 2026 text review, not the current text.** The "Now" column shows the strings from before the review, and the "Decisions needed" list was settled when it was applied. The current strings are in `app/src/main/res/values/strings.xml`, which is the source of truth. Some code names intentionally differ from the UI words: the code says *pinned* printers and `clearAll`, the UI says *quick printers* and **Delete all**.
 
 Status: applied in `strings.xml` on Dec 1, 2026. The "Now" column shows the old text. `intro_body` and `about_privacy_body` were revised on Dec 5, 2026 to say deletion can be late (#46). The Settings screen, Share all and the Delete all dialog were added on Dec 7, 2026 (#84, #81, #40); `intro_body` now says "in Settings" instead of "below".
 

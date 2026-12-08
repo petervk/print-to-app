@@ -245,7 +245,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **Release build**
 
-Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus Clear all through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.spaceklippe.printtoapp 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
+Run `.\gradlew.bat installRelease -PdebugSignRelease` and repeat the M1 checks plus **Delete all** through the app. `run-as` doesn't work here, but `cmd jobscheduler run -f com.spaceklippe.printtoapp 1` should still print "Running job [FORCED]". A crash or `ClassNotFoundException` in `adb logcat` means R8 removed something it shouldn't have.
 
 **Print service on/off status (#83)**
 
