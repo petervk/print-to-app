@@ -4,6 +4,7 @@
 # daemon and JDK download). Then compares the two unsigned release APKs byte for byte, and on a
 # difference lists the APK entries that differ. Both builds run on one runner, so the OS image
 # and Android SDK are the same; F-Droid's own build server is the real test (#29).
+# A third build mimics F-Droid's setup: the daemon JDK pin removed, no toolchain download (#30).
 # Runs by hand (Actions tab → Reproducible build → Run workflow) and on PRs that change this file.
 name: Reproducible build
 
@@ -30,6 +31,12 @@ jobs:
         with:
           path: b/somewhere/else
 
+      # Third copy, built the way F-Droid will (#30): no JDK pin, so the daemon runs on the runner's
+      # JDK 21 instead of the JetBrains JDK downloaded from foojay, and no toolchain downloads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: c/fdroid-like
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -55,6 +62,14 @@ jobs:
           umask 0002
           ./gradlew --stacktrace --no-daemon :app:assembleRelease
 
+      - name: Build C (F-Droid style; no daemon JDK pin, no toolchain download)
+        working-directory: c/fdroid-like
+        env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home-c
+        run: |
+          rm gradle/gradle-daemon-jvm.properties
+          ./gradlew --stacktrace --no-daemon -Porg.gradle.java.installations.auto-download=false :app:assembleRelease
+
       - name: Tool versions
         working-directory: a/print-to-app
         run: |
@@ -66,15 +81,20 @@ jobs:
         run: |
           a=a/print-to-app/app/build/outputs/apk/release/app-release-unsigned.apk
           b=b/somewhere/else/app/build/outputs/apk/release/app-release-unsigned.apk
-          sha256sum "$a" "$b"
-          if cmp -s "$a" "$b"; then
-            echo "OK: the two builds are byte-for-byte identical."
-            exit 0
-          fi
-          echo "The APKs differ. Entries whose CRC or size differ (name, size, CRC):"
+          c=c/fdroid-like/app/build/outputs/apk/release/app-release-unsigned.apk
+          sha256sum "$a" "$b" "$c"
           entries() { unzip -v "$1" | awk 'NR > 3 && $1 ~ /^[0-9]+$/ {print $8, $1, $7}' | sort; }
-          diff <(entries "$a") <(entries "$b") || true
-          exit 1
+          status=0
+          for other in "$b" "$c"; do
+            if cmp -s "$a" "$other"; then
+              echo "OK: $other is byte-for-byte identical to A."
+            else
+              echo "$other differs from A. Entries whose CRC or size differ (name, size, CRC):"
+              diff <(entries "$a") <(entries "$other") || true
+              status=1
+            fi
+          done
+          exit $status
 
       - name: Upload both APKs
         if: ${{ !cancelled() }}
@@ -84,4 +104,5 @@ jobs:
           path: |
             a/print-to-app/app/build/outputs/apk/release/app-release-unsigned.apk
             b/somewhere/else/app/build/outputs/apk/release/app-release-unsigned.apk
+            c/fdroid-like/app/build/outputs/apk/release/app-release-unsigned.apk
           retention-days: 7

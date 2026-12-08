@@ -40,6 +40,14 @@ F-Droid rebuilds the app from source and expects the same APK as the published o
 
 First run, Dec 7, 2026 (PR #122, commit 3074b45): the two APKs were byte-identical (SHA-256 `e5092b85ff46bf2d6c3f8f63d0865dc6c1fed3427d9ff86375b2da8e279f52f8`). Tools: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21, Gradle daemon on JetBrains JDK 21 (from `gradle-daemon-jvm.properties`), launcher JVM Temurin 21.0.13.1, GitHub runner image ubuntu26 20261129.15.1, build-tools 34.0.0 to 37.0.0 installed. Both builds ran on one runner, so the OS image and Android SDK were the same; a different machine or SDK isn't covered yet.
 
+## F-Droid
+
+F-Droid builds each release from the public source and, because the build is reproducible, publishes our signed APK after checking its own build matches (#29). Three pieces:
+
+- **Store text and icon** live in this repo, in `fastlane/metadata/android/en-US/` (`title.txt`, `short_description.txt` up to 80 characters, `full_description.txt` up to 4000, `images/icon.png`). F-Droid reads them from the tagged commit. Add `changelogs/<versionCode>.txt` (up to 500 bytes) for a release if you want release notes; versionCode is `major * 1,000,000 + minor * 1,000 + patch`, so v1.0.0 is `1000000.txt`. Add phone screenshots under `phoneScreenshots/` when they exist.
+- **The build recipe** is `docs/fdroid/com.spaceklippe.printtoapp.yml`. It takes effect only as `metadata/com.spaceklippe.printtoapp.yml` in a merge request to [fdroiddata](https://gitlab.com/fdroid/fdroiddata), which only Peter can open. It accepts only our release key (`AllowedAPKSigningKeys`), fetches the signed APK from GitHub Releases (`Binaries`) and has no automatic update check, because versionCode comes from the git tag and F-Droid can't read it from Gradle. Add a `Builds` entry per release.
+- **JDK 21 daemon (#30).** The Gradle daemon is pinned to JetBrains JDK 21 and downloaded from foojay. F-Droid's build server may not allow that download, so the recipe installs OpenJDK 21 and deletes `gradle/gradle-daemon-jvm.properties` before building. The **Reproducible build** workflow's third build does the same on the runner's Temurin 21 and must match the other two byte for byte. Whether the real F-Droid server accepts the recipe, and builds the same APK on Debian's OpenJDK, is only known after their review and first build.
+
 ## Setting up the emulator (Windows)
 
 1. Turn on **Windows Hypervisor Platform** (Windows Features, or from an admin PowerShell: `Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform`). Leave **Virtual Machine Platform** on. You don't need Hyper-V. Enabling takes a few minutes, and the restart can take up to about 15.

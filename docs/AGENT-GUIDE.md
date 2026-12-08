@@ -10,7 +10,7 @@ Detail moved out of `AGENTS.md` so it isn't loaded in every thread. Read the sec
 - Every PR runs (`.github/workflows/ci.yml`): unit and Robolectric tests, lint, `checkReleaseClasspath` (release dependencies must be in `app/release-classpath-allowlist.txt`), `scripts/check-apk-permissions.sh`, `scripts/test-policy-checks.sh` (proves the checks reject bad input, docs-only ones included). Ready PRs also run `scripts/check-no-plan-files.sh`.
 - The `main` ruleset requires the three job names "Build and policy checks", "Lint", "Unit and Robolectric tests"; renaming a job means updating the ruleset.
 - Emulator tests (`app/src/androidTest`: `PrintToShareEndToEndTest`, `DeviceChecklistTest`, both via `PrintDriver`; `.github/workflows/e2e.yml`) run nightly on `main` and by hand, not on PRs; see `docs/TESTING.md`, "Tier 4 status". About 13 runner-minutes per run (two API levels); 40-minute job timeout.
-- `.github/workflows/reproducible.yml` builds one commit twice and compares the unsigned release APKs; runs by hand and on PRs that change it. Run it after a toolchain upgrade (Gradle, AGP, Kotlin, JDK) and before an F-Droid release.
+- `.github/workflows/reproducible.yml` builds one commit three times (the third without the daemon JDK pin, like F-Droid) and compares the unsigned release APKs; runs by hand and on PRs that change it. Run it after a toolchain upgrade (Gradle, AGP, Kotlin, JDK) and before an F-Droid release.
 - Test-only libraries approved: JUnit 4.13.2, Robolectric 4.18.1, AndroidX Test runner 1.7.0, UI Automator 2.4.1. Adding or upgrading test libraries needs approval.
 
 ## Working practices
