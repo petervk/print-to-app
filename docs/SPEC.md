@@ -220,11 +220,11 @@ Test-only libraries (JUnit 4, Robolectric, AndroidX Test, UI Automator) never sh
 - applicationId: `com.spaceklippe.printtoapp` (permanent from the first signed APK). The Kotlin `namespace` and source folders use the same name.
 - The default virtual printer is also called **Print to App**, so the name is the same in the app, in Android's print settings and in the print dialog. PDF file names end in `-print-to-app`.
 - Plain-language copy (grade 5 target, decided Dec 1, 2026): see `docs/UI-TEXT.md`. In the app, pinned printers are called **quick printers**; the spec and code keep the term "pinned".
-- Planned repo name: `print-to-app` (Peter renames it in GitHub settings; then update the repo URLs in README, AGENTS.md, SPEC and `AboutActivity.REPO_URL`). Website: `printtoapp.spaceklippe.com`.
+- Repo: `spaceklippe/print-to-app`. Moved from the `petervk` account to the `spaceklippe` GitHub organization on Dec 8, 2026 (#147); GitHub redirects the old URLs. GitHub Sponsors stays on `petervk` (`.github/FUNDING.yml`, `AboutActivity.DONATE_URL`). Website: `printtoapp.spaceklippe.com`.
 
 ## Milestones
 
-The plan and status live in [GitHub milestones](https://github.com/petervk/print-to-app/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features. A milestone that ships a release has a "Publish vX.Y.Z" issue (`.github/ISSUE_TEMPLATE/publish-release.md`) that stays open until the release is published.
+The plan and status live in [GitHub milestones](https://github.com/spaceklippe/print-to-app/milestones); this spec keeps the requirements and decisions behind it. Before marking a milestone done, run the device checklist in `docs/TESTING.md` and add checks for the new features. A milestone that ships a release has a "Publish vX.Y.Z" issue (`.github/ISSUE_TEMPLATE/publish-release.md`) that stays open until the release is published.
 
 Plan (M1 to M5 are done and closed; M6 onward is next):
 

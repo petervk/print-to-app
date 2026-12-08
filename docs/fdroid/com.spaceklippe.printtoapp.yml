@@ -6,17 +6,17 @@
 Categories:
   - System
 License: GPL-3.0-only
-WebSite: https://github.com/petervk/print-to-app
-SourceCode: https://github.com/petervk/print-to-app
-IssueTracker: https://github.com/petervk/print-to-app/issues
+WebSite: https://github.com/spaceklippe/print-to-app
+SourceCode: https://github.com/spaceklippe/print-to-app
+IssueTracker: https://github.com/spaceklippe/print-to-app/issues
 
 # Reproducible build: F-Droid rebuilds, compares with our signed APK and publishes ours.
 # Only this signing key is accepted (release-signing: CN=Peter, O=spaceklippe.com, C=CA).
-Binaries: https://github.com/petervk/print-to-app/releases/download/v%v/print-to-app-%v.apk
+Binaries: https://github.com/spaceklippe/print-to-app/releases/download/v%v/print-to-app-%v.apk
 AllowedAPKSigningKeys: 2fc75ae7ba10f933e39482a9f0ea32205f4a2d6329ae8438765dc728e8b7dea0
 
 RepoType: git
-Repo: https://github.com/petervk/print-to-app.git
+Repo: https://github.com/spaceklippe/print-to-app.git
 
 Builds:
   - versionName: 1.0.0
