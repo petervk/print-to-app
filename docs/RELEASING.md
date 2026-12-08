@@ -66,8 +66,12 @@ Open a **Publish a release** issue in the milestone first (New issue → Publish
 4. Run the device checklist in [TESTING.md](TESTING.md) on that APK. `run-as` steps don't work on a release build.
 5. Only if it passes, edit the draft: replace the first line with the date, phone and Android version, then **Publish release**.
 
+6. **For Google Play only:** build the bundle with the Play flag, `./gradlew bundleRelease -PplayBuild` (with the release signing variables set), and upload that, never the GitHub APK. Open About on a build from it and check there is no **Support this app** section. See "Play build and donation links" below.
+
 If it fails, delete the draft, fix the problem and release the next patch version. Don't move or reuse a tag.
 
 ## Play build and donation links
+
+**Easy to forget: CI does not build or check the Play bundle, so a bundle built without `-PplayBuild` would carry the donation link and could breach Play policy.**
 
 The Play bundle must be built with `-PplayBuild` (for example `./gradlew bundleRelease -PplayBuild`). That hides the **Support this app** section on the About screen, because Play's payments policy bars donation links. The signed GitHub APK, which F-Droid also uses, is built without the flag and shows it. Before uploading a bundle to Play, open About on a build from it and check that the section is missing.
