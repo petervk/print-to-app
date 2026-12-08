@@ -7,7 +7,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - **No network access.** The only permission is `POST_NOTIFICATIONS`. Never add `INTERNET` or any analytics, crash-reporting or ad SDK. Users print bank and medical documents through this app.
 - **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable. Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device; compileSdk can follow the newest stable SDK.
 - **Dependencies:** `androidx.core` only, for `FileProvider`. Prefer platform APIs. Ask before adding any library, AndroidX included. Dependabot opens one grouped PR a month each for Gradle and GitHub Actions; treat them as upgrade requests needing Peter's approval before merge.
-- **Files:** print output lives only in `cacheDir/prints/`, is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry. `ManifestPolicyTest` pins the exported components and FileProvider scope; exporting anything new needs a spec change.
+- **Files:** print output lives only in `filesDir/prints/` (not the cache: Android clears it when storage is low, #137), is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry. `ManifestPolicyTest` pins the exported components and FileProvider scope; exporting anything new needs a spec change.
 - **No boot permission.** Don't add `RECEIVE_BOOT_COMPLETED` or `setPersisted(true)` on the cleanup job. A reboot drops the job by design (spec, Manifest section).
 - **Licence:** GPL-3.0. No code under an incompatible licence.
 - **Play build:** no donation links or prompts (Play policy). Donation links only in GitHub/F-Droid builds.
@@ -47,7 +47,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - `PinnedPrinter` — pinned printer model, ID and name rules, `PinnedPrinterCodec` (stored text form).
 - `PrinterStore` — pinned printer list in SharedPreferences: add, rename, delete, target status.
 - `Targets` / `AddPrinterActivity` / `NameDialog` — find apps that accept a PDF, check a target still does (`TargetStatus`), picker screen, name prompt.
-- `PrintFiles` — cache folder, URIs, expiry, cache size, Clear all.
+- `PrintFiles` — saved-PDF folder, URIs, expiry, cache size, Clear all.
 - `FileNames` — pure naming, de-duplication, slugs, safe-name checks.
 - `PrinterConfig` — printer ID and Letter/A4 default by country.
 - `CleanupJobService` — periodic JobScheduler job deleting expired files; `sync()` schedules or cancels it.
