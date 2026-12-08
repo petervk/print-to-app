@@ -1,0 +1,14 @@
+Turn any app's <b>Print</b> button into a <b>Share</b> button.
+
+Print from any app, pick the Print to App printer, tap the notification, and the PDF opens in the Android share sheet. Send it to an AI app, email, a notes app, cloud storage, or any app that accepts PDFs. That is 4 taps instead of the 8 it takes to print to PDF, save it, find it in Files and share it from there.
+
+It is for content you can see on your phone but can't share as a file: web pages in a mobile browser, email messages, and web apps behind a sign-in. Sharing those sends a link or nothing useful; printing captures what is on your screen.
+
+<b>Private by design</b>
+• The only permission is notifications. No internet access, no analytics, no crash reporting, no ads.
+• PDFs are kept in the app's private storage and deleted when you dismiss the notification or after the retention period you choose.
+• Free and open source (GPL-3.0). The source is public, so you can check all of this yourself.
+
+You can also pin your favourite apps as printers, so one tap in the print dialog sends the PDF straight to that app.
+
+After installing, enable the service under Settings → Connected devices → Printing → Print to App. Android shows a standard "your document may pass through servers" warning for every print service; it does not apply here because the app cannot use the internet.
