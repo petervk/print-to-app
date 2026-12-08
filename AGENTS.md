@@ -25,10 +25,10 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 ## Cloud sessions (Claude Code on the web)
 
-- The sandbox can't compile (no Google Maven or Android SDK). CI is the only build check. After pushing, poll `gh api repos/petervk/print-to-app/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
-- `gh pr create` fails (GraphQL blocked). Open PRs with `gh api repos/petervk/print-to-app/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/petervk/print-to-app/pulls/N/merge`.
+- The sandbox can't compile (no Google Maven or Android SDK). CI is the only build check. After pushing, poll `gh api repos/spaceklippe/print-to-app/commits/BRANCH/check-runs` and fix failures before handing over. Say what hasn't been run on a device.
+- `gh pr create` fails (GraphQL blocked). Open PRs with `gh api repos/spaceklippe/print-to-app/pulls -f title=... -f head=BRANCH -f base=main -f body=...`. Merge with `gh api -X PUT repos/spaceklippe/print-to-app/pulls/N/merge`.
 - Tags can't be pushed (403). Ask Peter to push a release tag from his desktop (`docs/RELEASING.md`), or use Remote Control.
-- Assign PRs to `petervk` (`gh api -X POST repos/petervk/print-to-app/issues/N/assignees -f 'assignees[]=petervk'`); GitHub won't request review from the author.
+- Assign PRs to `petervk` (`gh api -X POST repos/spaceklippe/print-to-app/issues/N/assignees -f 'assignees[]=petervk'`); GitHub won't request review from the author.
 - Repository settings can't be read or written (403). Give Peter the click path.
 - The repo may need attaching each session (`add_repo` with push access). Don't pre-check with curl or `gh repo view`.
 - Branch from `main`; fetch and merge `main` before opening or updating a PR. Merged branches delete automatically. Several sessions may push to one branch: pull before starting.
