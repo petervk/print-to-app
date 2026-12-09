@@ -1,6 +1,6 @@
 # fdroiddata merge request draft
 
-Open this from `gitlab.com/peter.vk/fdroiddata` only after v1.0.0 is released (tag pushed, signed APK on GitHub Releases). Copy `com.spaceklippe.printtoapp.yml` to `metadata/com.spaceklippe.printtoapp.yml` on a branch.
+**Status: declined Dec 9, 2026. Do not reuse this text as is; follow `RESUBMIT.md`.** Open this from `gitlab.com/peter.vk/fdroiddata` only after v1.0.0 is released (tag pushed, signed APK on GitHub Releases). Copy `com.spaceklippe.printtoapp.yml` to `metadata/com.spaceklippe.printtoapp.yml` on a branch.
 
 **Title:** New app: Print to App (com.spaceklippe.printtoapp)
 
