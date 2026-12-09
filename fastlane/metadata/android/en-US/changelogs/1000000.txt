@@ -1,0 +1,1 @@
+First stable release. Print from any app, pick Print to App, and share the PDF from the notification. No internet access; notifications are the only permission.
