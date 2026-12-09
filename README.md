@@ -4,7 +4,7 @@ Some apps let you Print your documents but give you no Share or Export button. P
 
 **GPL-3.0, Android 8.0+, no internet permission (it can't phone home). The only permission is notifications.** Your PDFs never leave your phone unless you share them, and old ones are deleted automatically.
 
-<!-- TODO(#157): add the ~10 s demo GIF here (Print, pick Print to App, share sheet). -->
+<!-- TODO(#163): add the ~10 s demo GIF here (Print, pick Print to App, share sheet). -->
 
 <p>
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The Android print screen with Print to App picked as the printer" width="23%">
