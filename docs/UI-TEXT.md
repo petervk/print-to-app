@@ -98,7 +98,8 @@ Every piece of text a person sees in the app, from `app/src/main/res/values/stri
 | `button_share_all` | (new) | Share all | Also the share sheet's title. |
 | `title_delete_all[one]` | (new) | Delete %1$d PDF? | Same form as "Delete %1$s?" for printers. |
 | `title_delete_all[other]` | (new) | Delete %1$d PDFs? | |
-| `delete_all_body` | (new) | That is %1$s. Their notifications go away too. You cannot undo this. | %1$s is the total size, e.g. "1.2 MB". (grade 2) |
+| `delete_all_body[one]` | (Dec 9) | That is %1$s. Its notification goes away too. You cannot undo this. | Now a plural so one PDF reads right (#150). %1$s is the total size, e.g. "1.2 MB". (grade 2) |
+| `delete_all_body[other]` | (new) | That is %1$s. Their notifications go away too. You cannot undo this. | |
 | `button_settings` | (new) | Settings | Opens the Settings screen. |
 | `title_settings` | (new) | Settings | |
 | `section_notifications` | (new) | Notifications | Heading on the Settings screen. |

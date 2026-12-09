@@ -143,7 +143,7 @@ class MainActivity : Activity() {
         val size = Formatter.formatShortFileSize(this, PrintFiles.cacheSize(this))
         AlertDialog.Builder(this)
             .setTitle(resources.getQuantityString(R.plurals.title_delete_all, count, count))
-            .setMessage(getString(R.string.delete_all_body, size))
+            .setMessage(resources.getQuantityString(R.plurals.delete_all_body, count, size))
             .setPositiveButton(R.string.button_delete) { _, _ -> clearAll() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()

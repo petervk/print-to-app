@@ -85,7 +85,10 @@
         <item quantity="one">Delete %1$d PDF?</item>
         <item quantity="other">Delete %1$d PDFs?</item>
     </plurals>
-    <string name="delete_all_body">That is %1$s. Their notifications go away too. You cannot undo this.</string>
+    <plurals name="delete_all_body">
+        <item quantity="one">That is %1$s. Its notification goes away too. You cannot undo this.</item>
+        <item quantity="other">That is %1$s. Their notifications go away too. You cannot undo this.</item>
+    </plurals>
 
     <string name="button_settings">Settings</string>
     <string name="title_settings">Settings</string>
