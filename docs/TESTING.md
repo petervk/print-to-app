@@ -201,7 +201,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **Recovery and notifications off (M6)**
 
-1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: **Saved PDFs** says "1 PDF, …". **Share all** opens the share sheet with the PDF; **Delete all** asks, then deletes it. **(automated)**
+1. Print, tap the notification's **Share**, then back out of the share sheet. Open the app: **Saved PDFs** says "1 PDF, …". **Share all** opens the share sheet with the PDF; **Delete all** asks "Delete 1 PDF?" with "Its notification goes away too", then deletes it. **(automated)**
 2. Print, reboot, open the app: the PDF is still counted under **Saved PDFs**.
 3. Turn notifications off:
 
