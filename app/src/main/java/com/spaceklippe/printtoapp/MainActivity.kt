@@ -1,5 +1,6 @@
 package com.spaceklippe.printtoapp
 
+import com.google.android.material.color.MaterialColors
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -90,7 +91,7 @@ class MainActivity : Activity() {
             pinnedList.addView(
                 TextView(this).apply {
                     text = getString(R.string.pinned_none)
-                    setTextColor(getColor(R.color.text_secondary))
+                    setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0))
                     textSize = 16f
                     setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
                 },
