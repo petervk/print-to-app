@@ -6,7 +6,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 
 - **No network access.** The only permission is `POST_NOTIFICATIONS`. Never add `INTERNET` or any analytics, crash-reporting or ad SDK. Users print bank and medical documents through this app.
 - **SDK levels:** minSdk 26, targetSdk 36, compileSdk = latest stable. Don't lower minSdk. Raise targetSdk only deliberately, after testing the print flow on a real device; compileSdk can follow the newest stable SDK.
-- **Dependencies:** `androidx.core` only, for `FileProvider`. Prefer platform APIs. Ask before adding any library, AndroidX included. Dependabot opens one grouped PR a month each for Gradle and GitHub Actions; treat them as upgrade requests needing Peter's approval before merge.
+- **Dependencies:** `androidx.core` (for `FileProvider`) and Material Components for Android (`com.google.android.material`, Views, for the Material 3 theme and dynamic colour; approved Dec 9, 2026, #165), plus what they pull in (`app/release-classpath-allowlist.txt`). No Jetpack Compose. Prefer platform APIs. Ask before adding any library, AndroidX included. Dependabot opens one grouped PR a month each for Gradle and GitHub Actions; treat them as upgrade requests needing Peter's approval before merge.
 - **Files:** print output lives only in `filesDir/prints/` (not the cache: Android clears it when storage is low, #137), is shared via the `FileProvider` (`${applicationId}.files`), and is deleted on dismiss or expiry. `ManifestPolicyTest` pins the exported components and FileProvider scope; exporting anything new needs a spec change.
 - **No boot permission.** Don't add `RECEIVE_BOOT_COMPLETED` or `setPersisted(true)` on the cleanup job. A reboot drops the job by design (spec, Manifest section).
 - **Licence:** GPL-3.0. No code under an incompatible licence.
@@ -51,6 +51,7 @@ Read `docs/SPEC.md` first. It is the source of truth for what this app does and 
 - `FileNames` — pure naming, de-duplication, slugs, safe-name checks.
 - `PrinterConfig` — printer ID and Letter/A4 default by country.
 - `CleanupJobService` — periodic JobScheduler job deleting expired files; `sync()` schedules or cancels it.
+- `PrintToAppApplication` — turns on dynamic colour (Android 12+).
 - `Settings` — retention period (`Retention` enum) in SharedPreferences.
 - `Notifications` — channel and "ready" notification, generic lock-screen version.
 - `JobTitles` — pure cleanup of the job title in the notification.
