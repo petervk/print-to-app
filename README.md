@@ -1,8 +1,17 @@
 # Print to App
 
-Turn any app's **Print** button into a **Share** button on Android.
+Some apps let you Print your documents but give you no Share or Export button. Print to App catches the print job and hands you the PDF. Statements, receipts, tickets, records: your own documents, as a file you can send anywhere.
 
-**Only permission: notifications. No internet access, no analytics, no ads.** Your PDFs never leave your phone unless you share them, and old ones are deleted automatically.
+**GPL-3.0, Android 8.0+, no internet permission (it can't phone home). The only permission is notifications.** Your PDFs never leave your phone unless you share them, and old ones are deleted automatically.
+
+<!-- TODO(#157): add the ~10 s demo GIF here (Print, pick Print to App, share sheet). -->
+
+<p>
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="The Android print screen with Print to App picked as the printer" width="23%">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The print dialog printer list with Print to App at the top" width="23%">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="A notification saying the PDF is ready, with Share and Open buttons" width="23%">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="The Print to App setup screen with quick printers and Saved PDFs" width="23%">
+</p>
 
 ## How it works
 
@@ -26,7 +35,13 @@ If the content is already a PDF, or the app can export one, share or export that
 
 ## Install
 
-Print to App is not on Google Play or F-Droid yet; Google Play is planned for v1.0.0 and F-Droid for around March 2027, once the app has three months of public history (see the [milestones](https://github.com/spaceklippe/print-to-app/milestones)). For now, download the signed APK from [GitHub Releases](https://github.com/spaceklippe/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time. Then enable the service under **Settings → Connected devices → Printing → Print to App**.
+Print to App is not on Google Play or F-Droid yet; Google Play is planned for v1.0.0 and F-Droid for around March 2027, once the app has three months of public history (see the [milestones](https://github.com/spaceklippe/print-to-app/milestones)). Until then there are two ways to install it.
+
+**GitHub Releases.** Download the signed APK from [GitHub Releases](https://github.com/spaceklippe/print-to-app/releases) and open it. Android will ask you to allow installs from your browser or file manager the first time.
+
+**Obtainium (updates for free).** [Obtainium](https://obtainium.imranr.dev/) installs apps straight from GitHub Releases and tells you when a new version is out. In Obtainium tap **Add App**, paste `https://github.com/spaceklippe/print-to-app`, and tap **Add**. Obtainium needs internet access; Print to App itself never does.
+
+After either, enable the service under **Settings → Connected devices → Printing → Print to App**.
 
 **About Android's "servers" warning.** When you turn on Print to App, or pick it the first time you print, Android may ask: *"Use Print to App? Your document may pass through one or more servers on its way to the printer."* Android shows this for every print app. Print to App can't change it or hide it. It doesn't apply here: Print to App can't use the internet, so your document stays on your phone. Tap **OK**.
 

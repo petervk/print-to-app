@@ -1,1 +1,1 @@
-Turn any app's Print button into Share. No internet, no ads.
+Catches a print job and hands you the PDF to share. No internet, no ads.
