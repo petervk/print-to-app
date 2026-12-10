@@ -60,7 +60,7 @@ class AboutActivityTest {
     @Test
     fun setupScreenOpensAbout() {
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        main.findViewById<Button>(R.id.button_about).performClick()
+        main.findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_about, 0)
         val started: Intent = shadowOf(main).nextStartedActivity
         assertEquals(AboutActivity::class.java.name, started.component!!.className)
     }
