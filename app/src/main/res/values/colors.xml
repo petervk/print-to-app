@@ -1,13 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light: all text meets WCAG AA (body text about 9:1 or better). -->
-    <color name="background">#FFFFFF</color>
-    <color name="text_primary">#1C1B1F</color>
-    <color name="text_secondary">#45464F</color>
-    <color name="dialog_background">#FFFFFF</color>
-    <color name="accent">#0B57D0</color>
-    <color name="on_accent">#FFFFFF</color>
-    <!-- App icon (#19): teal mark on white. 6:1 against white. -->
+    <!-- Fallback Material 3 scheme, used below Android 12 and wherever dynamic colour is off (#165).
+         Seeded from the brand teal #0F6E78 (tonal spot); primary is the brand colour itself, 6:1
+         against white. On Android 12+ DynamicColors replaces all of these with the wallpaper scheme.
+         Dark values are in values-night. -->
+    <color name="m3_primary">#0F6E78</color>
+    <color name="m3_on_primary">#FFFFFF</color>
+    <color name="m3_primary_container">#A9EEF8</color>
+    <color name="m3_on_primary_container">#005B64</color>
+    <color name="m3_secondary">#4B6367</color>
+    <color name="m3_on_secondary">#FFFFFF</color>
+    <color name="m3_secondary_container">#CDE7EB</color>
+    <color name="m3_on_secondary_container">#3D5659</color>
+    <color name="m3_tertiary">#416280</color>
+    <color name="m3_on_tertiary">#FFFFFF</color>
+    <color name="m3_tertiary_container">#B0D2F6</color>
+    <color name="m3_on_tertiary_container">#264865</color>
+    <color name="m3_error">#A83836</color>
+    <color name="m3_on_error">#FFFFFF</color>
+    <color name="m3_error_container">#FA746F</color>
+    <color name="m3_on_error_container">#6E0A12</color>
+    <color name="m3_background">#F6FAFB</color>
+    <color name="m3_on_background">#2A3436</color>
+    <color name="m3_surface">#F6FAFB</color>
+    <color name="m3_on_surface">#2A3436</color>
+    <color name="m3_surface_variant">#DAE4E6</color>
+    <color name="m3_on_surface_variant">#576162</color>
+    <color name="m3_outline">#727D7E</color>
+    <color name="m3_outline_variant">#A9B4B5</color>
+    <color name="m3_inverse_surface">#2E3637</color>
+    <color name="m3_inverse_on_surface">#EEF5F6</color>
+    <color name="m3_inverse_primary">#AEF4FE</color>
+    <color name="m3_surface_dim">#D1DCDE</color>
+    <color name="m3_surface_bright">#F6FAFB</color>
+    <color name="m3_surface_container_lowest">#FFFFFF</color>
+    <color name="m3_surface_container_low">#EEF5F6</color>
+    <color name="m3_surface_container">#E7EFF0</color>
+    <color name="m3_surface_container_high">#E1EAEB</color>
+    <color name="m3_surface_container_highest">#DAE4E6</color>
+
+    <!-- App icon (#19): teal mark on white. -->
     <color name="brand">#0F6E78</color>
     <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

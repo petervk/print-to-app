@@ -152,9 +152,11 @@ kotlin {
 }
 
 dependencies {
-    // AndroidX only, and only for FileProvider. Notifications use the platform classes,
-    // since NotificationCompat adds nothing above minSdk 26.
+    // AndroidX core for FileProvider. Notifications use the platform classes, since
+    // NotificationCompat adds nothing above minSdk 26.
     implementation("androidx.core:core:1.19.1")
+    // Material Components (Views) for the Material 3 theme and dynamic colour; approved Dec 9, 2026 (#165).
+    implementation("com.google.android.material:material:1.14.0")
 
     // Test-only libraries, approved Dec 1, 2026. They never reach the release APK;
     // checkReleaseClasspath fails the build if one does.
