@@ -2,10 +2,7 @@ package com.spaceklippe.printtoapp
 
 import android.app.Activity
 import android.os.Bundle
-import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Spinner
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
 /** Settings (#84): how long to keep PDFs as a drop-down (FR-13, #82) and the notifications status (FR-18). */
 class SettingsActivity : Activity() {
@@ -15,7 +12,8 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
-        title = getString(R.string.title_settings)
+        ScreenChrome.setUp(this, R.string.title_settings, up = true)
+        ScreenChrome.limitWidth(this, findViewById<android.view.View>(R.id.content_settings))
         notifications = NotificationSetup(this)
         setUpRetention()
     }
@@ -26,23 +24,16 @@ class SettingsActivity : Activity() {
     }
 
     private fun setUpRetention() {
-        val spinner = findViewById<Spinner>(R.id.spinner_retention)
-        val adapter = ArrayAdapter.createFromResource(this, R.array.retention_choices, android.R.layout.simple_spinner_item)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = adapter
-        spinner.setSelection(CHOICES.indexOf(Settings.retention(this)), false)
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                val retention = CHOICES[position]
-                // The spinner reports its first selection too; that isn't a change.
-                if (retention == Settings.retention(this@SettingsActivity)) return
-                Settings.setRetention(this@SettingsActivity, retention)
-                // A shorter period applies straight away; the job picks up the new check interval.
-                PrintFiles.deleteExpired(this@SettingsActivity)
-                CleanupJobService.sync(this@SettingsActivity)
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+        val dropdown = findViewById<MaterialAutoCompleteTextView>(R.id.dropdown_retention)
+        val labels = resources.getStringArray(R.array.retention_choices)
+        dropdown.setSimpleItems(labels)
+        // filter = false keeps the other choices listed after one is picked.
+        dropdown.setText(labels[CHOICES.indexOf(Settings.retention(this))], false)
+        dropdown.setOnItemClickListener { _, _, position, _ ->
+            Settings.setRetention(this, CHOICES[position])
+            // A shorter period applies straight away; the job picks up the new check interval.
+            PrintFiles.deleteExpired(this)
+            CleanupJobService.sync(this)
         }
     }
 

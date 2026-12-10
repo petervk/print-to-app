@@ -6,34 +6,26 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="24dp"
-        android:text="@string/title_add_printer"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="24sp" />
+    <include layout="@layout/view_toolbar" />
 
     <TextView
         android:id="@+id/text_loading_targets"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:padding="24dp"
         android:text="@string/loading_targets"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="16sp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/text_no_targets"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:padding="24dp"
         android:text="@string/no_targets"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="16sp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
         android:visibility="gone" />
 
     <ListView

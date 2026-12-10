@@ -159,7 +159,7 @@ Install with `.\gradlew.bat installDebug`. Enable the service under Settings →
 
 **Cleanup and settings (M2)**
 
-1. Tap **Settings** on the setup screen. **Keep PDFs for** shows **24 hours** on a fresh install, in light and dark mode. Tap it: the drop-down lists 1 hour, 24 hours and 7 days, and is easy to read in both modes. Back returns to the setup screen.
+1. Open the setup screen's app bar menu (⋮) and tap **Settings**. **Keep PDFs for** shows **24 hours** on a fresh install, in light and dark mode. Tap it: the drop-down lists 1 hour, 24 hours and 7 days, and is easy to read in both modes. Back returns to the setup screen.
 2. Print a page. `get-job-state` shows the job; the interval is 1 h.
 3. **(debug only)** Age the file and force a run: the file and its notification are gone. With no files left, `get-job-state` says "Could not find job 1".
 4. **(debug only)** Print, open the app, tap **Settings**, pick **1 hour**: the interval changes to 15 min. Close and reopen Settings: it still shows 1 hour. Age the file, then go Home and reopen the app: the file is deleted on open and the screen says "No PDFs saved."
@@ -230,7 +230,7 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **About screen (M5)**
 
-1. Open the app and tap **About** at the bottom. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
+1. Open the app and tap the app bar menu (⋮), then **About**. The version, version code and build id show; a local build shows version `dev` (1), and the build id matches `git rev-parse --short=7 HEAD`. A build of tag `v1.2.3` shows `1.2.3` (1002003).
 2. Under **Source code**, **See the code** and **Report a problem** open the GitHub pages in the browser.
 3. **Read the GPL-3.0** and **Read the Apache 2.0 licence** open in the browser. Check the page in light and dark mode and at the largest font size; it scrolls and nothing is cut off.
 4. **Support this app** shows a **Donate** button that opens the donation page in the browser. In a build made with `-PplayBuild` (`.\gradlew.bat installDebug -PplayBuild`) the whole section is gone (automated in `AboutActivityTest` for whichever build runs; check the Play build by hand).
@@ -238,9 +238,9 @@ Needs an app that accepts PDFs through share installed (Claude, Gmail, Drive).
 
 **Accessibility pass (M7, #56)**
 
-1. Turn on TalkBack. On the setup screen, swipe through every control. Each quick printer's buttons are announced with the printer name ("Rename Work", "Delete Work"), not just "Rename" or "Delete".
+1. Turn on TalkBack. On the setup screen, swipe through every control. Each quick printer's overflow button is announced with the printer name ("More options for Work"); its menu offers Rename and Delete.
 2. Walk setup, the Add quick printer picker, the name and delete dialogs, Saved PDFs and Settings with TalkBack and with a keyboard (`adb shell input keyevent KEYCODE_TAB`). Focus reaches every control in a sensible order and nothing is skipped, and the focused button shows a clear dark outline in light and dark mode (#133).
-3. Set font size to the largest (Settings → Display) and repeat on each screen and dialog: text wraps or scrolls and no button is cut off. Check that the Rename and Delete buttons on a quick printer still fit.
+3. Set font size to the largest (Settings → Display) and repeat on each screen and dialog: text wraps or scrolls and no button is cut off. Check that a quick printer row (name, status, overflow button) still fits.
 4. Repeat in dark mode. Secondary text and button labels stay readable.
 5. Enable Accessibility Scanner or Android Studio's accessibility check where available: no touch target under 48dp (including the name field in the Printer name and Rename dialogs, #132) and no contrast warnings.
 

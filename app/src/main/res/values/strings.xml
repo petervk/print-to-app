@@ -51,8 +51,8 @@
     <string name="button_add_printer">Add quick printer</string>
     <string name="button_rename">Rename</string>
     <string name="button_delete">Delete</string>
-    <string name="button_rename_named">Rename %1$s</string>
-    <string name="button_delete_named">Delete %1$s</string>
+    <string name="button_pinned_menu_named">More options for %1$s</string>
+    <string name="nav_up">Navigate up</string>
     <string name="button_save">Save</string>
     <string name="title_add_printer">Add a quick printer</string>
     <string name="title_name_printer">Printer name</string>

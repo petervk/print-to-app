@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
     <LinearLayout
+        android:id="@+id/content_main"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -15,8 +25,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/intro_title"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textColor="?attr/colorOnSurface" />
 
         <TextView
             android:layout_width="match_parent"
@@ -24,14 +34,14 @@
             android:layout_marginTop="16dp"
             android:lineSpacingMultiplier="1.2"
             android:text="@string/intro_body"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="17sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
             style="@style/Step"
             android:text="@string/step_enable" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_print_settings"
             style="@style/ActionButton"
             android:text="@string/button_print_settings" />
@@ -43,29 +53,22 @@
             android:layout_marginTop="10dp"
             android:text="@string/print_service_on"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="16sp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:visibility="gone" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_print_settings_small"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:foreground="@drawable/focus_ring"
-            android:minHeight="48dp"
+            style="@style/ActionButton.Text"
             android:text="@string/button_print_settings_small"
-            android:textAllCaps="false"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="14sp"
             android:visibility="gone" />
 
         <TextView
             style="@style/Step"
             android:text="@string/step_notifications" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_notifications"
-            style="@style/ActionButton"
+            style="@style/ActionButton.Tonal"
             android:text="@string/button_notifications" />
 
         <TextView
@@ -75,7 +78,7 @@
             android:layout_marginTop="10dp"
             android:text="@string/notifications_on"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="16sp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:visibility="gone" />
 
         <TextView
@@ -85,7 +88,7 @@
             android:layout_marginTop="10dp"
             android:text="@string/notifications_off"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="16sp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:visibility="gone" />
 
         <TextView
@@ -102,7 +105,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/pinned_body"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <LinearLayout
             android:id="@+id/list_pinned"
@@ -110,9 +113,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_add_printer"
-            style="@style/ActionButton"
+            style="@style/ActionButton.Tonal"
             android:text="@string/button_add_printer" />
 
         <TextView
@@ -125,41 +128,25 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/button_share_all"
-                style="@style/ActionButton"
+            <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_share_all"
+            style="@style/ActionButton.Tonal"
                 android:layout_marginEnd="12dp"
                 android:text="@string/button_share_all" />
 
-            <Button
-                android:id="@+id/button_clear_all"
-                style="@style/ActionButton"
+            <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_clear_all"
+            style="@style/ActionButton.Destructive"
                 android:text="@string/button_clear_all" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/button_settings"
-                style="@style/ActionButton"
-                android:layout_marginEnd="12dp"
-                android:text="@string/button_settings" />
-
-            <Button
-                android:id="@+id/button_about"
-                style="@style/ActionButton"
-                android:text="@string/button_about" />
-        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

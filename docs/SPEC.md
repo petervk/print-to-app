@@ -82,7 +82,7 @@ All three flows share one hand-off: the print job becomes a PDF, then a notifica
 
 **Settings and cleanup**
 
-- FR-13: Retention period for cached PDFs (default 24 h; options 1 h, 24 h, 7 days), chosen from a drop-down on the **Settings** screen (decided Dec 7, 2026, #82, #84).
+- FR-13: Retention period for cached PDFs (default 24 h; options 1 h, 24 h, 7 days), chosen from an exposed drop-down menu on the **Settings** screen (decided Dec 7, 2026, #82, #84).
 - FR-15: **Delete all** under Saved PDFs, beside the count and total size. It asks first, showing the number of PDFs and their size, because there is no undo; **Cancel** changes nothing (decided Dec 7, 2026, #40).
 - FR-16: A scheduled job deletes files that have passed the retention period, even if no further print arrives and the app is never opened. Deletion can be late, and after a reboot it waits for the next print or app open (see Cleanup), so the app never promises deletion at an exact time. Cleanup also runs on each new job and when the app opens. Share and Open treat a file past its time as deleted: they delete it and say so (decided Dec 5, 2026).
 
@@ -126,8 +126,8 @@ Kotlin, min SDK 26, target SDK 36 (move to the newest SDK before Play release), 
 | `JobTitles` | Pure: cleans the job title shown in the notification (whitespace, control characters, length) |
 | `HandoffActivity` | Transparent, no UI; launched from the notification; fires chooser, explicit intent or viewer, then finishes |
 | `DismissReceiver` | Deletes the file when its notification is dismissed |
-| `MainActivity` | First-run screen: links to Print services settings and notification permission, quick printers, and Saved PDFs (count, **Share all**, **Delete all** with confirmation); buttons to Settings and About |
-| `SettingsActivity` | Opened from the setup screen's **Settings** button, like About (#84). Retention drop-down (FR-13) and the notifications status with **Allow notifications** (FR-18) |
+| `MainActivity` | First-run screen: links to Print services settings and notification permission, quick printers, and Saved PDFs (count, **Share all**, **Delete all** with confirmation); top app bar with a menu for Settings and About |
+| `SettingsActivity` | Opened from the setup screen's app bar menu, like About (#84). Retention drop-down (FR-13) and the notifications status with **Allow notifications** (FR-18) |
 | `AddPrinterActivity` | The quick printer picker. Lists share targets from `Targets.query`, which loads every target's label and icon, on a background executor; shows "Looking for apps…" meanwhile and drops a result that arrives after the screen closes (#63, Dec 7, 2026) |
 | `NotificationSetup` | The notifications status and **Allow notifications** flow, shared by the setup and Settings screens |
 | `AboutActivity` (M5) | Opened from the setup screen's **About** button. Shows version name and code and the git short SHA build id (`BuildConfig`), copyright, GPL-3.0 notice, Apache-2.0 notices for the bundled AndroidX and Kotlin libraries, and the privacy statement. Links open in the user's browser. The repo and issue-tracker links show only when `BuildConfig.REPO_PUBLIC` is true, which it has been since the repo went public (Dec 2, 2026) |

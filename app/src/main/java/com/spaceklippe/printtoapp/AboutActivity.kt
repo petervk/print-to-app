@@ -20,7 +20,8 @@ class AboutActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_about)
-        title = getString(R.string.title_about)
+        ScreenChrome.setUp(this, R.string.title_about, up = true)
+        ScreenChrome.limitWidth(this, findViewById<View>(R.id.content_about))
 
         findViewById<TextView>(R.id.text_version).text =
             getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
