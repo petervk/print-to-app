@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.Button
 import com.google.android.material.appbar.MaterialToolbar
 import org.robolectric.shadows.ShadowPopupMenu
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import com.spaceklippe.printtoapp.TestPrints.HOUR
@@ -292,6 +293,15 @@ class MainActivityTest {
 
     private fun MainActivity.rowIconResId(index: Int): Int =
         shadowOf(pinnedRows().getChildAt(index).findViewById<ImageView>(R.id.image_pinned_icon).drawable).createdFromResId
+
+    /** The vector is white; a plain Activity ignores app:tint, which left it invisible in light mode. */
+    @Test
+    fun rowMenuButtonIsTinted() {
+        pin("Claude", "com.example.claude")
+        val button = open().pinnedRows().getChildAt(0).findViewById<ImageButton>(R.id.button_pinned_menu)
+
+        assertNotNull(button.imageTintList)
+    }
 
     /** #90: each row shows its target app's icon, and the Print to App icon once the app is gone. */
     @Test

@@ -44,6 +44,8 @@
         <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
         <item name="android:colorAccent">?attr/colorPrimary</item>
         <item name="android:alertDialogTheme">@style/AppTheme.Dialog</item>
+        <!-- Dark status bar icons over the light app bar; the screens are plain Activities, so set it here. -->
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
     </style>
 
     <!-- The system dialog parents are light here and dark in values-night, so the dialog's own

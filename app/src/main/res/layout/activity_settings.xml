@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
@@ -24,6 +25,7 @@
 
         <TextView
             style="@style/Step"
+            android:labelFor="@+id/dropdown_retention"
             android:text="@string/section_retention" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -33,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minWidth="200dp"
-            android:hint="@string/section_retention">
+            app:hintEnabled="false">
 
             <com.google.android.material.textfield.MaterialAutoCompleteTextView
                 android:id="@+id/dropdown_retention"

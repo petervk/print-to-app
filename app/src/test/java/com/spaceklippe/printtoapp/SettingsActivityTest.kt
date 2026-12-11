@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.view.View
 import android.widget.Button
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.textfield.TextInputLayout
 import com.spaceklippe.printtoapp.TestPrints.HOUR
 import com.spaceklippe.printtoapp.TestPrints.cleanupJob
 import com.spaceklippe.printtoapp.TestPrints.context
@@ -39,6 +40,12 @@ class SettingsActivityTest {
     fun offersTheThreeChoices() {
         val adapter = open().retention().adapter
         assertEquals(listOf("1 hour", "24 hours", "7 days"), (0 until adapter.count).map { adapter.getItem(it).toString() })
+    }
+
+    /** The section heading already names the drop-down; a floating label repeats it. */
+    @Test
+    fun retentionIsNamedOnce() {
+        assertNull(open().findViewById<TextInputLayout>(R.id.layout_retention).hint)
     }
 
     @Test
