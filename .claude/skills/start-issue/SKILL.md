@@ -29,7 +29,7 @@ Rules live in `AGENTS.md` and `docs/AGENT-GUIDE.md`; this is the order of steps.
 
 - Merge `main` in first. Run `/simplify` once before marking ready. Delete `.planning/`.
 - Open via `gh api repos/spaceklippe/print-to-app/pulls -f title=... -f head=BRANCH -f base=main -f body=...` (`gh pr create` fails). Body starts with the attribution lines from the session context and says `Closes #N`.
-- Assign `petervk`, then request review, each separate calls. Docs-only PRs skip CI, so Peter merges them with admin bypass.
+- Assign `petervk`, then request review, each as a separate call. CI runs on every PR, docs-only included.
 - Subscribe to PR activity; poll `commits/BRANCH/check-runs` and fix failures. Required: "Build and policy checks", "Lint", "Unit and Robolectric tests".
 
 ## 5. Hand off
