@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.PopupMenu
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -50,12 +51,16 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AddPrinterActivity::class.java))
         }
 
-        findViewById<Button>(R.id.button_settings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        val toolbar = ScreenChrome.setUp(this, R.string.app_name, up = false)
+        toolbar.inflateMenu(R.menu.menu_main)
+        toolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_settings -> startActivity(Intent(this, SettingsActivity::class.java))
+                R.id.action_about -> startActivity(Intent(this, AboutActivity::class.java))
+            }
+            true
         }
-        findViewById<Button>(R.id.button_about).setOnClickListener {
-            startActivity(Intent(this, AboutActivity::class.java))
-        }
+        ScreenChrome.limitWidth(this, findViewById<View>(R.id.content_main))
 
         cacheSize = findViewById(R.id.text_cache_size)
         shareAllButton = findViewById(R.id.button_share_all)
@@ -113,28 +118,42 @@ class MainActivity : Activity() {
                 printer.app,
             )
             // TalkBack reads the printer name with the action (#56).
-            val renameButton = row.findViewById<Button>(R.id.button_pinned_rename)
-            renameButton.contentDescription = getString(R.string.button_rename_named, printer.name)
-            renameButton.setOnClickListener {
-                NameDialog.show(this, R.string.title_rename_printer, printer.name) { name ->
-                    PrinterStore.rename(this, printer.id, name)
-                    updatePinned()
-                }
-            }
-            val deleteButton = row.findViewById<Button>(R.id.button_pinned_delete)
-            deleteButton.contentDescription = getString(R.string.button_delete_named, printer.name)
-            deleteButton.setOnClickListener {
-                AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.title_delete_printer, printer.name))
-                    .setPositiveButton(R.string.button_delete) { _, _ ->
-                        PrinterStore.delete(this, printer.id)
-                        updatePinned()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
+            val menuButton = row.findViewById<View>(R.id.button_pinned_menu)
+            menuButton.contentDescription = getString(R.string.button_pinned_menu_named, printer.name)
+            menuButton.setOnClickListener { showPinnedMenu(menuButton, printer) }
             pinnedList.addView(row)
         }
+    }
+
+    private fun showPinnedMenu(anchor: View, printer: PinnedPrinter) {
+        val popup = PopupMenu(this, anchor)
+        popup.inflate(R.menu.menu_pinned)
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_rename -> renamePrinter(printer)
+                R.id.action_delete -> confirmDeletePrinter(printer)
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun renamePrinter(printer: PinnedPrinter) {
+        NameDialog.show(this, R.string.title_rename_printer, printer.name) { name ->
+            PrinterStore.rename(this, printer.id, name)
+            updatePinned()
+        }
+    }
+
+    private fun confirmDeletePrinter(printer: PinnedPrinter) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.title_delete_printer, printer.name))
+            .setPositiveButton(R.string.button_delete) { _, _ ->
+                PrinterStore.delete(this, printer.id)
+                updatePinned()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Delete all asks first (#40): there is no undo. */

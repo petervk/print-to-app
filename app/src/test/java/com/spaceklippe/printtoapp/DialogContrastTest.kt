@@ -68,7 +68,8 @@ class DialogContrastTest {
         PrinterStore.add(context, "Claude", TestPrints.target("com.example.claude"))
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         activity.findViewById<ViewGroup>(R.id.list_pinned).getChildAt(0)
-            .findViewById<Button>(R.id.button_pinned_delete).performClick()
+            .findViewById<View>(R.id.button_pinned_menu).performClick()
+        org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu().menu.performIdentifierAction(R.id.action_delete, 0)
         return ShadowAlertDialog.getLatestAlertDialog()
     }
 

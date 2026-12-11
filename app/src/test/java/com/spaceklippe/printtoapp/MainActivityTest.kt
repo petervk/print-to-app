@@ -10,6 +10,9 @@ import android.net.Uri
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Button
+import com.google.android.material.appbar.MaterialToolbar
+import org.robolectric.shadows.ShadowPopupMenu
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import com.spaceklippe.printtoapp.TestPrints.HOUR
@@ -73,7 +76,7 @@ class MainActivityTest {
     @Test
     fun settingsButtonOpensSettings() {
         val activity = open()
-        activity.findViewById<Button>(R.id.button_settings).performClick()
+        activity.findViewById<MaterialToolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_settings, 0)
         assertEquals(SettingsActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
     }
 
@@ -252,6 +255,13 @@ class MainActivityTest {
         assertEquals(View.VISIBLE, activity.visibility(R.id.button_notifications))
     }
 
+    /** Opens a row's overflow menu and picks [itemId], as a tap would. */
+    private fun MainActivity.chooseFromPinnedMenu(row: Int, itemId: Int) {
+        pinnedRows().getChildAt(row).findViewById<View>(R.id.button_pinned_menu).performClick()
+        val popup = ShadowPopupMenu.getLatestPopupMenu()
+        popup.menu.performIdentifierAction(itemId, 0)
+    }
+
     private fun MainActivity.pinnedRows(): LinearLayout = findViewById(R.id.list_pinned)
 
     private fun MainActivity.rowText(index: Int, id: Int): String =
@@ -283,6 +293,15 @@ class MainActivityTest {
 
     private fun MainActivity.rowIconResId(index: Int): Int =
         shadowOf(pinnedRows().getChildAt(index).findViewById<ImageView>(R.id.image_pinned_icon).drawable).createdFromResId
+
+    /** The vector is white; a plain Activity ignores app:tint, which left it invisible in light mode. */
+    @Test
+    fun rowMenuButtonIsTinted() {
+        pin("Claude", "com.example.claude")
+        val button = open().pinnedRows().getChildAt(0).findViewById<ImageButton>(R.id.button_pinned_menu)
+
+        assertNotNull(button.imageTintList)
+    }
 
     /** #90: each row shows its target app's icon, and the Print to App icon once the app is gone. */
     @Test
@@ -327,7 +346,7 @@ class MainActivityTest {
         val printer = pin("Claude", "com.example.claude")
         val activity = open()
 
-        activity.pinnedRows().getChildAt(0).findViewById<Button>(R.id.button_pinned_rename).performClick()
+        activity.chooseFromPinnedMenu(0, R.id.action_rename)
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         // The EditText is the dialog's custom view; find it without relying on its container ID.
         val field = dialog.window!!.decorView.findEditText()
@@ -343,7 +362,7 @@ class MainActivityTest {
         val printer = pin("Claude", "com.example.claude")
         val activity = open()
 
-        activity.pinnedRows().getChildAt(0).findViewById<Button>(R.id.button_pinned_delete).performClick()
+        activity.chooseFromPinnedMenu(0, R.id.action_delete)
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
         assertTrue("nothing is deleted until confirmed", PrinterStore.get(context, printer.id) != null)
         TestPrints.clickDialogButton(dialog, AlertDialog.BUTTON_POSITIVE)

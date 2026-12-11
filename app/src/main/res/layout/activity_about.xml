@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
     <LinearLayout
+        android:id="@+id/content_about"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -15,8 +25,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textColor="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/text_version"
@@ -25,7 +35,7 @@
             android:layout_marginTop="8dp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textIsSelectable="true"
-            android:textSize="17sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <TextView
             android:id="@+id/text_build"
@@ -33,7 +43,7 @@
             android:layout_height="wrap_content"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textIsSelectable="true"
-            android:textSize="16sp" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <LinearLayout
             android:id="@+id/group_source"
@@ -49,14 +59,14 @@
                 style="@style/AboutBody"
                 android:text="@string/about_source_body" />
 
-            <Button
-                android:id="@+id/button_repo"
-                style="@style/ActionButton"
+            <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_repo"
+            style="@style/ActionButton.Text"
                 android:text="@string/button_repo" />
 
-            <Button
-                android:id="@+id/button_issues"
-                style="@style/ActionButton"
+            <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_issues"
+            style="@style/ActionButton.Text"
                 android:text="@string/button_issues" />
         </LinearLayout>
 
@@ -74,9 +84,9 @@
                 style="@style/AboutBody"
                 android:text="@string/about_donate_body" />
 
-            <Button
-                android:id="@+id/button_donate"
-                style="@style/ActionButton"
+            <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_donate"
+            style="@style/ActionButton.Tonal"
                 android:text="@string/button_donate" />
         </LinearLayout>
 
@@ -92,9 +102,9 @@
             style="@style/AboutBody"
             android:text="@string/about_licence_body" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_gpl"
-            style="@style/ActionButton"
+            style="@style/ActionButton.Text"
             android:text="@string/button_gpl" />
 
         <TextView
@@ -105,9 +115,9 @@
             style="@style/AboutBody"
             android:text="@string/about_notices_body" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_apache"
-            style="@style/ActionButton"
+            style="@style/ActionButton.Text"
             android:text="@string/button_apache" />
 
         <TextView
@@ -118,4 +128,5 @@
             style="@style/AboutBody"
             android:text="@string/about_privacy_body" />
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

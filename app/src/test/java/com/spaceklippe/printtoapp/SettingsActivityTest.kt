@@ -4,7 +4,8 @@ import android.Manifest
 import android.app.NotificationManager
 import android.view.View
 import android.widget.Button
-import android.widget.Spinner
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.textfield.TextInputLayout
 import com.spaceklippe.printtoapp.TestPrints.HOUR
 import com.spaceklippe.printtoapp.TestPrints.cleanupJob
 import com.spaceklippe.printtoapp.TestPrints.context
@@ -23,21 +24,28 @@ class SettingsActivityTest {
 
     private fun open(): SettingsActivity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
 
-    private fun SettingsActivity.retention(): Spinner = findViewById(R.id.spinner_retention)
+    private fun SettingsActivity.retention(): MaterialAutoCompleteTextView = findViewById(R.id.dropdown_retention)
 
-    private fun SettingsActivity.shownRetention(): String = retention().selectedItem.toString()
+    private fun SettingsActivity.shownRetention(): String = retention().text.toString()
 
     private fun SettingsActivity.pick(label: String) {
-        val spinner = retention()
-        val position = (0 until spinner.count).first { spinner.getItemAtPosition(it).toString() == label }
-        spinner.setSelection(position)
+        val dropdown = retention()
+        val position = (0 until dropdown.adapter.count).first { dropdown.adapter.getItem(it).toString() == label }
+        dropdown.listSelection = position
+        dropdown.onItemClickListener.onItemClick(null, null, position, position.toLong())
         shadowOf(android.os.Looper.getMainLooper()).idle()
     }
 
     @Test
     fun offersTheThreeChoices() {
-        val spinner = open().retention()
-        assertEquals(listOf("1 hour", "24 hours", "7 days"), (0 until spinner.count).map { spinner.getItemAtPosition(it).toString() })
+        val adapter = open().retention().adapter
+        assertEquals(listOf("1 hour", "24 hours", "7 days"), (0 until adapter.count).map { adapter.getItem(it).toString() })
+    }
+
+    /** The section heading already names the drop-down; a floating label repeats it. */
+    @Test
+    fun retentionIsNamedOnce() {
+        assertNull(open().findViewById<TextInputLayout>(R.id.layout_retention).hint)
     }
 
     @Test

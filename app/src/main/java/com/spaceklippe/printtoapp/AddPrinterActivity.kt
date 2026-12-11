@@ -29,6 +29,7 @@ class AddPrinterActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_printer)
+        ScreenChrome.setUp(this, R.string.title_add_printer, up = true)
 
         val list = findViewById<ListView>(R.id.list_targets)
         list.adapter = adapter

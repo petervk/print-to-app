@@ -76,6 +76,7 @@ internal object Notifications {
 
         val notification = Notification.Builder(context, CHANNEL_PRINTS)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.brand))
             .setContentTitle(context.getString(R.string.notification_ready, JobTitles.clean(jobTitle) ?: file.name))
             .setContentText(
                 if (pinned != null) context.getString(R.string.notification_tap_to_send, pinned.name)
